@@ -1,55 +1,68 @@
 <!DOCTYPE html>
 <html lang="ja">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HEXTA SISTEMS | プロフェッショナルなWeb制作スタジオ</title>
-    <meta name="description" content="学生エンジニアの感性と確かな技術力を活かした、Webサイト制作プロダクション。お客様のビジョンを形にする、高品質なホームページを構築します。">
+    <title>HIL SOFT | Premium Web Production by Student Engineers</title>
+    <meta name="description" content="学生エンジニアによる洗練されたWeb制作プロダクション。デザインから開発まで、本質的な価値を提供します。">
+    
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Shippori+Mincho:wght@400;700&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Shippori+Mincho:wght@400;700&display=swap" rel="stylesheet">
+    
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
     <header id="header">
-        <nav>
-            <div class="logo">HEXTA SISTEMS</div>
+        <nav class="container">
+            <div class="logo-container">
+                <img src="assets/logo_icon.png" alt="HIL SOFT" class="logo-icon">
+                <div class="logo-text">
+                    <span class="company-name">HIL SOFT</span>
+                    <span class="tagline">HI QUALITY, IMPRESSIVE, LOWPRICE</span>
+                </div>
+            </div>
             <ul>
+                <li><a href="#hero">Home</a></li>
                 <li><a href="#about">About</a></li>
                 <li><a href="#workflow">Workflow</a></li>
                 <li><a href="#services">Services</a></li>
                 <li><a href="#portfolio">Portfolio</a></li>
                 <li><a href="#contact">Contact</a></li>
             </ul>
+            <!-- Mobile Menu Toggle (Place holder if needed, but CSS hides ul at 968px) -->
         </nav>
     </header>
 
     <main>
-        <section id="hero" class="reveal">
+        <section id="hero">
             <div class="hero-content">
-                <h1>洗練された設計、<br>確かな価値を。</h1>
-                <p class="subtitle">Student Developer & Sophisticated Web Design</p>
-                <div class="scroll-indicator">
-                    <span>EXPLORE</span>
-                    <div class="line"></div>
-                </div>
+                <h1 class="serif">洗練された設計、<br>確かな価値を。</h1>
+                <p class="subtitle">STUDENT DEVELOPER & SOPHISTICATED WEB DESIGN</p>
+            </div>
+            <div class="scroll-indicator">
+                <span>SCROLL</span>
+                <div class="line"></div>
             </div>
         </section>
 
         <section id="about" class="section reveal">
             <div class="container">
                 <span class="section-label">01 / Concept</span>
-                <h2 class="serif">学生エンジニアとしての感性と、<br>本質的な美しさの融合。</h2>
                 <div class="about-text">
-                    <p>
-                        私たちは、次世代を担う学生エンジニアの柔軟な感性と、最新のエンジニアリング手法を融合させたWeb制作プロダクションです。
-                    </p>
-                    <p>
-                        単なる見た目のデザインを超え、ビジネスの本質を�                    <div class="workflow-step">
+                    <h2 class="serif">学生エンジニアとしての感性と、<br>本質的な美しさの融合。</h2>
+                    <p>私たちは、次世代を担う学生エンジニアの柔軟な感性と、最新のエンジニアリング手法を融合させたWeb制作プロダクションです。単なる見た目のデザインを超え、ビジネスの本質を捉えた機能美を追求します。</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="workflow" class="section reveal">
+            <div class="container">
+                <span class="section-label">02 / Workflow</span>
+                <h2 class="serif">制作の流れ</h2>
+                <div class="workflow-grid">
+                    <div class="workflow-step">
                         <div class="step-number">01</div>
                         <div class="step-content">
                             <h3>お問い合わせ・初期ヒアリング</h3>
@@ -74,7 +87,7 @@
                         <div class="step-number">04</div>
                         <div class="step-content">
                             <h3>本制作</h3>
-                            <p>決定した仕様に基づき、本格的な開発を開始。細部までしっかりと作り込みます。</p>
+                            <p>決定した仕様に基づき、本格的な開発を開始。テスト環境で実際の動きをご確認いただきながら、細部までしっかりと作り込みます。</p>
                         </div>
                     </div>
                     <div class="workflow-step">
@@ -82,22 +95,6 @@
                         <div class="step-content">
                             <h3>追加修正・納品</h3>
                             <p>全体をご確認いただき、必要な追加修正を丁寧に行い、最終的な承認をいただいて納品・公開となります。</p>
-                        </div>
-                    </div>��見積りを出します。</p>
-                        </div>
-                    </div>
-                    <div class="workflow-step">
-                        <div class="step-number">03</div>
-                        <div class="step-content">
-                            <h3>本制作</h3>
-                            <p>合意いただいた構成案に基づき、開発を開始。テスト環境で実際の動きをご確認いただきながら、細部までしっかりと作り込みます。</p>
-                        </div>
-                    </div>
-                    <div class="workflow-step">
-                        <div class="step-number">04</div>
-                        <div class="step-content">
-                            <h3>追加修正・納品</h3>
-                            <p>全体をご確認いただいた後、追加のご要望や細かな修正対応を丁寧に行い、最終的な承認をいただいて納品・公開となります。</p>
                         </div>
                     </div>
                 </div>
@@ -108,7 +105,7 @@
             <div class="container">
                 <span class="section-label">03 / Pricing & Services</span>
                 <h2 class="serif">制作プラン・料金</h2>
-                
+
                 <div class="pricing-container">
                     <div class="base-plan">
                         <div class="base-plan-info">
@@ -217,13 +214,20 @@
                     </form>
                 </div>
             </div>
+        <section id="games-cta" class="section reveal">
+            <div class="container" style="text-align: center;">
+                <span class="section-label">Other Contents</span>
+                <h2 class="serif">自作ゲーム紹介</h2>
+                <p style="margin-bottom: 40px; color: var(--muted-text);">自社開発のインディーゲーム・実験的プロジェクトをご紹介します。</p>
+                <a href="games.html" class="cta-btn serif">View Games</a>
+            </div>
         </section>
     </main>
 
     <footer>
         <div class="container">
             <div class="footer-bottom">
-                <p>&copy; 2026 HEXTA SISTEMS. All Rights Reserved.</p>
+                <p>&copy; 2026 HIL SOFT. All Rights Reserved.</p>
                 <div class="footer-links">
                     <a href="#">Privacy Policy</a>
                     <a href="#">Terms of Service</a>
@@ -234,5 +238,4 @@
 
     <script type="module" src="script.js"></script>
 </body>
-
 </html>

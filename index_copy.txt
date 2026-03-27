@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HEXTA SISTEMS | プロフェッショナルなWeb制作スタジオ</title>
+    <meta name="description" content="学生エンジニアの感性と確かな技術力を活かした、Webサイト制作プロダクション。お客様のビジョンを形にする、高品質なホームページを構築します。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Shippori+Mincho:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header id="header">
+        <nav>
+            <div class="logo">HEXTA SISTEMS</div>
+            <ul>
+                <li><a href="#about">About</a></li>
+                <li><a href="#workflow">Workflow</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#portfolio">Portfolio</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="hero" class="reveal">
+            <div class="hero-content">
+                <h1>洗練された設計、<br>確かな価値を。</h1>
+                <p class="subtitle">Student Developer & Sophisticated Web Design</p>
+                <div class="scroll-indicator">
+                    <span>EXPLORE</span>
+                    <div class="line"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="section reveal">
+            <div class="container">
+                <span class="section-label">01 / Concept</span>
+                <h2 class="serif">学生エンジニアとしての感性と、<br>本質的な美しさの融合。</h2>
+                <div class="about-text">
+                    <p>
+                        私たちは、次世代を担う学生エンジニアの柔軟な感性と、最新のエンジニアリング手法を融合させたWeb制作プロダクションです。
+                    </p>
+                    <p>
+                        単なる見た目のデザインを超え、ビジネスの本質を�                    <div class="workflow-step">
+                        <div class="step-number">01</div>
+                        <div class="step-content">
+                            <h3>お問い合わせ・初期ヒアリング</h3>
+                            <p>メールまたはフォームにてご連絡いただいた後、目的やご予算などについて簡単なヒアリングを行います。</p>
+                        </div>
+                    </div>
+                    <div class="workflow-step">
+                        <div class="step-number">02</div>
+                        <div class="step-content">
+                            <h3>構成案・デザイン案のご提示</h3>
+                            <p>初期ヒアリングの内容に基づき、サイトの構成案やデザインの方向性（案）をご提示いたします。</p>
+                        </div>
+                    </div>
+                    <div class="workflow-step">
+                        <div class="step-number">03</div>
+                        <div class="step-content">
+                            <h3>詳細ヒアリング・仕様決定</h3>
+                            <p>ご提示した案をもとに、さらに細かいご要望や仕様について詳細なヒアリングを行い、最終的なお見積りを出します。</p>
+                        </div>
+                    </div>
+                    <div class="workflow-step">
+                        <div class="step-number">04</div>
+                        <div class="step-content">
+                            <h3>本制作</h3>
+                            <p>決定した仕様に基づき、本格的な開発を開始。細部までしっかりと作り込みます。</p>
+                        </div>
+                    </div>
+                    <div class="workflow-step">
+                        <div class="step-number">05</div>
+                        <div class="step-content">
+                            <h3>追加修正・納品</h3>
+                            <p>全体をご確認いただき、必要な追加修正を丁寧に行い、最終的な承認をいただいて納品・公開となります。</p>
+                        </div>
+                    </div>��見積りを出します。</p>
+                        </div>
+                    </div>
+                    <div class="workflow-step">
+                        <div class="step-number">03</div>
+                        <div class="step-content">
+                            <h3>本制作</h3>
+                            <p>合意いただいた構成案に基づき、開発を開始。テスト環境で実際の動きをご確認いただきながら、細部までしっかりと作り込みます。</p>
+                        </div>
+                    </div>
+                    <div class="workflow-step">
+                        <div class="step-number">04</div>
+                        <div class="step-content">
+                            <h3>追加修正・納品</h3>
+                            <p>全体をご確認いただいた後、追加のご要望や細かな修正対応を丁寧に行い、最終的な承認をいただいて納品・公開となります。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="services" class="section reveal">
+            <div class="container">
+                <span class="section-label">03 / Pricing & Services</span>
+                <h2 class="serif">制作プラン・料金</h2>
+                
+                <div class="pricing-container">
+                    <div class="base-plan">
+                        <div class="base-plan-info">
+                            <h3>基本制作パッケージ</h3>
+                            <p class="price">¥30,000 <span>〜</span></p>
+                            <p class="desc">ヒアリング、デザイン、コーディング、レスポンシブ対応までを含む標準Web制作パッケージです。</p>
+                        </div>
+                        <ul class="base-features">
+                            <li>オリジナルデザイン（1ページ〜)</li>
+                            <li>レスポンシブ最適化（PC/スマホ）</li>
+                            <li>お問い合わせフォーム設置</li>
+                            <li>SEO内部対策</li>
+                        </ul>
+                    </div>
+
+                    <div class="options-wrapper">
+                        <h4 class="options-title">Add-on Options</h4>
+                        <div class="options-grid">
+                            <div class="option-card">
+                                <h5>SNS連携（Instagram以外）</h5>
+                                <p class="option-price">¥5,000 / 1個</p>
+                                <p class="option-desc">X(Twitter)、Facebook、Threads等のタイムライン連携やボタン設置。</p>
+                            </div>
+                            <div class="option-card">
+                                <h5>Instagram連携</h5>
+                                <p class="option-price">¥10,000</p>
+                                <p class="option-desc">Instagramフィードの埋め込み、最新投稿の表示機能。</p>
+                            </div>
+                            <div class="option-card">
+                                <h5>EC・予約システム機能</h5>
+                                <p class="option-price">¥20,000</p>
+                                <p class="option-desc">ショップ機能や予約サイト機能の導入・設定。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="maintenance-section">
+                        <p class="maintenance-note">
+                            ※ 上記制作費に加えて、ドメイン・サーバーの維持管理（運用）費が別途発生いたします。<br>
+                            詳細については、ヒアリング後の正式なお見積りにてお伝えいたします。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="portfolio" class="section reveal">
+            <div class="container">
+                <span class="section-label">04 / Portfolio</span>
+                <h2 class="serif">実績</h2>
+                <div class="portfolio-gallery">
+                    <div class="portfolio-item">
+                        <div class="img-placeholder" id="portfolio-1"></div>
+                        <div class="portfolio-info">
+                            <h4>Corporate Site RE:DESIGN</h4>
+                            <p>Luxury Real Estate</p>
+                        </div>
+                    </div>
+                    <div class="portfolio-item">
+                        <div class="img-placeholder" id="portfolio-2"></div>
+                        <div class="portfolio-info">
+                            <h4>Brand Identity Web</h4>
+                            <p>Art Gallery</p>
+                        </div>
+                    </div>
+                    <div class="portfolio-item">
+                        <div class="img-placeholder" id="portfolio-3"></div>
+                        <div class="portfolio-info">
+                            <h4>Special Landing Page</h4>
+                            <p>Jewelry Collection</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="section reveal">
+            <div class="container">
+                <div class="contact-wrapper">
+                    <div class="contact-info">
+                        <span class="section-label">05 / Contact</span>
+                        <h2 class="serif">お問い合わせ</h2>
+                        <p>プロジェクトのご相談、お見積りはこちらから承っております。</p>
+                        <div class="contact-methods">
+                            <p class="email-instruction">下記フォーム、またはメールにてご連絡ください。</p>
+                            <a href="mailto:satoyutarou2@gmail.com" class="contact-email">satoyutarou2@gmail.com</a>
+                        </div>
+                        <div class="business-hours">
+                            <p>※ 平日17時以降および休日に対応を承っております。</p>
+                        </div>
+                    </div>
+                    <form class="contact-form">
+                        <div class="form-group">
+                            <label for="name">Name</label>
+                            <input type="text" id="name" name="name" placeholder="お名前" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" placeholder="メールアドレス" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Message</label>
+                            <textarea id="message" name="message" rows="5" placeholder="ご用件・ご相談内容" required></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2026 HEXTA SISTEMS. All Rights Reserved.</p>
+                <div class="footer-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="script.js"></script>
+</body>
+
+</html>

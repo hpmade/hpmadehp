@@ -57,11 +57,39 @@ nav {
     align-items: center;
 }
 
-.logo {
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.company-name {
     font-weight: 600;
     letter-spacing: 0.2rem;
     font-size: 1.2rem;
     color: var(--accent-gold);
+    line-height: 1;
+}
+
+.tagline {
+    font-size: 0.5rem;
+    letter-spacing: 0.1rem;
+    color: var(--muted-text);
+    text-transform: uppercase;
+    margin-top: 4px;
+    font-weight: 300;
+}
+
+.logo-icon {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
 }
 
 nav ul {
@@ -176,7 +204,7 @@ h2 {
 /* Workflow Section */
 .workflow-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 30px;
     margin-top: 60px;
 }
@@ -509,6 +537,25 @@ h2 {
     transform: scale(1.02);
 }
 
+.cta-btn {
+    display: inline-block;
+    padding: 20px 40px;
+    border: 1px solid var(--accent-gold);
+    color: var(--accent-gold);
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.3rem;
+    font-size: 0.9rem;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.cta-btn:hover {
+    background-color: var(--accent-gold);
+    color: #000;
+}
+
 /* Footer */
 footer {
     padding: 80px 0;
@@ -566,7 +613,7 @@ footer {
     }
 
     .workflow-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     }
 
     .base-plan {
@@ -624,6 +671,12 @@ footer {
 
     .base-plan-info .price {
         font-size: 2.2rem;
+    }
+
+    .subtitle {
+        font-size: 0.75rem;
+        letter-spacing: 0.2rem;
+        padding: 0 10px;
     }
 
     .contact-email {
