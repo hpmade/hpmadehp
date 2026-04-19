@@ -60,13 +60,4 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Form submission (prevention for demo)
-    const contactForm = document.querySelector('.contact-form');
-    if (contactForm) {
-        contactForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            alert('ご送信ありがとうございます。後ほどご連絡させていただきます。');
-            contactForm.reset();
-        });
-    }
 });

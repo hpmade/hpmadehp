@@ -570,9 +570,9 @@ h2 {
 
 /* Contact Section */
 .contact-wrapper {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 100px;
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: center;
 }
 
 .contact-methods {
@@ -602,6 +602,8 @@ h2 {
     margin-top: 40px;
     padding-top: 20px;
     border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: center;
 }
 
 .business-hours p {
@@ -609,60 +611,6 @@ h2 {
     color: var(--accent-gold);
 }
 
-.contact-form {
-    display: flex;
-    flex-direction: column;
-    gap: 30px;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.form-group label {
-    font-size: 0.7rem;
-    letter-spacing: 0.2rem;
-    text-transform: uppercase;
-    color: var(--muted-text);
-}
-
-.form-group input, .form-group textarea {
-    background-color: transparent;
-    border: none;
-    border-bottom: 1px solid var(--border-color);
-    padding: 15px 0;
-    color: var(--text-color);
-    font-family: var(--font-sans);
-    font-size: 1rem;
-    transition: border-color 0.3s ease;
-}
-
-.form-group input:focus, .form-group textarea:focus {
-    outline: none;
-    border-bottom-color: var(--accent-gold);
-}
-
-.submit-btn {
-    background-color: var(--accent-gold);
-    color: #000;
-    border: none;
-    padding: 20px;
-    font-family: var(--font-sans);
-    font-size: 0.8rem;
-    letter-spacing: 0.3rem;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    margin-top: 20px;
-}
-
-.submit-btn:hover {
-    background-color: #fff;
-    color: #000;
-    transform: scale(1.02);
-}
 
 .cta-btn {
     display: inline-block;
@@ -758,8 +706,7 @@ footer {
     }
 
     .contact-wrapper {
-        grid-template-columns: 1fr;
-        gap: 80px;
+        text-align: center;
     }
 
     header {
