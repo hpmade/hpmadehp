@@ -23,15 +23,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Header scroll background change
     const header = document.querySelector('header');
+    const isGamesPage = window.location.pathname.includes('games.html');
+    
     window.addEventListener('scroll', () => {
         if (window.scrollY > 50) {
             header.style.padding = '20px 40px';
-            header.style.backgroundColor = 'rgba(12, 12, 12, 0.9)';
-            header.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+            if (isGamesPage) {
+                header.style.backgroundColor = 'rgba(5, 5, 5, 0.95)';
+                header.style.borderBottom = '2px solid #05d9e8';
+            } else {
+                header.style.backgroundColor = 'rgba(12, 12, 12, 0.9)';
+                header.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+            }
         } else {
             header.style.padding = '30px 40px';
-            header.style.backgroundColor = 'rgba(12, 12, 12, 0.8)';
-            header.style.borderBottom = 'none';
+            if (isGamesPage) {
+                header.style.backgroundColor = 'rgba(5, 5, 5, 0.9)';
+                header.style.borderBottom = '2px solid #05d9e8';
+            } else {
+                header.style.backgroundColor = 'rgba(12, 12, 12, 0.8)';
+                header.style.borderBottom = 'none';
+            }
         }
     });
 

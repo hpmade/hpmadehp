@@ -3,61 +3,285 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Games | HIL SOFT</title>
+    <title>NEON GAME CENTER | HIL SOFT</title>
+    <meta name="description" content="HIL SOFTの誇る、遊び心と最新技術が融合したネオン・ゲームセンター。">
+    
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Shippori+Mincho:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Outfit:wght@300;400;600&family=Shippori+Mincho:wght@400;700&display=swap" rel="stylesheet">
+    
     <link rel="stylesheet" href="style.css">
     <style>
-        .games-hero {
-            height: 60vh;
+        :root {
+            --neon-pink: #ff2e77;
+            --neon-cyan: #05d9e8;
+            --neon-yellow: #ffcf00;
+            --neon-purple: #9d00ff;
+            --bg-dark: #050505;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('assets/neon_bg.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        header {
+            background-color: rgba(5, 5, 5, 0.9) !important;
+            border-bottom: 2px solid var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(5, 217, 232, 0.4);
+        }
+
+        .company-name {
+            color: var(--neon-cyan) !important;
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        nav ul li a {
+            color: #fff !important;
+            text-shadow: 0 0 5px rgba(255,255,255,0.5);
+            font-weight: 700 !important;
+        }
+
+        nav ul li a:hover {
+            color: var(--neon-pink) !important;
+            text-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        .game-center-btn {
+            border-color: var(--neon-pink) !important;
+            color: var(--neon-pink) !important;
+            text-shadow: 0 0 10px var(--neon-pink);
+            background: rgba(255, 46, 119, 0.1) !important;
+        }
+
+        .game-center-btn:hover {
+            background: var(--neon-pink) !important;
+            color: #fff !important;
+            box-shadow: 0 0 20px var(--neon-pink);
+        }
+
+        .neon-hero {
+            height: 90vh;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
-            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('assets/hero_bg.png');
-            background-size: cover;
-            background-position: center;
+            position: relative;
+            overflow: hidden;
         }
-        .games-grid {
-            padding: 80px 0;
+
+        .neon-hero h1 {
+            font-size: clamp(3rem, 10vw, 8rem);
+            color: #fff;
+            text-shadow: 0 0 10px #fff, 0 0 20px var(--neon-cyan), 0 0 40px var(--neon-cyan), 0 0 80px var(--neon-cyan);
+            margin-bottom: 20px;
+            letter-spacing: 0.5rem;
         }
-        .game-card {
-            background: var(--form-bg);
-            border: 1px solid var(--border-color);
-            padding: 40px;
+
+        .neon-hero .subtitle {
+            font-size: 1.5rem;
+            color: var(--neon-pink);
+            text-shadow: 0 0 10px var(--neon-pink);
+            letter-spacing: 1rem;
+            margin-top: 0;
+        }
+
+        .grid-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(5, 217, 232, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(5, 217, 232, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            transform: perspective(500px) rotateX(60deg) translateY(-200px);
+            z-index: -1;
+            mask-image: linear-gradient(to bottom, transparent, black);
+        }
+
+        .games-section {
+            padding: 100px 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            min-height: 50vh;
+        }
+
+        #maintenance-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 0;
             text-align: center;
-            transition: all 0.3s ease;
         }
-        .game-card:hover {
-            border-color: var(--accent-gold);
-            transform: translateY(-10px);
+
+        .maintenance-sign {
+            font-size: 5rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 0 10px #fff, 0 0 20px var(--neon-yellow), 0 0 40px var(--neon-yellow);
+            border: 4px solid var(--neon-yellow);
+            padding: 40px 80px;
+            transform: rotate(-5deg);
+            position: relative;
+            animation: sign-flicker 4s infinite;
         }
-        .back-home {
-            margin-top: 40px;
-            display: inline-block;
-            color: var(--accent-gold);
+
+        .maintenance-sign::before {
+            content: 'UNDER CONSTRUCTION';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            background: var(--neon-yellow);
+            color: #000;
+            font-size: 1rem;
+            padding: 5px 15px;
+            transform: rotate(5deg);
+        }
+
+        @keyframes sign-flicker {
+            0%, 18%, 22%, 25%, 53%, 57%, 100% {
+                opacity: 1;
+                box-shadow: 0 0 20px var(--neon-yellow), inset 0 0 20px var(--neon-yellow);
+            }
+            20%, 24%, 55%, 56% {
+                opacity: 0.7;
+                box-shadow: none;
+            }
+        }
+
+        .neon-grid {
+            display: none; /* Controlled by JS */
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 50px;
+            margin-top: 50px;
+        }
+
+        .cabinet-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--neon-cyan);
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            box-shadow: 0 0 15px rgba(5, 217, 232, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cabinet-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 30px rgba(255, 46, 119, 0.5);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .cabinet-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: 0.5s;
+        }
+
+        .cabinet-card:hover::before {
+            left: 100%;
+        }
+
+        .cabinet-card h3 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .cabinet-card:hover h3 {
+            color: var(--neon-pink);
+            text-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        .cabinet-card p {
+            font-family: 'Outfit', sans-serif;
+            color: #ccc;
+            line-height: 1.8;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .play-btn {
+            padding: 15px 40px;
+            border: 2px solid #fff;
+            color: #fff;
             text-decoration: none;
-            letter-spacing: 0.2rem;
-            font-size: 0.8rem;
             text-transform: uppercase;
-            border-bottom: 1px solid transparent;
+            letter-spacing: 0.2rem;
+            font-size: 1rem;
             transition: all 0.3s ease;
+            position: relative;
         }
-        .back-home:hover {
-            border-bottom-color: var(--accent-gold);
+
+        .play-btn:hover {
+            background: #fff;
+            color: #000;
+            box-shadow: 0 0 20px #fff;
+        }
+
+        .footer-neon {
+            border-top: 2px solid var(--neon-cyan);
+            box-shadow: 0 -10px 20px rgba(5, 217, 232, 0.2);
+            background: #050505;
+        }
+
+        @keyframes flicker {
+            0%, 18%, 22%, 25%, 53%, 57%, 100% {
+                text-shadow: 0 0 10px #fff, 0 0 20px var(--neon-cyan), 0 0 40px var(--neon-cyan);
+            }
+            20%, 24%, 55%, 56% {
+                text-shadow: none;
+            }
+        }
+
+        .flicker {
+            animation: flicker 3s infinite;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .neon-hero h1 {
+                font-size: 4rem;
+                letter-spacing: 0.2rem;
+            }
+            .neon-hero .subtitle {
+                font-size: 1rem;
+                letter-spacing: 0.3rem;
+            }
+            header {
+                padding: 15px 20px;
+            }
         }
     </style>
 </head>
-<body>
+<body class="reveal-content">
     <header id="header">
         <nav class="container">
             <div class="logo-container">
                 <img src="assets/logo_icon.png" alt="HIL SOFT" class="logo-icon">
                 <div class="logo-text">
                     <span class="company-name">HIL SOFT</span>
-                    <span class="tagline">HI QUALITY, INTERESTING, LOWPRICE</span>
+                    <span class="tagline">HI QUALITY, IMPRESSIVE, LOWPRICE</span>
                 </div>
             </div>
             <ul>
@@ -65,42 +289,82 @@
                 <li><a href="index.html#about">About</a></li>
                 <li><a href="index.html#services">Services</a></li>
                 <li><a href="index.html#portfolio">Portfolio</a></li>
-                <li><a href="games.html" class="active-nav">Games</a></li>
-                <li><a href="index.html#contact">Contact</a></li>
+                <li><a href="games.html" class="game-center-btn">ゲームセンターへ行く</a></li>
             </ul>
         </nav>
     </header>
 
     <main>
-        <section class="games-hero">
-            <span class="section-label">Indie Games</span>
-            <h1 class="serif">自作ゲーム紹介</h1>
-            <p class="subtitle">CREATIVITY & ENTERTAINMENT</p>
+        <div class="grid-bg"></div>
+        <section class="neon-hero">
+            <h1 class="flicker">ARCADE</h1>
+            <p class="subtitle">NEON GAME CENTER</p>
+            <div class="scroll-indicator">
+                <span style="color: var(--neon-cyan); text-shadow: 0 0 5px var(--neon-cyan);">INSERT COIN</span>
+                <div class="line" style="background: linear-gradient(to bottom, var(--neon-cyan), transparent);"></div>
+            </div>
         </section>
 
-        <section class="games-grid section reveal">
+        <section class="games-section section reveal">
             <div class="container">
-                <div class="workflow-grid"> <!-- Reusing the grid layout -->
-                    <div class="game-card">
-                        <h3 class="serif">Coming Soon</h3>
-                        <p>現在、自作ゲームの情報を準備中です。</p>
-                    </div>
+                <div id="games-content-header" style="text-align: center; margin-bottom: 60px; display: none;">
+                    <span class="section-label" style="color: var(--neon-pink); text-shadow: 0 0 10px var(--neon-pink);">01 / Selection</span>
+                    <h2 class="serif" style="color: #fff; text-shadow: 0 0 10px var(--neon-cyan);">稼働中のゲーム</h2>
                 </div>
-                <div style="text-align: center;">
-                    <a href="index.html" class="back-home">← Back to Home</a>
+
+                <div id="maintenance-container">
+                    <div class="maintenance-sign">改装中</div>
+                    <p style="margin-top: 50px; color: var(--neon-cyan); letter-spacing: 0.2rem; font-family: 'Outfit';">現在、新しいゲームをインストール中です。しばらくお待ちください。</p>
+                </div>
+
+                <div id="games-grid" class="neon-grid">
+                    <!-- Games will be injected or shown if files exist -->
+                </div>
+
+                <div style="text-align: center; margin-top: 100px;">
+                    <a href="index.html" class="back-home" style="color: var(--neon-cyan); font-family: 'Outfit'; font-size: 1rem; border-bottom: 2px solid var(--neon-cyan);">← Exit to Main Site</a>
                 </div>
             </div>
         </section>
     </main>
 
-    <footer>
+    <footer class="footer-neon">
         <div class="container">
             <div class="footer-bottom">
-                <p>&copy; 2026 HIL SOFT. All Rights Reserved.</p>
+                <p style="color: var(--neon-cyan);">&copy; 2026 HIL SOFT. NEON DIVISION.</p>
+                <div class="footer-links">
+                    <a href="index.html" style="color: var(--neon-pink);">Return to Reality</a>
+                </div>
             </div>
         </div>
     </footer>
 
     <script type="module" src="script.js"></script>
+    <script>
+        // Simple entry animation and forced maintenance state
+        document.addEventListener('DOMContentLoaded', () => {
+            const maintenance = document.getElementById('maintenance-container');
+            const grid = document.getElementById('games-grid');
+            const header = document.getElementById('games-content-header');
+
+            // Force maintenance mode as requested
+            maintenance.style.display = 'flex';
+            grid.style.display = 'none';
+            header.style.display = 'none';
+            
+            const reveals = document.querySelectorAll('.reveal');
+            const observerOptions = {
+                threshold: 0.1
+            };
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, observerOptions);
+            reveals.forEach(el => observer.observe(el));
+        });
+    </script>
 </body>
 </html>
