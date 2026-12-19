@@ -68,7 +68,7 @@
         }
 
         .neon-hero {
-            height: 90vh;
+            height: max(320px, 42vh);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -110,61 +110,29 @@
         }
 
         .games-section {
-            padding: 100px 0;
+            padding: 32px 0;
             background: rgba(0,0,0,0.5);
             backdrop-filter: blur(10px);
             min-height: 50vh;
         }
 
-        #maintenance-container {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 100px 0;
-            text-align: center;
+        .neon-grid { max-width: 760px; margin: auto; }
+        .cabinet-card::before { pointer-events: none; }
+        .play-btn { background: transparent; cursor: pointer; }
+        body:has(#player[open]) { overflow: hidden; }
+        #player {
+            width: 100%; height: 100%; max-width: none; max-height: none;
+            margin: 0; padding: 0; border: 0; background: #091521;
         }
-
-        .maintenance-sign {
-            font-size: 5rem;
-            font-weight: 700;
-            color: #fff;
-            text-shadow: 0 0 10px #fff, 0 0 20px var(--neon-yellow), 0 0 40px var(--neon-yellow);
-            border: 4px solid var(--neon-yellow);
-            padding: 40px 80px;
-            transform: rotate(-5deg);
-            position: relative;
-            animation: sign-flicker 4s infinite;
+        #player[open] { display: flex; flex-direction: column; }
+        #player iframe { width: 100%; flex: 1; min-height: 0; border: 0; }
+        #player .toolbar {
+            display: flex; justify-content: space-between;
+            padding: env(safe-area-inset-top) 12px 0;
         }
-
-        .maintenance-sign::before {
-            content: 'UNDER CONSTRUCTION';
-            position: absolute;
-            top: -20px;
-            right: -20px;
-            background: var(--neon-yellow);
-            color: #000;
-            font-size: 1rem;
-            padding: 5px 15px;
-            transform: rotate(5deg);
-        }
-
-        @keyframes sign-flicker {
-            0%, 18%, 22%, 25%, 53%, 57%, 100% {
-                opacity: 1;
-                box-shadow: 0 0 20px var(--neon-yellow), inset 0 0 20px var(--neon-yellow);
-            }
-            20%, 24%, 55%, 56% {
-                opacity: 0.7;
-                box-shadow: none;
-            }
-        }
-
-        .neon-grid {
-            display: none; /* Controlled by JS */
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 50px;
-            margin-top: 50px;
+        #player button {
+            background: transparent; border: none; color: var(--neon-cyan);
+            padding: 8px; cursor: pointer; font-size: 14px;
         }
 
         .cabinet-card {
@@ -202,14 +170,14 @@
             left: 100%;
         }
 
-        .cabinet-card h3 {
+        .cabinet-card h2 {
             font-size: 2rem;
             margin-bottom: 20px;
             color: var(--neon-cyan);
             text-shadow: 0 0 10px var(--neon-cyan);
         }
 
-        .cabinet-card:hover h3 {
+        .cabinet-card:hover h2 {
             color: var(--neon-pink);
             text-shadow: 0 0 10px var(--neon-pink);
         }
@@ -262,7 +230,7 @@
         /* Mobile Adjustments */
         @media (max-width: 768px) {
             .neon-hero h1 {
-                font-size: 4rem;
+                font-size: min(14vw, 4rem);
                 letter-spacing: 0.2rem;
             }
             .neon-hero .subtitle {
@@ -300,26 +268,18 @@
         <section class="neon-hero">
             <h1 class="flicker">ARCADE</h1>
             <p class="subtitle">NEON GAME CENTER</p>
-            <div class="scroll-indicator">
-                <span style="color: var(--neon-cyan); text-shadow: 0 0 5px var(--neon-cyan);">INSERT COIN</span>
-                <div class="line" style="background: linear-gradient(to bottom, var(--neon-cyan), transparent);"></div>
-            </div>
         </section>
 
-        <section class="games-section section reveal">
+        <section class="games-section section">
             <div class="container">
-                <div id="games-content-header" style="text-align: center; margin-bottom: 60px; display: none;">
-                    <span class="section-label" style="color: var(--neon-pink); text-shadow: 0 0 10px var(--neon-pink);">01 / Selection</span>
-                    <h2 class="serif" style="color: #fff; text-shadow: 0 0 10px var(--neon-cyan);">稼働中のゲーム</h2>
-                </div>
-
-                <div id="maintenance-container">
-                    <div class="maintenance-sign">改装中</div>
-                    <p style="margin-top: 50px; color: var(--neon-cyan); letter-spacing: 0.2rem; font-family: 'Outfit';">現在、新しいゲームをインストール中です。しばらくお待ちください。</p>
-                </div>
-
-                <div id="games-grid" class="neon-grid">
-                    <!-- Games will be injected or shown if files exist -->
+                <div class="neon-grid">
+                    <article class="cabinet-card">
+                        <h2>sIOkAzE city</h2>
+                        <p>10台から愛車を選び、海辺の街を自由にドライブ。<br>
+                        矢印キー・WASDで運転、Spaceでドリフト、Pで一時停止。<br>
+                        スマホは横向きで、画面のボタンを使って運転できます。</p>
+                        <button class="play-btn" id="play">全画面で遊ぶ</button>
+                    </article>
                 </div>
 
                 <div style="text-align: center; margin-top: 100px;">
@@ -341,31 +301,45 @@
     </footer>
 
     <script type="module" src="script.js"></script>
+    <dialog id="player" aria-label="sIOkAzE city">
+        <div class="toolbar">
+            <button id="leave">← ゲーム一覧に戻る</button>
+            <button id="expand">全画面にする</button>
+        </div>
+        <iframe title="sIOkAzE city"></iframe>
+    </dialog>
     <script>
-        // Simple entry animation and forced maintenance state
-        document.addEventListener('DOMContentLoaded', () => {
-            const maintenance = document.getElementById('maintenance-container');
-            const grid = document.getElementById('games-grid');
-            const header = document.getElementById('games-content-header');
+        const player = document.querySelector('#player');
+        const frame = player.querySelector('iframe');
+        const expand = document.querySelector('#expand');
 
-            // Force maintenance mode as requested
-            maintenance.style.display = 'flex';
-            grid.style.display = 'none';
-            header.style.display = 'none';
-            
-            const reveals = document.querySelectorAll('.reveal');
-            const observerOptions = {
-                threshold: 0.1
-            };
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('active');
-                    }
-                });
-            }, observerOptions);
-            reveals.forEach(el => observer.observe(el));
-        });
+        // Fullscreen the page so the modal stays available after Escape.
+        function updateFullscreen() {
+            expand.hidden = !document.fullscreenEnabled || !!document.fullscreenElement;
+            if (player.open) frame.contentWindow.focus();
+        }
+        function fullscreen() {
+            if (document.fullscreenEnabled && !document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(updateFullscreen);
+            }
+            updateFullscreen();
+        }
+        document.addEventListener('fullscreenchange', updateFullscreen);
+        expand.onclick = fullscreen;
+        document.querySelector('#play').onclick = () => {
+            player.showModal();
+            frame.src = 'doukana/drive/index.html';
+            fullscreen();
+        };
+        frame.onload = () => {
+            if (player.open) frame.contentWindow.focus();
+        };
+        document.querySelector('#leave').onclick = () => player.close();
+        player.oncancel = event => event.preventDefault();
+        player.onclose = () => {
+            frame.removeAttribute('src');
+            if (document.fullscreenElement) document.exitFullscreen();
+        };
     </script>
 </body>
 </html>

@@ -1,0 +1,72 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>sIOkAzE city</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#eae8df;color:white;font: bold 14px system-ui;overflow:hidden}canvas#scene{width:100%;height:100%;position:absolute}header,aside,footer,nav,#hint,#pad{position:absolute;display:flex;gap:9px;align-items:center}header{left:3%;top:5%;font:italic 1000 clamp(18px,3vw,36px) Arial;letter-spacing:-1px;text-shadow:0 2px 8px #152e49aa}i{color:#ffeb65}aside,footer,button,#hint{background:#102437e6;border-radius:12px;padding:10px 15px}aside{right:3%;top:5%;border-left:5px solid #ffeb65}footer{bottom:5%;right:3%;font:italic bold 13px Arial}b{font-size:36px}#map{position:absolute;width:min(24vw,30vh,174px);bottom:5%;left:3%;border:3px solid white;border-radius:20%;box-shadow:0 5px 14px #152e4955}nav{right:3%;top:17%}button{border:none;color:white;font-weight:bold;cursor:pointer;padding:9px}button:hover,button:active{background:#126878}#hint{bottom:5%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(10px,1.35vw,15px)}#pad{display:none}#pause{position:absolute;inset:0;background:#14284199;text-align:center;padding-top:36vh;font-size:24px}small{font-size:13px} @media(pointer:coarse),(max-width:650px){#pad{display:flex;bottom:3%;left:3%;width:94%}#pad button{font-size:20px;padding:13px}#map,footer{bottom:24%}#hint{display:none}aside{font-size:11px}nav{top:20%}b{font-size:23px}}
+#gear{font-size:30px;color:#70ffdd}#track{margin-top:5px;height:5px;width:76px;background:#526273}#tach{height:100%}#shift{position:absolute;right:3%;bottom:calc(5% + 76px);background:#102437eb;padding:11px 16px;line-height:1.7;border-radius:12px;text-align:right;font-family:monospace}#info{color:#ffdc76;font-size:12px}#hint{bottom:2%;max-width:56%;white-space:normal;text-align:center}footer{bottom:6%}@media(max-width:950px){#hint{left:45%;max-width:43%;font-size:11px}}@media(pointer:coarse),(max-width:650px){#mode{display:none}footer{bottom:24%}}
+body{margin:0;background:#eae8df}#scene{inset:0;display:block}#garage{display:none}
+body.choosing{background:radial-gradient(ellipse at 50% 38%,#426179 0,#162b40 49%,#091521 86%)}
+.choosing #scene{cursor:grab}.choosing #scene:active{cursor:grabbing}
+.choosing :is(aside,nav,footer,#hint,#shift,#map,#pad,#pause){display:none!important}
+.choosing #garage{display:block;position:absolute;inset:0;pointer-events:none}
+#garage button{pointer-events:auto}#garage button:focus-visible{outline:3px solid #64edd1}
+#number{position:absolute;right:4%;top:6%;font:700 15px monospace;letter-spacing:3px;color:#a0b8ca}
+#spec{position:absolute;left:5%;top:18%;line-height:1.4}
+#kind{color:#70ead5;letter-spacing:.15em;font-size:12px}
+#model{display:block;font:italic 950 clamp(24px,4.1vw,74px) Arial;letter-spacing:-.055em;margin:4px 0 18px}
+.stat{display:grid;grid-template-columns:48px min(12vw,155px);align-items:center;font-size:12px;margin-top:9px}
+.stat span{height:4px;background:#ffffff25}.stat em{display:block;height:100%;background:#60e4cb}
+#garagebar{position:absolute;bottom:4%;left:5%;right:5%;display:flex;flex-direction:column;gap:clamp(6px,1.6vh,18px)}
+#garagebar>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#garagebar small{color:#a9bdce;font-size:12px}#go{font-size:16px;background:#ffe65e;color:#112338;padding:13px 32px;border-radius:7px}
+#lineup{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+#lineup button{background:#ffffff0e;border:1px solid #ffffff21;border-radius:7px;padding:12px 1px;font:italic 800 clamp(10px,1.05vw,16px) Arial}
+#lineup button:before{content:'';display:block;height:6px;width:42%;margin:0 auto 8px;transform:skew(-28deg);background:var(--paint)}
+#lineup button[aria-pressed=true]{border-color:#ffe65e;background:#ffdb501a;color:#ffe65e}
+#previous,#next{position:absolute;top:45%;background:#ffffff12;font:24px Arial;padding:8px 16px}#previous{left:5%}#next{right:5%}
+@media(max-width:850px){#lineup{grid-template-columns:repeat(5,1fr)}#lineup button{padding:6px 0}#lineup button:before{height:4px;margin-bottom:4px}.stat{display:none}#spec{top:13%}#go{font-size:13px;padding:10px 18px}#garagebar small{font-size:10px}}
+@media(max-height:520px){#lineup button{padding:4px 0}#lineup button:before{margin-bottom:3px;height:3px}#garagebar{bottom:2%}#spec{top:16%}.stat{display:none}#go{padding:6px 16px}#previous,#next{top:40%}nav{top:21%;gap:3px}nav button{font-size:10px;padding:6px}}
+#studio{display:none}
+#customize{margin-left:auto;margin-right:10px;border:1px solid #85dace;padding:13px 19px}
+.styling #garage :is(#garagebar,#previous,#next,#spec,#number),.styling header{display:none}
+.choosing.styling #studio{display:block;position:absolute;top:3%;left:2%;width:min(35%,350px);max-height:94%;overflow:auto;background:#081726ed;border:1px solid #ffffff25;border-radius:16px;padding:15px;color:#effafa;touch-action:pan-y}
+#studio *{touch-action:pan-y}
+#studio .row{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#studio .row+.row{margin-top:10px}#studio button{background:#263c50;border-radius:7px;padding:8px 10px}
+#studio #finish,#studio [aria-pressed=true]{background:#68ead3;color:#142331}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+#studio label{display:grid;gap:4px;font-size:12px;color:#c5d7e5;min-width:0}
+#studio :is(input,select){min-width:0;width:100%;height:32px;padding:3px 6px;background:#14293b;color:white;border:1px solid #3e5364;border-radius:6px;font-size:14px;user-select:text}
+#studio input[type=color]{padding:1px;cursor:pointer}
+#studio .wide{grid-column:1/-1}#state{font-size:10px;color:#8ce3d6}
+@media(max-width:740px){.choosing.styling #studio{top:auto;bottom:1%;left:3%;width:94%;max-height:47%;padding:10px}#garagebar small{display:none}#customize{margin-left:0;padding:9px}#studio .options{gap:6px}}
+</style>
+<body class="choosing">
+<canvas id="scene"></canvas><header><i>///</i> sIOkAzE city</header><aside id="goal"></aside>
+<nav><button id="change">車種</button><button id="sound">音 OFF</button><button id="mode">AT</button><button id="quality">高画質</button><button id="reset">復帰</button><button id="stop">Ⅱ</button></nav>
+<canvas id="map" width="200" height="200"></canvas><div id="shift" hidden>Q 1　W 3　E 5<br>A 2　S 4　D 6<br><span id="info"></span></div>
+<footer><strong id="gear">D</strong><div><span id="rpm"></span><div id="track"><div id="tach"></div></div></div><b id="speed">0</b> km/h</footer>
+<div id="hint">矢印 / WASD  運転　Space ドリフト　M 変速切替　H 復帰</div>
+<div id="pad"><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button><button style="margin-left:auto" data-k="Space">滑</button><button data-k="ArrowDown">▼</button><button data-k="ArrowUp">▲</button></div>
+<div hidden id="pause">PAUSED<br><small>クリックで再開</small></div>
+<section id="garage" aria-label="車種選択">
+<div id="number"></div>
+<div id="spec"><span id="kind"></span><strong id="model"></strong>
+<div class="stat">加速<span><em id="power"></em></span></div><div class="stat">旋回<span><em id="turn"></em></span></div></div>
+<button id="previous" aria-label="前の車">‹</button><button id="next" aria-label="次の車">›</button>
+<div id="garagebar"><div><small>← → 車を選択　／　ドラッグで回転</small><button id="customize">カスタム</button><button id="go">この車で走る　→</button></div>
+<div id="lineup"></div></div></section>
+<section id="studio">
+<div class="row"><strong id="editing"></strong><button id="finish">完了 ✓</button></div>
+<div class="row"><button id="frontView">前</button><button id="sideView">横</button><button id="backView">後</button><button id="testBrake" aria-pressed="false">制動灯</button></div>
+<div class="options">
+<label>ボディ<input type="color" id="paint"></label><label>柄の色<input type="color" id="accent"></label>
+<label class="wide">柄<select id="pattern"><option value="0">無地</option><option value="1">センターライン</option><option value="2">ダブルライン</option><option value="3">チェッカー</option><option value="4">サイドストライプ</option><option value="5">斜めライン</option></select></label>
+<label>前ロゴ<input id="nose" maxlength="8" placeholder="なし"></label><label>後ロゴ<input id="tail" maxlength="12" placeholder="なし"></label>
+<label>ロゴ色<input type="color" id="badge"></label>
+<label>ライト形状<select id="lens"><option value="bar">横長</option><option value="ring">丸目</option><option value="fin">フィン</option></select></label>
+<label>ヘッドライト<input type="color" id="headlight"></label><label>テールランプ<input type="color" id="taillight"></label>
+<label>ナンバー<input id="registration" maxlength="10"></label><label>プレート色<input type="color" id="plateColor"></label>
+</div>
+<div class="row"><small id="state"></small><button id="factory">標準に戻す</button></div>
+</section>
+<div id="loading" style="position:absolute;inset:0;display:grid;place-items:center;background:#122335;color:#8ae5d9;letter-spacing:2px">sIOkAzE city　／　ガレージを準備中…</div>
+<script src="models.js"></script><script src="gt.js"></script><script src="game.js"></script></body></html>
