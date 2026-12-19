@@ -622,7 +622,7 @@ function audioUpdate(){
  filter.frequency.setTargetAtTime(115+rpm*(load?.19:.08),now,.05);
  level.gain.setTargetAtTime(sound&&running&&!paused&&!garage?(load?.072:.032):0,now,.045)
 }
-function pause(){paused=!paused;keys={};$('pause').hidden=!paused;last=0;audioUpdate()}
+function pause(){paused=!paused;clearInputs();$('pause').hidden=!paused;last=0;audioUpdate()}
 $('pause').onclick=$('stop').onclick=pause;$('reset').onclick=reset;
 onblur=()=>{if(!paused&&!garage)pause()};
 // Engine torque, clutch slip and reflected wheel speed (SI units).
@@ -633,7 +633,7 @@ const wheelRPM=(speed,n)=>speed*ratioOf(n)*60/(2*PI*.335);
 function message(t){notice=t;noticeTime=1.7}
 function toggleMT(){
  manual=!manual;gear=0;clutch=0;running=true;rpm=850;cut=false;
- keys={};message(manual?'R を押しながら Q で1速':'オートマチック');
+ clearInputs();message(manual?'R を押しながら Q で1速':'オートマチック');
  $('mode').textContent=manual?'MT':'AT';
  $('hint').textContent=manual?'↑ 加速  ← → 操舵  V 制動 ｜ R クラッチ  F 半クラ ｜ N 中立  B 後退':'矢印 / WASD  運転　Space ドリフト　M 変速切替　H 復帰'
 }
@@ -684,9 +684,37 @@ onkeydown=e=>{
  e.preventDefault();if(!e.repeat)controls(e.code)
 };
 onkeyup=e=>keys[e.code]=false;
+const heldButtons=new Map();
+function clearInputs(){
+ keys={};
+ for(const button of heldButtons.values())button.classList.remove('held');
+ heldButtons.clear()
+}
+function releaseButton(e){
+ const button=heldButtons.get(e.pointerId);
+ if(!button)return;
+ heldButtons.delete(e.pointerId);
+ if(![...heldButtons.values()].includes(button)){
+  button.classList.remove('held');
+  keys[button.dataset.k]=false
+ }
+}
+document.addEventListener('contextmenu',e=>{
+ if(e.pointerType==='touch'||e.target.closest('#pad')||matchMedia('(pointer:coarse)').matches)e.preventDefault()
+});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&!garage&&!paused)pause()
+});
 for(const b of document.querySelectorAll('[data-k]')){
- b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.k]=true};
- b.onlostpointercapture=()=>keys[b.dataset.k]=false
+ b.onpointerdown=e=>{
+  if(paused||garage||e.button!==0)return;
+  e.preventDefault();
+  b.setPointerCapture(e.pointerId);
+  heldButtons.set(e.pointerId,b);
+  b.classList.add('held');
+  keys[b.dataset.k]=true
+ };
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=releaseButton
 }
 function blocked(X,Z){
  if(abs(X)>265||abs(Z)>265)return true;
@@ -993,11 +1021,11 @@ fleet.forEach(([name,kind,color],i)=>{
  card.textContent=name;card.title=kind;card.onclick=()=>choose(i);cards.push(card);$('lineup').appendChild(card)
 });
 function enterGarage(){
- garage=true;keys={};paused=false;$('pause').hidden=true;last=0;
+ garage=true;clearInputs();paused=false;$('pause').hidden=true;last=0;
  document.body.classList.add('choosing');audioUpdate();choose(selected)
 }
 function depart(){
- setStudio(false);g.uniform2f(offsetLoc,0,0);brakeGlow=driftGrip=0;garage=false;last=0;keys={};document.body.classList.remove('choosing');
+ setStudio(false);g.uniform2f(offsetLoc,0,0);brakeGlow=driftGrip=0;garage=false;last=0;clearInputs();document.body.classList.remove('choosing');
  v=vx=vz=wheel=yaw=0;gear=0;rpm=850;running=true;clutch=0;previousTires=null;
  $('hint').textContent=manual?'↑ 加速  ← → 操舵  V 制動 ｜ R クラッチ  F 半クラ ｜ N 中立  B 後退':'矢印 / WASD  運転　Space ドリフト　G 車種変更　H 復帰';
  hud()
