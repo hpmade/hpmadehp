@@ -3,12 +3,12 @@ import zipfile
 root=Path(__file__).resolve().parent
 p=root/'drive'
 s=(p/'index.html').read_text()
-for name in ('models.js','gt.js','game.js'):
+for name in ('civilian.js','models.js','gt.js','game.js','metro.js'):
     tag=f'<script src="{name}"></script>'
     assert tag in s
     s=s.replace(tag,'<script>\n'+(p/name).read_text()+'\n</script>')
 assert 'requestAnimationFrame(frame)' in s and 'src=' not in s
 (root/'sIOkAzE city.html').write_text(s)
 with zipfile.ZipFile(root/'sIOkAzE city.zip','w',zipfile.ZIP_DEFLATED) as z:
-    for f in ['drive/index.html','drive/game.js','drive/gt.js','drive/models.js','README.md','install.py','CC0モデル導入.command','build.py','sIOkAzE city.html']:
+    for f in ['drive/civilian.js','drive/metro.js','drive/index.html','drive/game.js','drive/gt.js','drive/models.js','README.md','install.py','CC0モデル導入.command','build.py','sIOkAzE city.html']:
         z.write(root/f,f)

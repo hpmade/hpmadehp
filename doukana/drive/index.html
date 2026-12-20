@@ -3,7 +3,7 @@
 *{box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{margin:0;background:#eae8df;color:white;font: bold 14px system-ui;overflow:hidden}canvas#scene{width:100%;height:100%;position:absolute}header,aside,footer,nav,#hint,#pad{position:absolute;display:flex;gap:9px;align-items:center}header{left:3%;top:5%;font:italic 1000 clamp(18px,3vw,36px) Arial;letter-spacing:-1px;text-shadow:0 2px 8px #152e49aa}i{color:#ffeb65}aside,footer,button,#hint{background:#102437e6;border-radius:12px;padding:10px 15px}aside{right:3%;top:5%;border-left:5px solid #ffeb65}footer{bottom:5%;right:3%;font:italic bold 13px Arial}b{font-size:36px}#map{position:absolute;width:min(24vw,30vh,174px);bottom:5%;left:3%;border:3px solid white;border-radius:20%;box-shadow:0 5px 14px #152e4955}nav{right:3%;top:17%}button{border:none;color:white;font-weight:bold;cursor:pointer;padding:9px}button:hover,button:active{background:#126878}#hint{bottom:5%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(10px,1.35vw,15px)}#pad{display:none}#pause{position:absolute;inset:0;background:#14284199;text-align:center;padding-top:36vh;font-size:24px}small{font-size:13px}
 #gear{font-size:30px;color:#70ffdd}#track{margin-top:5px;height:5px;width:76px;background:#526273}#tach{height:100%}#shift{position:absolute;right:3%;bottom:calc(5% + 76px);background:#102437eb;padding:11px 16px;line-height:1.7;border-radius:12px;text-align:right;font-family:monospace}#info{color:#ffdc76;font-size:12px}#hint{bottom:2%;max-width:56%;white-space:normal;text-align:center}footer{bottom:6%}@media(max-width:950px){#hint{left:45%;max-width:43%;font-size:11px}}
 body{margin:0;background:#eae8df}#scene{inset:0;display:block}#garage{display:none}
-body.choosing{background:radial-gradient(ellipse at 50% 38%,#426179 0,#162b40 49%,#091521 86%)}
+body.choosing #scene{background:radial-gradient(ellipse at 50% 38%,#426179 0,#162b40 49%,#091521 86%)}
 .choosing #scene{cursor:grab}.choosing #scene:active{cursor:grabbing}
 .choosing :is(aside,nav,footer,#hint,#shift,#map,#pad,#pause){display:none!important}
 .choosing #garage{display:block;position:absolute;inset:0;pointer-events:none}
@@ -71,10 +71,31 @@ body.choosing{background:radial-gradient(ellipse at 50% 38%,#426179 0,#162b40 49
  footer>div{display:none}
  #lineup{grid-template-columns:repeat(10,1fr)}
 }
+#dash{display:none;position:fixed;inset:0;pointer-events:none;background:linear-gradient(108deg,#090f15 5%,#38404a 6%,transparent 6.4%),linear-gradient(-108deg,#090f15 5%,#38404a 6%,transparent 6.4%)}
+body.driver:not(.choosing) #dash{display:block}
+#dash:before{content:"";position:absolute;inset:79% -8% -20%;background:linear-gradient(#444951,#161920 12%,#090c11 34%);border-radius:50% 50% 0 0;border-top:2px solid #727984}
+#rim{position:absolute;left:50%;top:74%;width:40vh;height:40vh;border:3vh solid #17191d;border-radius:50%;transform:translateX(-50%);box-shadow:inset 0 0 0 2px #53575b,0 -3px 4px #74777a;background:linear-gradient(transparent 38%,#777e85 39%,#17191d 42% 55%,transparent 56%)}
+nav{max-width:94%;flex-wrap:wrap;justify-content:flex-end}
+#action,#railStyle,#railDone{background:#09665e}#railPanel{position:absolute;left:3%;top:18%;z-index:8;background:#102337f5;padding:18px;border-radius:12px;width:215px}
+#railPanel label{display:flex;align-items:center;justify-content:space-between;margin:12px 0}#railPanel input,#railPanel select{touch-action:auto}
+#cab{position:absolute;inset:0;pointer-events:none;border:solid #19222d;border-width:5vh 4vw 0;box-shadow:inset 0 0 0 5px #414e59;border-radius:5%;background:linear-gradient(transparent 76%,#414d55 76.5%,#151d25 80%)}
+#cabRead{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);border:4px solid #536068;padding:10px;color:#9effde;background:#08151b;white-space:nowrap;font:700 16px monospace}
+body.rail #hint,body.rail #shift,body.rail #change,body.rail #mode,body.rail #travel,body.rail #reset,body.walk #mode,body.walk #change,body.walk #shift{display:none!important}
+body.rail #map{border-radius:8px}body.rail #scene{background:#10171f}
+@media(max-width:740px){nav{max-width:76%;gap:3px}nav button{font-size:11px;padding:4px}#cabRead{bottom:24%;font-size:11px}#railPanel{top:6%;padding:10px}#railPanel label{margin:6px 0}}
+body.rail #map{z-index:1;bottom:25%;width:min(18vw,24vh,165px)}
+#dial{position:absolute;left:20%;bottom:1.9%;width:16vh;height:16vh;border-radius:50%;background:radial-gradient(circle,#152329 58%,transparent 59%),repeating-conic-gradient(from -116deg,#deebe6 0 1.5deg,#1b282f 1.5deg 11.6deg);box-shadow:0 0 0 4px #677278,0 0 0 7px #0a1116}
+#dial:before{content:"km/h";position:absolute;bottom:19%;width:100%;text-align:center;font-size:1.8vh;color:#d7ddd8}
+#needle{position:absolute;bottom:50%;left:49%;height:44%;width:3%;background:#ff723f;transform-origin:bottom}
+body.rail #gear{font-size:18px}
+@media(max-width:800px){#dial{display:none}body.rail #map{top:4%;bottom:auto;width:17vw}body.rail #goal{font-size:10px}body.rail nav{top:16%}}
+body:has(#railPanel:not([hidden])) :is(#map,nav,aside,footer,#pad){display:none!important}
+body.rail #cab{border-radius:0}
+@media(max-width:1080px) and (orientation:portrait){#dial{display:none}}
 </style>
 <body class="choosing">
-<canvas id="scene"></canvas><header><i>///</i> sIOkAzE city</header><aside id="goal"></aside>
-<nav><button id="change">車種</button><button id="sound">音 OFF</button><button id="mode">AT</button><button id="quality">高画質</button><button id="reset">復帰</button><button id="stop">Ⅱ</button></nav>
+<canvas id="scene"></canvas><div id="dash"><div id="rim"></div></div><aside id="goal"></aside>
+<nav><button id="action">降車 X</button><button id="exitStation" hidden>地上へ</button><button id="railStyle" hidden>編成設定</button><button id="travel">移動</button><button id="camera">視点 C</button><button id="change">車種</button><button id="sound">音 OFF</button><button id="mode">AT</button><button id="quality">高画質</button><button id="reset">復帰</button><button id="stop">Ⅱ</button></nav>
 <canvas id="map" width="200" height="200"></canvas><div id="shift" hidden>Q 1　W 3　E 5<br>A 2　S 4　D 6<br><span id="info"></span></div>
 <footer><strong id="gear">D</strong><div><span id="rpm"></span><div id="track"><div id="tach"></div></div></div><b id="speed">0</b> km/h</footer>
 <div id="hint">矢印 / WASD  運転　Space ドリフト　M 変速切替　H 復帰</div>
@@ -85,6 +106,14 @@ body.choosing{background:radial-gradient(ellipse at 50% 38%,#426179 0,#162b40 49
 <button data-k="ArrowDown">ブレーキ<br>後退</button>
 <button data-k="ArrowUp">アクセル</button>
 </div>
+<div id="railPanel" hidden>
+<strong>車両工場　/　環都線</strong>
+<label>車体色<input id="shell" type="color" value="#ced6dc"></label>
+<label>帯の色<input id="band" type="color" value="#00ac9a"></label>
+<label>編成<select id="carsCount"><option>2</option><option selected>3</option><option>4</option></select> 両</label>
+<label>前面<select id="faceStyle"><option>パノラマ</option><option>中央貫通扉</option></select></label>
+<button id="railDone">保存して戻る</button></div>
+<div id="cab" hidden><div id="dial"><i id="needle"></i></div><span id="cabRead"></span></div>
 <div hidden id="pause">PAUSED<br><small>タップで再開</small></div>
 <section id="garage" aria-label="車種選択">
 <div id="number"></div>
@@ -99,13 +128,11 @@ body.choosing{background:radial-gradient(ellipse at 50% 38%,#426179 0,#162b40 49
 <div class="options">
 <label>ボディ<input type="color" id="paint"></label><label>柄の色<input type="color" id="accent"></label>
 <label class="wide">柄<select id="pattern"><option value="0">無地</option><option value="1">センターライン</option><option value="2">ダブルライン</option><option value="3">チェッカー</option><option value="4">サイドストライプ</option><option value="5">斜めライン</option></select></label>
-<label>前ロゴ<input id="nose" maxlength="8" placeholder="なし"></label><label>後ロゴ<input id="tail" maxlength="12" placeholder="なし"></label>
-<label>ロゴ色<input type="color" id="badge"></label>
 <label>ライト形状<select id="lens"><option value="bar">横長</option><option value="ring">丸目</option><option value="fin">フィン</option></select></label>
 <label>ヘッドライト<input type="color" id="headlight"></label><label>テールランプ<input type="color" id="taillight"></label>
 <label>ナンバー<input id="registration" maxlength="10"></label><label>プレート色<input type="color" id="plateColor"></label>
 </div>
 <div class="row"><small id="state"></small><button id="factory">標準に戻す</button></div>
 </section>
-<div id="loading" style="position:absolute;inset:0;display:grid;place-items:center;background:#122335;color:#8ae5d9;letter-spacing:2px">sIOkAzE city　／　ガレージを準備中…</div>
-<script src="models.js"></script><script src="gt.js"></script><script src="game.js"></script></body></html>
+<div id="loading" style="position:absolute;inset:0;display:grid;place-items:center;background:#122335;color:#8ae5d9;letter-spacing:2px">ガレージを準備中…</div>
+<script src="civilian.js"></script><script src="models.js"></script><script src="gt.js"></script><script src="game.js"></script><script src="metro.js"></script></body></html>
