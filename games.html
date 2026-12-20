@@ -119,9 +119,11 @@
         .neon-grid { max-width: 760px; margin: auto; }
         .cabinet-card::before { pointer-events: none; }
         .play-btn { background: transparent; cursor: pointer; }
-        body:has(#player[open]) { overflow: hidden; }
+        body.playing { overflow: hidden; background: #091521; }
+        body.playing > :is(header, main, footer) { display: none !important; }
+        #player::backdrop { background: #091521; }
         #player {
-            width: 100%; height: 100%; max-width: none; max-height: none;
+            position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none;
             margin: 0; padding: 0; border: 0; background: #091521;
         }
         #player[open] { display: flex; flex-direction: column; }
@@ -328,7 +330,8 @@
         expand.onclick = fullscreen;
         document.querySelector('#play').onclick = () => {
             player.showModal();
-            frame.src = 'doukana/drive/index.html';
+            document.body.classList.add('playing');
+            frame.src = 'doukana/drive/index.html?v=20261220a';
             fullscreen();
         };
         frame.onload = () => {
@@ -337,6 +340,7 @@
         document.querySelector('#leave').onclick = () => player.close();
         player.oncancel = event => event.preventDefault();
         player.onclose = () => {
+            document.body.classList.remove('playing');
             frame.removeAttribute('src');
             if (document.fullscreenElement) document.exitFullscreen();
         };

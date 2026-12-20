@@ -231,11 +231,14 @@ function gtGeometry(emit){
 
 </script><script>
 'use strict';
-const $=id=>document.getElementById(id),canvas=$('scene'),g=canvas.getContext('webgl',{alpha:true,antialias:true});
-if(typeof window.addEventListener==='function')window.addEventListener('error',event=>{
- $('loading').style.display='none';const msg=$('pause');msg.hidden=false;msg.style.zIndex=50;msg.textContent='読み込みエラー　'+event.message
-});
-if(!g){$('loading').style.display='none';$('pause').hidden=false;$('pause').textContent='WebGL を有効にしてください';throw Error('WebGL unavailable')}
+const $=id=>document.getElementById(id),canvas=$('scene'),g=canvas.getContext('webgl',{alpha:true,antialias:true})||canvas.getContext('webgl',{antialias:false});
+function showGameError(message){
+ const panel=$('loading');
+ panel.style.display='grid';panel.style.zIndex=100;panel.textContent=message
+}
+window.addEventListener('error',event=>showGameError('読み込みエラー　'+event.message),{once:true});
+canvas.addEventListener('webglcontextlost',()=>showGameError('3D描画が停止しました。作品一覧に戻って開き直してください。'));
+if(!g)throw Error('WebGL を利用できません。ブラウザのグラフィックアクセラレーション設定を確認してください。');
 const {sin,cos,PI,abs,min,max,hypot}=Math,program=g.createProgram();
 function shader(type,src){
  const s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);

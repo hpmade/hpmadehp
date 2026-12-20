@@ -1,8 +1,9 @@
 from pathlib import Path
 import zipfile
+import re
 root=Path(__file__).resolve().parent
 p=root/'drive'
-s=(p/'index.html').read_text()
+s=re.sub(r'\.js\?v=[\w.-]+"', '.js"', (p/'index.html').read_text())
 for name in ('civilian.js','models.js','gt.js','game.js','metro.js'):
     tag=f'<script src="{name}"></script>'
     assert tag in s
