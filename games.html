@@ -116,7 +116,7 @@
             min-height: 50vh;
         }
 
-        .neon-grid { max-width: 760px; margin: auto; }
+        .neon-grid { max-width: 760px; margin: auto; display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
         .cabinet-card::before { pointer-events: none; }
         .play-btn { background: transparent; cursor: pointer; }
         body.playing { overflow: hidden; background: #091521; }
@@ -280,7 +280,14 @@
                         <p>10台から愛車を選び、海辺の街を自由にドライブ。<br>
                         矢印キー・WASDで運転、Spaceでドリフト、Pで一時停止。<br>
                         スマホは横向きで、画面のボタンを使って運転できます。</p>
-                        <button class="play-btn" id="play">全画面で遊ぶ</button>
+                        <button class="play-btn" data-game="doukana/drive/index.html?v=20261220a">全画面で遊ぶ</button>
+                    </article>
+                    <article class="cabinet-card">
+                        <h2>ソラノハ　風渡りの大地</h2>
+                        <p>ひとりで大地を探索し、自由に地形を変えてみよう。<br>
+                        3D探索にはキーボード・マウスとWebGL対応のPCが必要です。<br>
+                        スマホではタイトル画面から「浮島工房」をタッチで遊べます。</p>
+                        <button class="play-btn" data-game="mikura/ソラノハ・ひとり用.html">全画面で遊ぶ</button>
                     </article>
                 </div>
 
@@ -328,12 +335,16 @@
         }
         document.addEventListener('fullscreenchange', updateFullscreen);
         expand.onclick = fullscreen;
-        document.querySelector('#play').onclick = () => {
-            player.showModal();
-            document.body.classList.add('playing');
-            frame.src = 'doukana/drive/index.html?v=20261220a';
-            fullscreen();
-        };
+        for (const button of document.querySelectorAll('[data-game]')) {
+            button.onclick = () => {
+                frame.title = button.closest('article').querySelector('h2').textContent;
+                player.setAttribute('aria-label', frame.title);
+                player.showModal();
+                document.body.classList.add('playing');
+                frame.src = button.dataset.game;
+                fullscreen();
+            };
+        }
         frame.onload = () => {
             if (player.open) frame.contentWindow.focus();
         };

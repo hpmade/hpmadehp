@@ -1,0 +1,191 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ソラノハ ｜ 風渡りの大地</title>
+<style>
+*{box-sizing:border-box;user-select:none}body{margin:0;background:linear-gradient(#589eda,#ddf7fa);color:white;font:600 14px system-ui;overflow:hidden}canvas,#menu{position:fixed;inset:0;width:100%;height:100%}#menu{overflow:auto;background:linear-gradient(90deg,#102d42ad,transparent 85%);display:flex;align-items:center;padding:8vw}#menu[hidden]{display:none}h1{font-size:clamp(48px,8vw,112px);letter-spacing:.08em;margin:0 0 12px;line-height:1.3}small{letter-spacing:.4em;color:#fff5b5}p{line-height:2.2;text-shadow:0 2px 5px #203840}button{border:none;border-radius:12px;padding:15px 24px;background:#ffe395;color:#173642;font:bold 16px system-ui;cursor:pointer;margin:10px 8px 0 0}button:hover{background:white}#back{background:#18374cb0;color:white}#hud{pointer-events:none;text-shadow:0 2px 4px #183441}#pos,#info,#bar,#aim{position:fixed}#pos,#info{top:20px;padding:9px 16px;background:#112d4277;border-radius:12px}#pos{left:20px}#info{right:20px}#aim{top:50%;left:50%;transform:translate(-50%,-50%);font:26px monospace}#bar{bottom:5%;left:50%;transform:translateX(-50%);display:flex;gap:5px}#bar div{background:#133040aa;border-radius:10px;text-align:center;width:min(10vw,64px);padding:7px 0;font-size:12px;border:2px solid transparent}#bar .on{border-color:#ffdf80;transform:translateY(-7px);background:#193346e0}i{display:block;width:29px;height:29px;margin:0 auto 5px;background:var(--a);box-shadow:inset -6px -7px #0002,inset 0 5px #fff5;border-radius:4px}
+@media(max-height:600px){#menu{align-items:flex-start;padding:16px}h1{font-size:36px}p{line-height:1.5}}
+</style>
+<canvas></canvas><div id="hud" hidden><span id="online"></span><div id="pos"></div><div id="info">B　素材帳　／　右クリックで積む</div><div id="aim">＋</div><div id="bar"></div></div>
+<div id="menu"><section><small>✦　風渡りの大地</small><h1>ソラノハ</h1>
+<p>W A S D　移動　／　マウス　視点<br>Space　ジャンプ　／　Shift　ダッシュ<br>左クリック　掘る　／　右クリック　積む<br>B　素材帳　／　1〜8・ホイール　素材選択　／　Esc　休憩<br>F　飛行切替　／　Space　上昇　／　C　下降</p>
+<button id="play">探索をはじめる　→</button><button id="pick">素材帳</button><button id="back">出発地点へ</button><br><button id="wifi">Wi-Fiで遊ぶ</button><p id="status">PC向け・このブラウザに地形と現在地を自動保存</p><a href="island.html">浮島工房で遊ぶ（タッチ対応） →</a></section></div>
+<dialog id="lobby"><form id="join">
+<small>風渡りの大地　 /　 8人まで</small><h2>仲間の部屋に入る</h2>
+<div id="closet"><button type="button" id="prevSkin" aria-label="前の衣装">◀</button><canvas id="portrait" width="180" height="220"></canvas><button type="button" id="nextSkin" aria-label="次の衣装">▶</button></div>
+<strong id="outfit"></strong>
+<input id="nickname" placeholder="ニックネーム（12文字まで）" aria-label="ニックネーム" maxlength="12" required>
+<input id="secret" type="password" placeholder="部屋の合言葉" aria-label="合言葉" autocomplete="off" required>
+<p id="notice">家庭内Wi-Fi専用・通信は暗号化されません。<br>ホストのMacで「部屋を開く.command」を起動し、<br>表示されたURLから参加してください。</p>
+<button id="cancelRoom" type="button">戻る</button> <button id="enter">入室する →</button>
+</form></dialog>
+<link rel="stylesheet" href="materials.css"><script src="materials.js"></script><script>
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl',{antialias:false,alpha:false})
+function fail(msg){$('status').textContent=msg;throw Error(msg)}
+if(!gl){$('play').disabled=$('back').disabled=$('pick').disabled=true;fail('3D探索にはWebGLが必要です。浮島工房は下のリンクから遊べます。')}
+const prog=gl.createProgram()
+function shader(type,source){let a=gl.createShader(type);gl.shaderSource(a,source);gl.compileShader(a);if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))fail(gl.getShaderInfoLog(a));gl.attachShader(prog,a)}
+shader(gl.VERTEX_SHADER,`
+attribute vec3 pt,col; attribute vec2 uv; attribute float mat; varying vec2 face; varying float kind;
+uniform vec3 eye;
+uniform vec4 angle;
+uniform float ratio,outline;
+varying vec3 color,world;
+varying float dist;
+void main(){
+ face=uv;kind=mat; if(outline>1.5){gl_Position=vec4(pt.xy,.99999,1.);world=pt;color=col;dist=0.;return;}
+ vec3 a=pt-eye;
+ float x=a.x*angle.x-a.z*angle.y;
+ float z=a.z*angle.x+a.x*angle.y;
+ float y=a.y*angle.z-z*angle.w;
+ z=z*angle.z+a.y*angle.w;
+ gl_Position=vec4(x*1.31/ratio,y*1.31,z*1.0005-.08,z);
+ color=col;world=pt;dist=length(a);
+}`)
+shader(gl.FRAGMENT_SHADER,`
+precision highp float; varying vec2 face; varying float kind;
+varying vec3 color,world;
+varying float dist;
+uniform float outline,tilt;
+void main(){
+ if(outline>1.5){gl_FragColor=vec4(mix(vec3(.78,.91,.97),vec3(.24,.61,.93),smoothstep(0.,1.,world.y+tilt)),1.);return;}
+ vec3 b=floor(world*7.0);
+ float n=fract(52.982*fract(dot(b,vec3(.06711,.00584,.0347))));
+ vec3 tint=color*(.92+.16*n);
+ if(kind>.5 && dist<40.){
+  vec2 p=face;float k=floor(kind+.5),f=1.;
+  if(k==1.) f=.88+.24*n;
+  if(k>=2.&&k<=4.){
+   vec2 q=p*vec2(2.,k==3.?4.:2.);
+   if(k==3.)q.x+=.5*floor(q.y);
+   if(min(fract(q.x),fract(q.y))<.065)f=.55;
+  }
+  if(k==5.)f=.88+.12*sin(38.*p.x+sin(8.*p.y));
+  if(k==6.||k==7.){if(k==7.&&p.x>.5)p=p.yx;f=fract(p.y*4.)<.07?.55:.94+.06*sin(73.*p.y);}
+  if(k>=8.&&k<=10.)f=.82+.28*mod(dot(floor(p*(k==8.?5.:k==9.?12.:8.)),vec2(1.)),2.);
+  if(k==11.)f=.85+.3*p.y;
+  if(k==12.)f=length(abs(p-.5)-.4)<.05?.5:.8+.4*p.x;
+  if(k==13.)f=n>.76?1.6:.55;
+  if(k==14.)f=.8+.45*abs(p.x-p.y);
+  if(k==15.)f=max(abs(p.x-.5),abs(p.y-.5))>.42?.6:1.5;
+  if(k==16.)f=length(fract(p*3.)-.5)<.32?1.4:.64;
+  tint*=mix(f,1.,smoothstep(20.,40.,dist));
+ }
+ gl_FragColor=vec4(mix(tint,vec3(.78,.91,.97),smoothstep(38.,77.,dist)),1.);
+ if(outline>.5)gl_FragColor=vec4(1.,.96,.67,1.);
+}`)
+gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))fail(gl.getProgramInfoLog(prog));gl.useProgram(prog)
+const uniform=k=>gl.getUniformLocation(prog,k),pos=gl.getAttribLocation(prog,'pt'),col=gl.getAttribLocation(prog,'col')
+gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(col);gl.enable(gl.DEPTH_TEST);gl.clearColor(.78,.91,.97,1)
+const names=['草原','赤土','岩石','木材','葉','白砂','琥珀','花葉','水面石'],colors='8aca61 b27a52 9297a5 a66540 398e64 efdaaa ffb936 f68e94 49bdd7'.split(' ').map(v=>'#'+v)
+const book=library(names,colors,i=>{belt[slot-1]=i;select(slot);save()},()=>{},()=>false)
+const palette=[null,...colors.map(s=>s.slice(1).match(/../g).map(v=>parseInt(v,16)/255))]
+const floor=Math.floor,clamp=(a,b,c)=>Math.max(b,Math.min(c,a)),chunks=new Map(),storeKey='soranohawide2'
+let saved={},canSave=true
+try{saved=JSON.parse(localStorage.getItem(storeKey))||{}}catch{canSave=false}
+const belt=Array.from({length:8},(_,i)=>names[saved.belt?.[i]]?saved.belt[i]:i)
+const edits=saved.edits||{},idx=(x,y,z)=>(x&15)+16*(z&15)+256*y
+function rand(x,z){let a=Math.imul(x,374761393)+Math.imul(z,668265263)|0;a=Math.imul(a^a>>>13,1274126177);return ((a^a>>>16)>>>0)/4294967296}
+function noise(x,z,k){x/=k;z/=k;let a=floor(x),b=floor(z),u=x-a,v=z-b;u*=u*(3-2*u);v*=v*(3-2*v);return (rand(a,b)*(1-u)+rand(a+1,b)*u)*(1-v)+(rand(a,b+1)*(1-u)+rand(a+1,b+1)*u)*v}
+function height(x,z){return floor(12+noise(x+76,z-30,35)*17+noise(x,z,11)*5+noise(x,z,5)*2)}
+function chunk(a,b){
+let k=a+','+b,o=chunks.get(k);if(o)return o
+let data=new Uint16Array(256*64),ox=a*16,oz=b*16
+for(let x=ox;x<ox+16;x++)for(let z=oz;z<oz+16;z++){
+let h=height(x,z)
+for(let y=0;y<=Math.max(19,h);y++)data[idx(x,y,z)]=y>h?9:h<=20&&y>=h-2?6:y===h?1:y>=h-3?2:rand(x+317*y,z)<.016?7:3
+}
+for(let x=ox-2;x<ox+18;x++)for(let z=oz-2;z<oz+18;z++){
+if(rand(x+91,z)>.032||Math.hypot(x+28,z+10)<6)continue
+let h=height(x,z);if(h<=20)continue
+let t=h+4+floor(rand(z,x)*3),leaf=rand(x,z+53)<.22?8:5
+function put(i,j,l,m){if(i>=ox&&i<ox+16&&l>=oz&&l<oz+16&&(m===4||!data[idx(i,j,l)]))data[idx(i,j,l)]=m}
+for(let y=h+1;y<=t;y++)put(x,y,z,4)
+for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(let y=-1;y<=2;y++)if(i*i+j*j+y*y<=5)put(x+i,t+y,z+j,leaf)
+}
+Object.assign(data,edits[k]);o={a,b,data,dirty:true};chunks.set(k,o);return o
+}
+function at(x,y,z){return y<0?3:y>=64?0:chunk(x>>4,z>>4).data[idx(x,y,z)]}
+const dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]
+function corners(x,y,z,i){let a=[x,y,z],axis=i>>1;if(!(i&1))a[axis]++;return [0,1,3,2].map(n=>{let p=a.slice();p[(axis+1)%3]+=n&1;p[(axis+2)%3]+=n>>1;return p})}
+const uvLoc=gl.getAttribLocation(prog,'uv'),matLoc=gl.getAttribLocation(prog,'mat')
+function upload(o,v,stride=6){o.buf??=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,o.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);o.stride=stride;o.count=v.length/stride;o.dirty=false}
+function mesh(o){
+let v=[]
+for(let j=0;j<o.data.length;j++){
+let m=o.data[j];if(!m)continue
+let y=j>>8,x=o.a*16+(j&15),z=o.b*16+((j>>4)&15)
+for(let i=0;i<6;i++){
+let [a,b,c]=dirs[i];if(at(x+a,y+b,z+c))continue
+let p=corners(x,y,z,i),light=m===7?1.16:[.82,.73,1,.54,.69,.89][i]*(.96+.08*rand(x+y,z)),rgb=palette[m].map(r=>r*light)
+for(let n of [0,1,2,0,2,3])v.push(...p[n],...rgb,n===1||n===2?1:0,n>=2?1:0,book.groups[m-1])
+}}
+upload(o,v,9)}
+function draw(o,type){if(!o.count)return;gl.bindBuffer(gl.ARRAY_BUFFER,o.buf);if(o.stride===9){gl.enableVertexAttribArray(uvLoc);gl.enableVertexAttribArray(matLoc);gl.vertexAttribPointer(uvLoc,2,gl.FLOAT,false,36,24);gl.vertexAttribPointer(matLoc,1,gl.FLOAT,false,36,32)}else{gl.disableVertexAttribArray(uvLoc);gl.disableVertexAttribArray(matLoc)}
+gl.vertexAttribPointer(pos,3,gl.FLOAT,false,o.stride*4,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,o.stride*4,12);gl.drawArrays(type,0,o.count)}
+let x,y,z,yaw,pitch,fly,vy=0,ground=false,active=false,slot=1,keys={},target,outline={},last=0,held=-1,next=0
+function home(){x=-27.5;z=-9.5;y=height(-28,-10)+1;yaw=.72;pitch=-.22;fly=false;vy=0;while(blocked(x,y,z))y++}
+function blocked(a,b,c){for(let i=floor(a-.29);i<=floor(a+.29);i++)for(let j=floor(b);j<=floor(b+1.78);j++)for(let k=floor(c-.29);k<=floor(c+.29);k++)if(at(i,j,k))return true;return false}
+home();if(saved.player)[x,y,z,yaw,pitch,fly]=saved.player
+function save(){if(session)return;try{localStorage.setItem(storeKey,JSON.stringify({player:[x,y,z,yaw,pitch,fly],belt,edits}))}catch{canSave=false}if(!canSave)$('status').textContent='保存できません。ブラウザの保存設定を確認してください'}
+function move(dt){
+let speed=(keys.ShiftLeft||keys.ShiftRight?8:4.7)*(fly?1.9:1),a=(+!!keys.KeyD)-(+!!keys.KeyA),b=(+!!keys.KeyW)-(+!!keys.KeyS),d=speed*dt/Math.max(1,Math.hypot(a,b))
+let u=clamp(x+d*(Math.cos(yaw)*a+Math.sin(yaw)*b),-500000,500000),v=clamp(z+d*(Math.cos(yaw)*b-Math.sin(yaw)*a),-500000,500000)
+if(!blocked(u,y,z))x=u;if(!blocked(x,y,v))z=v
+if(fly)vy=speed*((+!!keys.Space)-(+!!keys.KeyC))
+else{if(ground&&keys.Space)vy=8.4;vy=Math.max(-28,vy-24*dt)}
+let h=Math.min(85,y+vy*dt);ground=false
+if(blocked(x,h,z)){ground=vy<0;y=ground?floor(h)+1:Math.ceil(h+1.78)-1.781;vy=0}else y=h
+}
+function aim(){
+let a=[x,y+1.61,z],d=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)],p=a.map(floor),step=d.map(Math.sign),delta=d.map(t=>Math.abs(1/t)),t=d.map((v,i)=>v?(p[i]+(v>0?1:0)-a[i])/v:Infinity)
+for(;;){let i=t.indexOf(Math.min(...t));if(t[i]>7)return null;let prev=p.slice();p[i]+=step[i];t[i]+=delta[i];if(at(...p))return {p,prev}}
+}
+let audio
+function edit(button){
+let hit=aim();if(!hit)return
+let [i,j,k]=button===0?hit.p:hit.prev
+if(j<=0||j>=64)return
+let o=chunk(i>>4,k>>4),n=idx(i,j,k),old=o.data[n];o.data[n]=button===0?0:belt[slot-1]+1
+if(blocked(x,y,z)){o.data[n]=old;return}
+if(session)pending.push([++sequence,i,j,k,o.data[n]])
+;(edits[[o.a,o.b]]??={})[n]=o.data[n]
+for(let [a,,b] of dirs)chunk((i+a)>>4,(k+b)>>4).dirty=true
+save()
+try{audio??=new AudioContext();let r=audio.createOscillator(),g=audio.createGain();r.frequency.value=button?280:130;g.gain.value=.05;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.1);r.connect(g).connect(audio.destination);r.start();r.stop(audio.currentTime+.1)}catch{}
+}
+const sky={}
+upload(sky,[-1,-1,0,0,0,0,3,-1,0,0,0,0,-1,3,0,0,0,0])
+function render(){
+gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3f(uniform('eye'),x,y+1.61,z);gl.uniform4f(uniform('angle'),Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));gl.uniform1f(uniform('ratio'),canvas.width/canvas.height);gl.uniform1f(uniform('tilt'),Math.sin(pitch)*1.31);gl.uniform1f(uniform('outline'),2);draw(sky,gl.TRIANGLES);gl.uniform1f(uniform('outline'),0)
+let a=floor(x/16),b=floor(z/16),budget=4
+for(let [k,o] of chunks)if(Math.max(Math.abs(o.a-a),Math.abs(o.b-b))>7){if(o.buf)gl.deleteBuffer(o.buf);chunks.delete(k)}
+for(let r=0;r<=5;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){
+if(Math.max(Math.abs(i),Math.abs(j))!==r||i*i+j*j>36)continue
+let o=chunk(a+i,b+j)
+if(o.dirty&&(r<=1||budget-->0))mesh(o)
+draw(o,gl.TRIANGLES)}
+drawFriends();target=aim()
+if(target&&active){let v=[];for(let i=0;i<6;i++){let p=corners(...target.p,i);for(let n of [0,1,1,2,2,3,3,0])v.push(...p[n].map((t,j)=>t+(t===target.p[j]?-.004:.004)),1,1,1)}
+upload(outline,v);gl.uniform1f(uniform('outline'),1);draw(outline,gl.LINES)}
+$('pos').textContent=(fly?'飛行':'徒歩')+'　'+[x,y,z].map(floor).join(' / ')+(canSave?'':'　保存不可')
+}
+function frame(now){let dt=Math.min(.08,(now-last)/1000);last=now;if(active){while(dt>0){let d=Math.min(dt,.012);move(d);dt-=d}if(held>=0&&now>next){edit(held);next=now+190}}render();requestAnimationFrame(frame)}
+function select(n){slot=n;$('bar').innerHTML=belt.map((id,i)=>'<div><i style="--a:'+colors[id]+'"></i>'+(i+1)+' '+names[id]+'</div>').join('');Array.from($('bar').children).forEach((b,i)=>b.classList.toggle('on',i===slot-1))}
+function pause(){active=false;held=-1;keys={};$('menu').hidden=false;$('hud').hidden=true;$('play').textContent='探索を続ける　→';save()}
+function start(){active=true;$('menu').hidden=true;$('hud').hidden=false;try{canvas.requestPointerLock()?.catch(()=>{$('info').textContent='ドラッグで視点移動　Escで休憩'})}catch{$('info').textContent='ドラッグで視点移動　Escで休憩'}}
+$('play').onclick=start;$('back').onclick=()=>{home();save();start()}
+document.onpointerlockchange=()=>{if(!document.pointerLockElement)pause()}
+onblur=()=>{if(active){document.exitPointerLock?.();pause()}}
+$('pick').onclick=()=>book.open()
+onkeydown=e=>{if(book.dialog.open||$('lobby').open)return
+if(e.code==='KeyB'&&!e.repeat){if(active){pause();document.exitPointerLock?.()}book.open();return}
+if(!active)return;keys[e.code]=true;if(e.code==='Escape')pause();if(!e.repeat&&e.code==='KeyF'){fly=!fly;vy=0}if(/^[1-8]$/.test(e.key))select(+e.key)}
+onkeyup=e=>keys[e.code]=false
+let dragging=false
+onmousemove=e=>{if(!active||(!document.pointerLockElement&&!e.buttons))return;if(!document.pointerLockElement)dragging=true;yaw+=e.movementX*.0025;pitch=clamp(pitch-e.movementY*.0025,-1.56,1.56)}
+canvas.onmousedown=e=>{if(!active||e.button===1)return;dragging=false;if(document.pointerLockElement){held=e.button;edit(held);next=performance.now()+330}}
+onmouseup=e=>{if(active&&!document.pointerLockElement&&!dragging&&e.target===canvas)edit(e.button);held=-1}
+oncontextmenu=e=>e.preventDefault()
+onwheel=e=>{if(active)select((slot+7+Math.sign(e.deltaY))%8+1)}
+onresize=()=>{let d=Math.min(devicePixelRatio,1.5);canvas.width=innerWidth*d;canvas.height=innerHeight*d;gl.viewport(0,0,canvas.width,canvas.height)}
+</script><script src="room.js"></script><script>onpagehide=save;setInterval(()=>{if(active)save()},4000);onresize();select(1);requestAnimationFrame(frame)
+</script></html>

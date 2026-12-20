@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>ソラノハ ｜ 浮島工房</title>
+<style>
+*{box-sizing:border-box;user-select:none}body{margin:0;color:#173d51;font:600 14px system-ui;overflow:hidden;background:linear-gradient(#78c8e8,#c6eff1 55%,#ffebd4)}canvas{position:absolute;touch-action:none}header a{pointer-events:auto}header,aside,footer,#hint,#msg{position:absolute}header{left:4%;top:5%;pointer-events:none}h1{font-size:clamp(26px,4vw,48px);margin:0;letter-spacing:.09em;line-height:1.2}small{letter-spacing:.28em;font-size:10px}aside{right:3%;top:4%;text-align:right}button,.box{background:#fffcf3;border:0;border-radius:15px;color:inherit;font:inherit;box-shadow:0 4px #20496623;cursor:pointer;padding:11px}button:hover{background:white;transform:translateY(-2px)}button:active{transform:translateY(1px)}.active{background:#20465b!important;color:white}#quest{margin-bottom:10px;text-align:left;cursor:default}#quest b{color:#ab591b}footer{bottom:4%;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}#bar{display:flex;gap:5px;padding:7px;border-radius:21px}#bar button{padding:4px;width:min(10vw,66px);font-size:12px;box-shadow:none;background:transparent}svg{width:37px;display:block;margin:auto}#mode{margin-bottom:10px}#hint{left:3%;bottom:4%;font-size:12px;line-height:2}#msg{left:50%;top:17%;transform:translateX(-50%);pointer-events:none;white-space:nowrap}#msg:empty{display:none}@media(max-width:930px){#hint{display:none}}@media(max-width:600px){aside,header{top:14px}button,.box{padding:8px;font-size:12px}svg{width:28px}#bar{gap:1px}#bar button{font-size:10px}footer{bottom:15px}}
+@media(max-width:600px){#bar button{overflow-wrap:anywhere;min-width:0}#bar{width:96vw}#bar button{flex:1}#mode button{padding:7px 4px}aside{max-width:58vw}#quest{white-space:normal}}
+</style>
+<canvas></canvas>
+<header><small>✦　浮 島 工 房</small><h1>ソラノハ</h1><small id="save">自動保存</small><br><a href="index.html">風渡りの大地へ</a></header>
+<aside><div class="box" id="quest"></div><button id="left">↶</button> <button id="right">↷</button> <button id="less">−</button> <button id="more">＋</button> <button id="home">全景</button></aside>
+<div id="hint">ドラッグで移動　ホイールで拡大<br>右クリックで掘る　Q / E で回転<br>数字キーで素材を選択</div>
+<footer><div id="mode"><button id="pick">素材帳</button> <button id="build">＋ 積む</button> <button id="dig">⛏ 掘る</button> <button id="undo">↩ 戻す</button> <button id="reset">新しい島</button></div><div id="bar" class="box"></div></footer>
+<div id="msg" class="box"></div>
+<link rel="stylesheet" href="materials.css"><script src="materials.js"></script><script>
+if (new URLSearchParams(location.search).has('solo')) {
+  document.querySelector('a[href="index.html"]').href = 'ソラノハ・ひとり用.html';
+}
+</script><script>
+const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),c=cv.getContext('2d'),key='soranoha.v1'
+const names=['若草','土','白石','木材','花葉','青葉','水晶','灯り'],colors=['#99da78','#e6a66b','#e9e4d6','#c98757','#ff9d94','#50c7ac','#65e4fc','#ffda65']
+function shade(i,f){return 'rgb('+colors[i].slice(1).match(/../g).map(a=>Math.round(parseInt(a,16)*f)).join(',')+')'}
+let blocks={},found=0,historyList=[],rot=0,zoom=1,dx=0,dy=0,w,h,s,faces=[],hover,drag,slot=0,mining=false,timer,ac
+function say(t){$('msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',1900)}
+function save(){try{localStorage.setItem(key,JSON.stringify({blocks,found}));$('save').textContent='保存済み'}catch{$('save').textContent='保存できません'}}
+function island(){
+blocks={};found=0;historyList=[]
+for(let x=-7;x<=7;x++)for(let y=-7;y<=7;y++){
+let r=Math.hypot(x,y*1.1)+.54*Math.sin(x*2+y)+.36*Math.cos(y*3)
+if(r>7)continue
+let top=y<-2&&x<3?2:y<0||x<-3?1:0
+for(let z=-Math.floor((7-r)*.83)-1;z<=top;z++)blocks[[x,y,z]]=z===top?0:z>=top-2?1:2
+}
+for(let [x,y,z,i] of [[-4,-1,2,4],[1,-4,3,5],[4,0,1,4],[-2,4,1,5]]){
+for(let j=0;j<3;j++)blocks[[x,y,z+j]]=3
+for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let j=2;j<=4;j++)if(Math.abs(a)+Math.abs(b)+Math.abs(j-3)<=2)blocks[[x+a,y+b,z+j]]=i
+}
+for(let [x,y,z] of [[-1,2,0],[3,2,0],[-2,-1,1]]){blocks[[x,y,z]]=6;blocks[[x,y,z+1]]=2}
+for(let p of [[-5,2,2],[2,-2,2],[1,4,1]])blocks[p]=7
+save()
+}
+try{let data=JSON.parse(localStorage.getItem(key));blocks=data.blocks;found=data.found}catch{island()}
+function rotate(x,y){return [[x,y],[-y,x],[-x,-y],[y,-x]][rot]}
+function point(x,y,z){let [u,v]=rotate(x,y);return [w/2+dx+(u-v)*s,h*.49+dy+((u+v)*.5-z)*s]}
+function poly(p,color,line=color,width=.65){
+c.beginPath();p.forEach(([x,y])=>c.lineTo(x,y));c.closePath();c.fillStyle=color;c.fill();c.strokeStyle=line;c.lineWidth=width;c.stroke()}
+function sky(){
+c.clearRect(0,0,w,h)
+for(let i=0;i<21;i++){
+let x=(i*.618%1)*w,y=(i*.371%1)*h,k=14+i%4*7
+c.fillStyle='#ffffff58';c.beginPath()
+for(let [a,b,r] of [[-1,0,.8],[0,-.38,1],[1,0,.72],[1.7,.2,.42]]){c.moveTo(x+(a+r)*k,y+b*k);c.ellipse(x+a*k,y+b*k,r*k,r*k*.62,0,0,7)}c.fill()
+}
+}
+function draw(){
+sky();faces=[];s=Math.min(w/23,h/21)*zoom
+let list=Object.entries(blocks).map(([k,i])=>{let p=k.split(',').map(Number),[u,v]=rotate(...p);return {p,i,d:u+v+p[2]}})
+list.sort((a,b)=>a.d-b.d)
+for(let {p,i} of list){
+let [x,y,z]=p,[X,Y]=point(x,y,z)
+if(X<-s||X>w+s||Y<-s*2||Y>h+s)continue
+let f=1+.035*Math.sin(x*37+y*21+z*14)
+for(let n of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1]]){
+let [u,v]=rotate(...n),q=p.map((a,j)=>a+n[j])
+if(u+v<0||blocks[q]!=null)continue
+let a=n[2]?[[0,-.5],[1,0],[0,.5],[-1,0]]:u?[[0,.5],[1,0],[1,1],[0,1.5]]:[[-1,0],[0,.5],[0,1.5],[-1,1]]
+let pts=a.map(([l,m])=>[X+l*s,Y+m*s]),brightness=n[2]?1:u?.86:.69
+poly(pts,shade(i,brightness*f))
+const style=book.groups[i]
+if(style&&s>8){
+ const [a,b,,d]=pts
+ const pointAt=(u,v)=>a.map((t,j)=>t+(b[j]-t)*u+(d[j]-t)*v)
+ const tile=(u,v,r,t,f)=>poly([pointAt(u,v),pointAt(r,v),pointAt(r,t),pointAt(u,t)],shade(i,brightness*f))
+ if(style<=10){
+  let rows=[0,1,2,4,2,6,4,3,5,7,6][style],cols=[0,1,2,2,3,1,1,3,5,7,6][style]
+  for(let r=0;r<rows;r++)for(let l=0;l<cols;l++)tile(l/cols,r/rows,(l+.91)/cols,(r+.89)/rows,.72+.18*((l+r)%2))
+ }else{let m=(style-10)*.052;tile(m,m,1-m,1-m,style%2?1.35:.65)}
+}
+faces.push({p,q,pts})
+if(n[2]){
+for(let j=0;j<3;j++){
+let l=X+Math.sin(13*x+7*y+j*4)*s*.44,m=Y+Math.cos(x+y+j*6.9)*s*.14
+poly([[l-s*.1,m],[l,m-s*.05],[l+s*.1,m],[l,m+s*.05]],j?'#ffffff40':'#102d4818')
+}
+if(i===7||i===6){c.shadowColor='white';c.shadowBlur=s*.5;c.fillStyle='white';c.font=s*.55+'px serif';c.textAlign='center';c.fillText('✦',X,Y+s*.15);c.shadowBlur=0}
+}
+}
+}
+if(hover)poly(hover.pts,mining?'#ff634755':'#ffffff55','white',2)
+$('quest').innerHTML=found>=3?'✦ 水晶をすべて発見！':'<b>✦ 水晶探し　'+found+' / 3</b><br>白石の下を掘ろう'
+$('undo').disabled=!historyList.length
+}
+function pick(x,y){return faces.findLast(({pts})=>pts.every(([a,b],j)=>{let [l,m]=pts[(j+1)%4];return (l-a)*(y-b)>=(m-b)*(x-a)-.01}))}
+function edit(face,remove){
+if(!face)return
+let k=(remove?face.p:face.q).join(),old=blocks[k]
+if(!remove&&face.q.some(a=>Math.abs(a)>24))return say('島の端に着きました')
+historyList.push({k,old,found})
+if(remove){delete blocks[k];if(old===6&&found<3){found++;say(found===3?'✦ 水晶を集めた！ 水晶で建築できます':'✦ 水晶を発見！')}}
+else blocks[k]=slot
+try{ac??=new AudioContext();let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=old===6?880:remove?165:330;g.gain.value=.06;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.2)}catch{}
+hover=null;save();draw()
+}
+function select(i,m=false){if(i===6&&found<3&&!m)return say('水晶を3個集めると使えます')
+slot=i;mining=m;hover=null
+Array.from($('bar').children).forEach((b,j)=>b.classList.toggle('active',!m&&belt[j]===i))
+$('build').classList.toggle('active',!m);$('dig').classList.toggle('active',m);draw()}
+const belt=Array.from({length:8},(_,i)=>i)
+const book=library(names,colors,i=>{if(!belt.includes(i))belt[Math.max(0,belt.indexOf(slot))]=i;renderBar();select(i)},()=>{},i=>i===6&&found<3)
+$('pick').onclick=()=>book.open()
+function renderBar(){$('bar').replaceChildren();belt.forEach((i,j)=>{let b=document.createElement('button');b.innerHTML='<svg viewBox="0 0 40 40"><path fill="'+colors[i]+'" d="M3 11L20 3 37 11 20 20Z"/><path fill="'+shade(i,.86)+'" d="M3 11L20 20V37L3 28Z"/><path fill="'+shade(i,.69)+'" d="M37 11L20 20V37L37 28Z"/></svg>'+names[i];b.onclick=()=>select(i);$('bar').append(b)})}
+renderBar()
+function view(r=0,k=1){rot=(rot+r+4)%4;zoom=Math.max(.45,Math.min(5,zoom*k));hover=null;draw()}
+$('left').onclick=()=>view(-1);$('right').onclick=()=>view(1);$('more').onclick=()=>view(0,1.2);$('less').onclick=()=>view(0,1/1.2)
+$('home').onclick=()=>{dx=dy=rot=0;zoom=1;view()}
+$('dig').onclick=()=>select(slot,true);$('build').onclick=()=>select(slot)
+$('undo').onclick=()=>{let a=historyList.pop();if(!a)return;if(a.old==null)delete blocks[a.k];else blocks[a.k]=a.old;found=a.found;save();select(slot===6&&found<3?0:slot,mining)}
+$('reset').onclick=()=>{if(confirm('今の島を消して最初から遊びますか？')){island();if(!belt.includes(0))belt[0]=0;renderBar();$('home').click();select(0)}}
+cv.oncontextmenu=e=>e.preventDefault()
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,dx,dy}}
+cv.onpointermove=e=>{let x=e.clientX,y=e.clientY;if(drag){let a=x-drag.x,b=y-drag.y;if(Math.hypot(a,b)>5||drag.moved){drag.moved=true;dx=drag.dx+a;dy=drag.dy+b;hover=null;draw()}}else{let t=pick(x,y);if(t?.p.join()!=hover?.p.join()||t?.q.join()!=hover?.q.join()){hover=t;draw()}}}
+cv.onpointerup=e=>{if(drag&&!drag.moved)edit(pick(e.clientX,e.clientY),mining||e.button===2);drag=null}
+cv.onpointercancel=()=>drag=null
+cv.onwheel=e=>{e.preventDefault();view(0,Math.exp(-e.deltaY*.002))}
+onkeydown=e=>{if(book.dialog.open)return;let k=e.key.toLowerCase();if(k==='b')book.open();if(k==='q'||k==='e')view(k==='q'?-1:1);if(/[1-8]/.test(k)&&k.length===1)select(belt[+k-1]);if(k==='z')$('undo').click()}
+onresize=()=>{w=innerWidth;h=innerHeight;let d=Math.min(devicePixelRatio,2);cv.width=w*d;cv.height=h*d;cv.style.width=w+'px';cv.style.height=h+'px';c.setTransform(d,0,0,d,0,0);hover=null;draw()}
+onresize();select(0)
+</script></html>
