@@ -136,6 +136,21 @@ body.inStation nav button{padding:7px 10px}
 #members{white-space:pre-line;line-height:1.8;color:#8bffde;overflow-wrap:anywhere}
 #closeLobby{float:right}#lobby #leaveRoom{background:#713b43}
 @media(max-height:510px){#party{top:3%;left:41%;padding:4px 8px;font-size:11px}}
+#raceButton{position:absolute;left:3%;top:22%;background:#124656}
+.choosing #raceButton,.walk #raceButton,.rail #raceButton{display:none}
+#racePanel{background:#102437;color:white;border:1px solid #588d99;border-radius:16px;padding:22px}
+#racePanel button{display:block;width:100%;margin:8px 0;background:#236070}
+#racePanel #joinRace{background:#117668}
+#racePanel button[hidden]{display:none}
+#raceInfo,#chatFeed,.owner{position:absolute;pointer-events:none;background:#0b2135df;border-radius:8px;padding:6px 10px;white-space:pre-line;overflow-wrap:anywhere}
+#raceInfo{top:3%;left:50%;transform:translateX(-50%);color:#8affe4;text-align:center;max-width:44%}
+#chatFeed{left:3%;top:31%;max-width:min(340px,38vw);font-size:12px}
+.owner{transform:translate(-50%,-100%);font-size:12px;color:#a4fff3;white-space:nowrap;border:1px solid #66d9d6}
+#chatLog{max-height:23vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;touch-action:pan-y}
+#chatFeed:empty,#raceInfo:empty{display:none}
+body:has(#raceInfo:not(:empty)) #goal{display:none}
+#raceInfo{max-width:72%;top:4%;max-height:12vh;overflow:auto;touch-action:pan-y;pointer-events:auto}
+@media(max-height:510px){#raceInfo{top:23%;font-size:11px}#raceButton{top:13%;padding:5px}}
 </style>
 <body class="choosing">
 <dialog id="tickets"><h2 id="ticketName"></h2><small>路線を選び、乗車券を受け取ってください</small><div id="routes"></div><button id="collect" hidden>乗車券を受け取る</button><button id="cancelTicket">取消</button></dialog>
@@ -179,6 +194,11 @@ body.inStation nav button{padding:7px 10px}
 </div>
 <div class="row"><small id="state"></small><button id="factory">標準に戻す</button></div>
 </section>
+<div id="owners"></div><div id="raceInfo"></div><div id="chatFeed"></div>
+<button id="raceButton">レース</button>
+<dialog id="racePanel"><h2>レース</h2><p>コースを選ぶとスタート地点へ移動します。</p>
+<button id="joinRace" hidden></button><div id="courseList"></div>
+<button id="quitRace">レース終了・市街地へ</button><button id="closeRace">閉じる</button></dialog>
 <button id="party">オンライン</button>
 <dialog id="lobby" aria-labelledby="partyTitle">
 <h2 id="partyTitle">友達と遊ぶ</h2><p id="joinStatus"></p>
@@ -189,7 +209,8 @@ body.inStation nav button{padding:7px 10px}
 <button id="lanJoin" hidden type="submit">部屋を作る・参加する</button>
 <small id="privacy">接続には外部サービスの PeerJS を使用します。参加者同士にIPアドレスが伝わる場合があります。信頼できる友達と専用の合言葉を使ってください。</small>
 </form>
-<p id="invite"></p><p id="members"></p><button id="leaveRoom" hidden>退出する</button><button id="closeLobby">閉じる</button>
+<p id="invite"></p><p id="members"></p><form id="chatForm" hidden><div id="chatLog" role="log"></div><input id="chatText" maxlength="90" placeholder="部屋にメッセージを送る" required><button>送信</button></form>
+<button id="leaveRoom" hidden>退出する</button><button id="closeLobby">閉じる</button>
 </dialog>
 <div id="loading" style="position:absolute;inset:0;display:grid;place-items:center;background:#122335;color:#8ae5d9;letter-spacing:2px">ガレージを準備中…</div>
-<script src="civilian.js?v=20261221e"></script><script src="models.js?v=20261221e"></script><script src="gt.js?v=20261221e"></script><script src="signs.js"></script><script src="game.js?v=20261221e"></script><script src="people.js"></script><script src="metro.js?v=20261221e"></script><script src="island.js"></script><script src="interiors.js"></script><script src="railhall.js"></script><script src="peer.min.js"></script><script src="online.js"></script></body></html>
+<script src="civilian.js?v=20261221f"></script><script src="models.js?v=20261221f"></script><script src="gt.js?v=20261221f"></script><script src="signs.js"></script><script src="game.js?v=20261221f"></script><script src="people.js"></script><script src="metro.js?v=20261221f"></script><script src="island.js"></script><script src="interiors.js"></script><script src="railhall.js"></script><script src="peer.min.js"></script><script src="online.js"></script></body></html>

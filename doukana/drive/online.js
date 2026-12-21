@@ -10,11 +10,11 @@ const party=(()=>{
  }
  function snapshot(){
   return {scene:scene(),x,z,a,walk:mobility==='walk',car:selected,paint:designs[selected].paint,
-   brake:brakeGlow,under,lift:air.lift,steps,gait,name:session.name}
+   brake:brakeGlow,under,lift:air.lift,steps,gait,name:session.name,chat:outbox,race:race&&{course:race.course,start:race.start,progress:race.progress,finish:race.finish}}
  }
  function updateUI(){
   const active=!!session;
-  form.hidden=active;$('leaveRoom').hidden=!active;
+  $('chatForm').hidden=!connected;form.hidden=active;$('leaveRoom').hidden=!active;
   button.textContent=!active?'オンライン':connected?'●  '+(1+peers.size)+' / 8 人':'接続中…';
   button.classList.toggle('live',connected);
   $('members').textContent=active?[session.name+'（自分）',...[...peers.values()].map(p=>{
@@ -25,6 +25,7 @@ const party=(()=>{
  const lan=document.documentElement.dataset.relay==='lan';
  $('p2pActions').hidden=$('privacy').hidden=lan;$('lanJoin').hidden=!lan;
  function remember(p){
+  for(const item of p.chat||[])receive(p.name,item);
   const old=peers.get(p.slot);
   const snap=!old||old.scene!==p.scene||hypot(old.x-p.x,old.z-p.z)>24;
   peers.set(p.slot,{...p,X:snap?p.x:old.X,Z:snap?p.z:old.Z,A:snap?p.a:old.A,phase:snap?p.steps:old.phase})
@@ -38,6 +39,11 @@ const party=(()=>{
   for(const [field,limit] of Object.entries({x:3000,z:3000,a:1e6,lift:200,steps:1e12,gait:3,brake:5})){
    if(!Number.isFinite(p[field])||abs(p[field])>limit)return;
    result[field]=p[field]
+  }
+  result.chat=Array.isArray(p.chat)?p.chat.slice(-4).filter(m=>typeof m?.id==='string'&&/^[a-f0-9]{12}-[0-9]{1,12}$/.test(m.id)&&typeof m.text==='string'&&m.text.length<=90&&!/[\x00-\x1f]/.test(m.text)).map(({id,text})=>({id,text})):[];
+  if(p.race){
+   const {course,start,progress,finish}=p.race;
+   if(Number.isInteger(course)&&courses[course]&&[start,progress,finish].every(v=>Number.isFinite(v)&&abs(v)<1e9))result.race={course,start,progress,finish}
   }
   return result
  }
@@ -54,7 +60,7 @@ const party=(()=>{
    if(c.open&&c.dataChannel?.bufferedAmount<65536)c.send(msg)
   }
   function start(slot){
-   clearTimeout(s.timeout);connected=true;
+   clearTimeout(s.timeout);s.slot=slot;connected=true;
    if(garage&&x===-3.5&&z===0)z=-7*slot;
    status.textContent=host?'部屋を作りました。友達が遊んでいる間はこのタブを開いておいてください。':'友達の部屋に入りました。閉じるとゲームに戻ります。';
    if(host)$('invite').textContent=location.protocol==='file:'?'友達も同じ版のHTMLを開き、同じ合言葉で「友達の部屋に入る」を選びます。':'参加用URL\n'+location.href.split('#')[0];
@@ -66,7 +72,7 @@ const party=(()=>{
    for(const link of links.values())if(link.state)states.push(link.state);
    for(const [c,link] of links){
     if(performance.now()-link.seen>20000){c.close();continue}
-    send(c,{slot:link.slot,clock:railwayClock,states:states.filter(p=>p.slot!==link.slot)})
+    send(c,{slot:link.slot,clock:clock(),states:states.filter(p=>p.slot!==link.slot)})
    }
    updateUI()
   }
@@ -102,7 +108,7 @@ const party=(()=>{
   });
   peer.on('open',()=>{
    if(session!==s)return;
-   if(host){start(0);s.timer=setInterval(broadcast,85);return}
+   if(host){offset=railwayClock-performance.now()/1000;start(0);s.timer=setInterval(broadcast,85);return}
    const c=peer.connect(target,{serialization:'json',reliable:true});
    let seen=performance.now();
    c.on('open',()=>send(c,{proof}));
@@ -140,6 +146,7 @@ const party=(()=>{
    clearTimeout(prev.timeout);prev.peer?.destroy();
    if(lan)fetch('/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:prev.code,key:prev.key,leave:true}),keepalive:true}).catch(()=>{})
   }
+  history.length=outbox.length=0;seenChat.clear();$('chatLog').textContent=$('chatFeed').textContent=$('chatText').value='';cancelRace();clearLabels();
   $('invite').textContent='';session=null;connected=false;offset=null;peers.clear();
   status.textContent=msg;updateUI()
  }
@@ -159,7 +166,8 @@ const party=(()=>{
    offset=offset===null?estimate:offset*.92+estimate*.08;
    const ids=new Set(data.peers.map(p=>p.slot));
    for(const i of peers.keys())if(!ids.has(i))peers.delete(i);
-   for(const p of data.peers)remember(p);
+   s.slot=data.slot;
+   for(const raw of data.peers){const p=readState(raw,raw.slot);if(p)remember(p)}
    if(!connected){
     if(garage&&x===-3.5&&z===0)z=-7*data.slot;
     const local=['localhost','127.0.0.1'].includes(location.hostname);
@@ -195,6 +203,7 @@ const party=(()=>{
 
  addEventListener('pagehide',()=>{if(session)leave()});
  function frame(dt){
+  raceFrame();
   if(!connected)return;
   if(offset!==null){
    const target=max(0,performance.now()/1000+offset-dt);
@@ -241,5 +250,122 @@ const party=(()=>{
    map.textAlign=u>100?'right':'left';map.strokeText(p.name,u,w-7);map.fillText(p.name,u,w-7);map.textAlign='left'
   }
  }
- return {frame,render,markers}
+ const history=[],seenChat=new Set(),outbox=[],tags=[];
+ let feedTimer,sequence=0,race=null;
+ function receive(name,item){
+  if(seenChat.has(item.id))return;
+  seenChat.add(item.id);
+  if(seenChat.size>512)seenChat.delete(seenChat.values().next().value);
+  history.push(name+'　'+item.text);
+  if(history.length>50)history.shift();
+  const log=$('chatLog');log.textContent=history.join('\n');log.scrollTop=log.scrollHeight;
+  $('chatFeed').textContent=history.slice(-3).join('\n');
+  clearTimeout(feedTimer);feedTimer=setTimeout(()=>$('chatFeed').textContent='',8000)
+ }
+ $('chatForm').onsubmit=e=>{
+  e.preventDefault();
+  const input=$('chatText'),text=input.value.trim().slice(0,90);
+  if(!connected||!text||e.isComposing)return;
+  const item={id:session.key.slice(0,12)+'-'+(++sequence),text};
+  outbox.push(item);if(outbox.length>4)outbox.shift();
+  receive(session.name,item);input.value='';input.focus()
+ };
+ addEventListener('keydown',e=>{
+  if(e.code==='KeyT'&&connected&&!panel.open&&!$('racePanel').open&&!$('tickets').open&&!e.metaKey&&!e.ctrlKey){
+   e.preventDefault();button.click();$('chatText').focus()
+  }
+ });
+ function clearLabels(){for(const tag of tags)if(tag)tag.hidden=true}
+ function labels(X,Y,Z,s,c,tilt,far){
+  const ratio=canvas.width/canvas.height;
+  for(const p of peers.values()){
+   if(p.scene!=='street'||p.walk||p.under!==under)continue;
+   const dx=p.X-X,dz=p.Z-Z,dy=heightAt(p.X,p.Z)+p.lift+2.3-Y;
+   const d=dx*s+dz*c,depth=d*cos(tilt)-dy*sin(tilt);
+   if(depth<1||depth>min(160,far))continue;
+   const u=(dx*c-dz*s)*1.55/ratio/depth,w=(dy*cos(tilt)+d*sin(tilt))*1.55/depth;
+   if(abs(u)>1||abs(w)>1)continue;
+   if(!tags[p.slot]){
+    const tag=tags[p.slot]=document.createElement('div');tag.className='owner';$('owners').append(tag)
+   }
+   const tag=tags[p.slot];tag.hidden=false;tag.textContent=p.name;
+   tag.style.left=(1+u)*50+'%';tag.style.top=(1-w)*50+'%'
+  }
+ }
+ function contact(X,Z,off){
+  for(const p of peers.values()){
+   if(p.scene!=='street'||p.walk||p.under!==under||abs(p.lift-air.lift)>1.6||abs(p.X-X)>5||abs(p.Z-Z)>5)continue;
+   const s=sin(p.A),c=cos(p.A),half=2.2*fleet[p.car][3]-.99;
+   const t=clamp((X-p.X)*s+(Z-p.Z)*c,-half,half);
+   const dx=X-p.X-s*t,dz=Z-p.Z-c*t,d=hypot(dx,dz);
+   if(off===undefined){
+    if(d<1.32&&d<=carDistance(x,z,p.X,p.Z,p.A,half))return true
+   }else if(d<1.98){
+    hit(d?dx/d:c,d?dz/d:-s,1.98-d,off);return true
+   }
+  }
+  return false
+ }
+ const courses=[pass,express,circuit],menu=$('racePanel');
+ const clock=()=>offset===null?railwayClock:performance.now()/1000+offset;
+ const gridLocked=()=>race&&clock()<race.start;
+ function cancelRace(){race=null;$('raceInfo').textContent='';$('raceButton').textContent='レース'}
+ function startRace(course,start){
+  if(garage||paused||mobility!=='car'||start<=clock())return;
+  const road=courses[course],slot=session?.slot||0;
+  const P=road.points[14-2*Math.floor(slot/2)],lane=slot%2?2:-2;
+  x=P.x+lane*cos(P.a);z=P.z-lane*sin(P.a);cam=a=P.a;under=false;
+  v=vx=vz=yaw=wheel=air.lift=air.up=air.tilt=impact=orbit=pitchOffset=0;
+  previousTires=null;clearInputs();menu.close();canvas.focus();
+  race={course,start,progress:0,finish:0,last:P.km};
+  $('raceButton').textContent='レース中'
+ }
+ function invite(){
+  return [...peers.values()].find(p=>p.race&&p.race.start>clock()&&p.race.start<clock()+25&&p.race.start!==race?.start)
+ }
+ for(const [i,road] of courses.entries()){
+  const b=document.createElement('button');
+  b.textContent=['峠','高速道路','サーキット 1周'][i]+'　'+road.name+'　'+(road.length/1000).toFixed(1)+' km';
+  b.onclick=()=>startRace(i,clock()+(connected?20:3));$('courseList').append(b)
+ }
+ $('raceButton').onclick=()=>{
+  if(paused||garage||mobility!=='car')return;
+  clearInputs();$('quitRace').hidden=!race&&nearest(x,z)?.road!==circuit;menu.showModal()
+ };
+ menu.onkeydown=e=>e.stopPropagation();
+ $('closeRace').onclick=()=>menu.close();
+ $('quitRace').onclick=()=>{menu.close();cancelRace();under=false;done=true;reset()};
+ $('joinRace').onclick=()=>{const p=invite();if(p)startRace(p.race.course,p.race.start)};
+ function raceFrame(){
+  const p=invite(),join=$('joinRace'),info=$('raceInfo');
+  join.hidden=!p;
+  if(p)join.textContent=p.name+' の '+courses[p.race.course].name+' に参加　'+Math.ceil(p.race.start-clock())+' 秒';
+  if(!race){info.textContent=p&&mobility==='car'?'レースから参加　'+join.textContent:'';return}
+  if(mobility!=='car'){cancelRace();return}
+  const road=courses[race.course],elapsed=clock()-race.start;
+  if(elapsed<0){info.textContent=road.name+'　スタートまで '+Math.ceil(-elapsed)+' 秒';return}
+  const n=nearest(x,z),origin=road.points[14].km;
+  const length=road===circuit?road.length:road.length-origin-5;
+  if(!race.finish&&n?.road===road){
+   let delta=n.km-race.last;
+   if(road===circuit)delta-=Math.round(delta/road.length)*road.length;
+   if(abs(delta)<25){
+    race.last=n.km;
+    if(road===circuit){
+     if(!race.crossed&&n.km>=origin&&n.km<origin+25)race.crossed=true;
+     if(race.crossed)race.progress=race.distance=(race.distance??(n.km-origin-delta))+delta
+    }else race.progress=max(0,n.km-origin);
+    if(race.progress>=length)race.finish=max(.001,elapsed)
+   }
+  }
+  const field=[{name:session?.name||'自分',race},...[...peers.values()].filter(p=>p.race?.start===race.start&&p.race.course===race.course)];
+  field.sort((a,b)=>(a.race.finish||Infinity)-(b.race.finish||Infinity)||b.race.progress-a.race.progress);
+  const rank=field.findIndex(p=>p.race===race)+1;
+  info.textContent=road.name+'　'+rank+' / '+field.length+'位　'+(race.finish||elapsed).toFixed(2)+' 秒\n'+
+   (race.finish?'完走　'+field.map((p,i)=>(i+1)+'位 '+p.name+' '+(p.race.finish?p.race.finish.toFixed(2)+'秒':'走行中')).join('　'):
+   (n?.road!==road?'コースに戻ってください':cos(a-n.heading)<0?'逆走中':'残り '+Math.ceil(length-race.progress)+' m'))
+ }
+ return {frame,render,markers,contact,labels,clearLabels,gridLocked,cancelRace,racing:()=>!!race}
 })();
+
+requestAnimationFrame(frame);

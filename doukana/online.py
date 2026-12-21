@@ -37,6 +37,23 @@ def validate(state):
             raise ValueError
         clean[key] = state[key]
     clean.update(car=state['car'], walk=bool(state['walk']), under=bool(state['under']))
+    chat = state.get('chat', [])
+    if not isinstance(chat, list) or len(chat) > 4:
+        raise ValueError
+    clean['chat'] = []
+    for item in chat:
+        if not isinstance(item, dict) or not re.fullmatch(r'[a-f0-9]{12}-[0-9]{1,12}', item['id']) or not re.fullmatch(r'[^\x00-\x1f]{1,90}', item['text']):
+            raise ValueError
+        clean['chat'].append(dict(id=item['id'], text=item['text']))
+    race = state.get('race')
+    if race is not None:
+        if not isinstance(race, dict) or type(race['course']) is not int or not 0 <= race['course'] <= 2:
+            raise ValueError
+        clean['race'] = dict(course=race['course'])
+        for field in ('start', 'finish', 'progress'):
+            if type(race[field]) not in (int, float) or not abs(race[field]) < 1e9:
+                raise ValueError
+            clean['race'][field] = race[field]
     return clean
 
 
@@ -107,7 +124,7 @@ class Relay(BaseHTTPRequestHandler):
     def do_POST(self):
         try:
             size = int(self.headers['Content-Length'])
-            if self.path != '/sync' or not 0 < size <= 2048 or self.headers.get_content_type() != 'application/json':
+            if self.path != '/sync' or not 0 < size <= 4096 or self.headers.get_content_type() != 'application/json':
                 raise ValueError
             status, result = sync(json.loads(self.rfile.read(size)))
         except (ValueError, TypeError, KeyError, RecursionError):

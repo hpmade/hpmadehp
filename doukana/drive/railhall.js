@@ -55,6 +55,7 @@ function constructHall(type,id){
   box(X,Y+.05,Z,.88,.45,.88,steel);box(X,Y+2.35,Z,.74,.27,.74,railTeal);
   box(X,H-.65,Z,1.55,.65,1.55,steel)
  }
+ stationDoors(0,.36,1.55,Y);
  // Paid concourse over the tracks, with an atrium and ticket galleries.
  box(0,Y-.49,13,W*2,.47,26,0x6d7c83);
  for(let i=-W;i<W;i++)for(let j=0;j<26;j++)
@@ -236,6 +237,16 @@ function makeCoach(line){
     box(s*1.51,.96,u,.13,1.09,.155,frame);
     box(s*1.584,.98,u,.021,1.06,.073,k)
    }
+   box(s*1.24,2.09,Z,.47,.045,width-.13,0xb4bec3);
+   for(let t=0;t<n;t++){
+    const pos=Z+width*((t+.5)/n-.5);
+    box(s*1.43,2.23,pos,.035,.22,width/n-.15,t%2?0x267f91:0xc98441);
+    box(s*1.17,2.12,pos,.028,.43,.037,0x909fa6);
+    if(!line.bullet){
+     box(s*1.17,.53,pos,.57,.023,width/n-.07,band);
+     box(s*1.33,.57,pos,.12,.52,width/n-.07,band)
+    }
+   }
    if(line.bullet){
     for(let t=0;t<n;t++){
      const pos=Z+width*((t+.5)/n-.5);
@@ -258,8 +269,9 @@ function makeCoach(line){
  }
  const body=mesh();
  // Both moving leaves have their own glazing, rubber edge and threshold detail.
- box(0,.02,0,.092,2.21,.93,k);box(0,1.04,0,.111,1.03,.7,frame);
- box(0,1.105,0,.119,.91,.59,0x476274);box(0,.47,0,.114,.23,.93,band);
+ box(0,.02,0,.092,1.05,.93,k);box(0,2,0,.092,.23,.93,k);
+ for(const edge of [-1,1])box(0,1.07,edge*.389,.1,.93,.152,frame);
+ box(0,.47,0,.114,.23,.93,band);
  for(const edge of [-1,1])box(0,.025,edge*.453,.109,2.19,.026,frame);
  const leaf=mesh();
  box(0,.02,0,3.06,2.55,.13,k);
@@ -307,14 +319,35 @@ function activeLine(){
 }
 function stationHeight(Z){return clamp((36.8-Z)/10.8,0,1)*5.4}
 function gateOffice(){return z>4&&z<7&&abs(x)>4.7&&abs(x)<9.9}
+function toggleSeat(){
+ const l=passenger.line;
+ if(passenger.seated){
+  passenger.seated=false;x=l.u+5.75;a=cam=0
+ }else{
+  const L=l.length,center=firstCenter(l)+Math.round((z-firstCenter(l))/L)*L;
+  const side=x>l.u+5.75?1:-1;
+  const seats=[];
+  for(let j=-1;j<=1;j++){
+   const width=(L/2-1.8)*(j?.5:1),n=j?2:4;
+   for(let i=0;i<n;i++)seats.push(center+j*(L/2-width/2)+width*((i+.5)/n-.5))
+  }
+  z=seats.sort((a,b)=>abs(a-z)-abs(b-z))[0];
+  x=l.u+5.75+side*(l.bullet?1.02:1.09);
+  passenger.seated=true;driver=true;a=cam=l.bullet?.68*side:-side*PI/2;
+  $('camera').textContent='追従 C'
+ }
+ clearInputs();footSpeed=0;pitchOffset=0
+}
 function railAdvice(){
  if(passenger){
+  if(passenger.view)return;
+  if(passenger.seated){toggleSeat();return}
   if(passenger.line.metro&&z>firstCenter(passenger.line)+(passenger.line.count-.5)*16-2&&service(passenger.line).open){
    station=room.id;train.pos=stations[station].km;train.speed=0;train.dir=passenger.metroDir;
    train.docked=true;train.lock=false;train.departing=false;train.door=1;railView=false;
    room=null;passenger=null;setMobility('train');return
   }
-  message('停車して扉が開いたら、乗った側へ歩いて降車');return
+  toggleSeat();return
  }
  if(gateOffice()){useMachine();return}
  if(z<3.3&&abs(x)<2.6){exitRoom();return}
@@ -327,6 +360,7 @@ function railFree(X,Z,viewOnly=false){
  if(Z<26){
   if(abs(X)>R.W-.46||R.obstacles.some(([u,w,r,d])=>abs(u-X)<r&&abs(w-Z)<d))return false;
   if(abs(Z-12)<.66&&R.gate<.82&&abs(X)<5)return false;
+  if(Z>25.55&&!R.lines.some(l=>abs(X-l.u)<2.19))return false;
   if(Z>22&&R.lines.some(l=>abs(abs(X-l.u)-2.55)<.31))return false;
   return true
  }
@@ -346,11 +380,14 @@ function railFree(X,Z,viewOnly=false){
   return u<6.91
  }
  if(passenger&&!service(passenger.line).open)return false;
- if(u< -2.09&&Z<160)return false;
+ if(u< -3.61)return false;
+ if(u< -1.8)for(let j=38;j<165;j+=8){
+  if(abs(u+2.95)<.5&&abs(Z-j)<.51||j%16===6&&abs(u+2.49)<.71&&abs(Z-j-3.3)<2.23)return false
+ }
  return true
 }
 function railWalk(X,Z){
- if(ticketDesk.open||passenger?.view)return;
+ if(ticketDesk.open||passenger?.view||passenger?.seated)return;
  const l=activeLine();
  if(!room.ticket&&z>9&&z<12&&Z>z)message('左右の券売機で乗車券を受け取ってください');
  if(railFree(X,z))x=X;
@@ -368,7 +405,7 @@ function serviceTick(dt){
  R.gate=clamp(R.gate+(near?1:-1)*dt*5,0,1);
  const line=passenger?.line||activeLine(),state=service(line);
  if(passenger){
-  if(!state.open&&x<line.u+4.81)x=line.u+4.81;
+  if(!passenger.seated&&!state.open&&x<line.u+4.81)x=line.u+4.81;
   if(state.cycle!==passenger.cycle){
    passenger.view=0;
    const next=destination(R,line);room=railHall(R.type,next);room.ticket=true;room.choice=line;room.gate=0;
@@ -390,13 +427,13 @@ function railHud(){
  const office=gateOffice(),exit=z<3.3&&abs(x)<2.6;
  $('exitStation').hidden=!passenger||line.metro;
  $('exitStation').textContent=['車外 V','前面 V','車内 V'][passenger?.view||0];
- $('action').hidden=!(office||exit||cab);
- $('action').textContent=cab?'運転台 X':exit?'駅を出る X':R.ticket?'路線変更 X':'券売機 X';
+ $('action').hidden=!(office||exit||passenger)||!!passenger?.view;
+ $('action').textContent=passenger?.seated?'立つ X':cab?'運転台 X':passenger?'座る X':exit?'駅を出る X':R.ticket?'路線変更 X':'券売機 X';
  $('goal').textContent=noticeTime>0?notice:passenger?(state.stopped?R.name:'次は '+routeText(R,line))+'　'+line.name:R.name+'　'+(platform?line.number+' 番線':stair?'階段':'中央改札');
  $('gear').textContent=passenger?'乗':'歩';$('rpm').textContent=passenger?'乗車中':R.ticket?'乗車券あり':'未発券';
  $('speed').textContent=Math.round(3.6*(passenger?state.speed:v));
  const door=doorPositions(line).sort((a,b)=>abs(a-z)-abs(b-z))[0];
- $('hint').textContent=passenger?(state.open?'乗車口から歩いて降車　'+(line.metro?'先頭の運転台まで移動可':'扉はホーム側'):line.name+'　'+(state.stopped?'扉にご注意ください':'車内を歩いて移動できます')):
+ $('hint').textContent=passenger?.seated?'左右・ドラッグで見回す　X で立つ':passenger?(state.open?'乗車口から歩いて降車　'+(line.metro?'先頭の運転台まで移動可':'扉はホーム側'):line.name+'　'+(state.stopped?'扉にご注意ください':'車内を歩いて移動できます')):
   !R.ticket?'左右の券売機へ　緑の床で X':z<12?'中央の改札を通って '+(R.choice?.number||1)+' 番線へ':
   z<26?(R.type==='metro'?'正面の階段から地下鉄ホームへ':'左 2番線　正面 1番線'+(R.lines.length===3?'　右 3番線 新幹線':'')):
   stair?'階段を下りて右手の乗車位置へ':abs(door-z)>.59?'最寄りの乗車位置まで '+abs(door-z).toFixed(1)+' m　'+(door>z?'奥へ':'改札側へ'):state.open?'車両の開いた扉へ歩いて乗車':'枠内で開扉をお待ちください';
@@ -438,15 +475,28 @@ function renderRailHall(dt){
  const incline=clamp((z-23)/3,0,1)*clamp((38.6-z)/2.6,0,1);
  const tilt=clamp(pitchOffset+(driver?.035:.22)+incline*.39*C,-.98,1.08);
  let back=0;
- if(!driver)for(let d=.15;d<(riding?1.55:3.25)*zoom;d+=.1){
+ if(!driver&&!passenger?.seated)for(let d=.15;d<(riding?1.55:3.25)*zoom;d+=.1){
   if(!railFree(x-d*S,z-d*C,true))break;back=d
  }
- const X=x-back*S,Z=z-back*C,Y=stationHeight(Z)+(driver?1.62:2.06)+cos(steps*2)*gait*.012;
+ const X=x-back*S,Z=z-back*C,Y=stationHeight(Z)+(passenger?.seated?1.24:driver?1.62:2.06)+cos(steps*2)*gait*.012;
  g.clearColor(.54,.7,.8,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.clearColor(0,0,0,0);
  g.uniform2f(pitch,cos(tilt),sin(tilt));g.uniform4f(eye,X,Y,Z,315);
  g.uniform3f(view,S,C,canvas.width/canvas.height);g.uniform2f(roll,1,0);
  g.uniform4f(skyView,S,C,canvas.width/canvas.height,canvas.height);
  g.uniform2f(skyPitch,cos(tilt),sin(tilt));
+ if(moving&&!riding.metro){
+  // Render from the carriage position on the outdoor line, then draw the local cabin.
+  const d=(R.id+riding.dir*state.progress*(riding.bullet?4:1))*loopLength/8;
+  const p=railPoint(d+Z-firstCenter(riding)-(riding.count-1)*riding.length/2,riding.bullet?expressOffset:riding.dir*2.17);
+  const h=p.a+cam,u=X-riding.u-5.75,U=p.x+u*cos(p.a),V=p.z-u*sin(p.a);
+  g.uniform4f(eye,U,elevation(U)+(riding.bullet?19.04:10.22)+Y,V,475);
+  g.uniform3f(view,sin(h),cos(h),canvas.width/canvas.height);
+  g.uniform4f(skyView,sin(h),cos(h),canvas.width/canvas.height,canvas.height);
+  g.uniform1f(tideLoc,railwayClock);g.disable(g.DEPTH_TEST);draw(skyMesh);g.enable(g.DEPTH_TEST);
+  draw(ground);draw(coast);
+  for(const b of blocks)if(b.always||hypot(b.x-U,b.z-V)<530)draw(b.m);
+  g.clear(g.DEPTH_BUFFER_BIT);g.uniform4f(eye,X,Y,Z,315);g.uniform3f(view,S,C,canvas.width/canvas.height)
+ }
  const shift=moving?state.shift:0;
  const display=moving&&state.progress>.5?railHall(R.type,destination(R,riding)):R;
  if(abs(shift)<195){
@@ -477,7 +527,7 @@ function renderRailHall(dt){
   }
  }
  const scroll=moving?riding.dir*state.progress*state.distance:0;
- for(let i=-2;i<=2;i++)draw(railScenery,0,80+i*80-scroll%80);
+ if(!moving||riding.metro)for(let i=-2;i<=2;i++)draw(moving&&riding?.metro&&abs(shift)>180?tunnelScenery:railScenery,0,80+i*80-scroll%80);
  for(const line of display.lines){
   const s=service(line);
   if(line===riding)drawConsist(line,line.u+5.75,0,s.door);
@@ -500,6 +550,14 @@ for(const s of [-1,1])for(let j=0;j<5;j++){
  box(s*26,-3,j*16-32,.3,11,.32,0x697780)
 }
 const railScenery=mesh();
+for(const s of [-1,1]){
+ box(5.75+s*3,-2,0,.3,7,80,0x25323c);
+ for(let j=-40;j<40;j+=8){
+  box(5.75+s*2.8,-1,j,.24,5,.36,0x475159);
+  box(5.75+s*2.6,1.7,j,.1,.18,2,0xffedba)
+ }
+}
+const tunnelScenery=mesh();
 
 // Real-time departures over the central gate. Unit 3 is shared with the car
 // detail atlas, which is restored before rendering the next exterior frame.

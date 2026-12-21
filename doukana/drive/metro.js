@@ -30,7 +30,19 @@ function person(X,Z,A,outside){
 // Dedicated atlas for entrances, platform names and destination indicators.
 const loopNames=['潮風中央駅    SHIOKAZE CENTRAL','北東埠頭','海浜公園','東灯台','南浜','西ヶ丘','峠見台','北西岸'];
 texture(6,2048,paintSigns);
+function stationDoors(X,Z,scale,Y=0){
+ for(const side of [-1,1]){
+  const u=X+side*.74*scale;
+  box(u,Y,Z,1.48*scale,2.76,.105,0xbacbd1);
+  box(u,Y+.25,Z,1.31*scale,2.35,.14,0x376577);
+  box(u,Y+1,Z,1.43*scale,.14,.16,0x35d7bb);
+  box(X+side*.11*scale,Y+.86,Z,.045,.73,.22,white)
+ }
+ box(X,Y+2.7,Z,3.12*scale,.12,.2,white)
+}
 for(const [id,S] of stations.entries()){
+ stationDoors(S.x,S.z,.72);
+ walls.push([S.x,S.z,1.13,.08]);
  const {x:X,z:Z}=S;
  for(const side of [-1,1]){
  box(X+side*1.17,.02,Z,.12,1.22,3.6,0x395466);
@@ -197,16 +209,19 @@ function action(){
 
  if(mobility==='car'){
  if(v>1.2||air.lift){message('停車してから降車');return}
- parked={x,z,a,under,driver};
+ let found=false;
  for(const d of [1.65,-1.65,2.5,-2.5]){
  const X=x+d*cos(a),Z=z-d*sin(a);
- if(!blocked(X,Z)&&(!under||abs(X-64)<7.5)){x=X;z=Z;break}
+ if(walkClear(X,Z)&&(!under||abs(X-64)<7.5)){
+  parked={x,z,a,under,driver};x=X;z=Z;found=true;break
  }
+ }
+ if(!found){message('降車スペースがありません');return}
  setMobility('walk')
  }else if(mobility==='walk'){
  const shop=nearestVenue();
  if(shop&&shop.dist<3.6){enterRoom('shop',shop.id);return}
- const loop=nearbyLoop();if(loop.d<6){enterRoom('loop',loop.i);return}
+ const loop=nearbyLoop();if(loop.d<6){enterRoom('loop',loop.i);room.side=loop.side;return}
  const n=nearestStation();
  if(n.d<4.2){
  enterRoom('metro',n.i)
@@ -221,6 +236,23 @@ function action(){
 }
 $('action').onclick=action;
 $('exitStation').onclick=()=>{if(!paused&&passenger){cycleServiceView();return}if(!paused&&room){exitRoom();return}if(!paused&&mobility==='platform'){x=5;action()}};
+function carDistance(u,w,X,Z,A,half=1.21){
+ const dx=u-X,dz=w-Z,t=clamp(dx*sin(A)+dz*cos(A),-half,half);
+ return hypot(dx-t*sin(A),dz-t*cos(A))
+}
+function walkClear(u,w){
+ if(under?abs(u-64)>7.7:abs(u-64)<8&&abs(w)>7.8&&abs(w)<55)return false;
+ if(blocked(u,w)||blocked(u+.31,w)||blocked(u-.31,w)||blocked(u,w+.31)||blocked(u,w-.31))return false;
+ if(premises.some(b=>abs(u-b.x)<2.45&&w<b.z-.54&&w>b.z-2.4))return false;
+ if(parked&&parked.under===under&&carDistance(u,w,parked.x,parked.z,parked.a,2.2*fleet[selected][3]-.99)<1.31)return false;
+ if(pedestrians.some(p=>!under&&!p.wait&&!p.lift&&hypot(p.x-u,p.z-w)<.53&&hypot(p.x-u,p.z-w)<hypot(p.x-x,p.z-z)))return false;
+ for(const t of traffic){
+  if(t.lift>1.6||abs(t.x-u)>4||abs(t.z-w)>4||(!under&&abs(t.x-64)<8&&abs(t.z)<50))continue;
+  const d=carDistance(u,w,t.x,t.z,t.angle);
+  if(d<1.32&&d<=carDistance(x,z,t.x,t.z,t.angle))return false
+ }
+ return !party.contact(u,w)
+}
 function walkStep(dt){
  if(!$('railPanel').hidden)return;
  const axis=Number(!!(keys.ArrowUp||keys.KeyW))-Number(!!(keys.ArrowDown||keys.KeyS));
@@ -235,10 +267,7 @@ function walkStep(dt){
  x=clamp(X,2.05,5.38);z=clamp(Z,train.pos-37,train.pos+37)
  }else{
  moveTraffic(dt);
- const free=(u,w)=>!premises.some(b=>abs(u-b.x)<2.45&&w<b.z-.54&&w>b.z-2.4)&&!blocked(u,w)&&!blocked(u+.31,w)&&!blocked(u-.31,w)&&!blocked(u,w+.31)&&!blocked(u,w-.31)&&
- !pedestrians.some(p=>!p.wait&&!p.lift&&abs(p.x-u)<.53&&abs(p.z-w)<.53&&hypot(p.x-u,p.z-w)<.53&&hypot(p.x-u,p.z-w)<hypot(p.x-x,p.z-z))&&hypot(u-parked.x,w-parked.z)>1.36&&
- (!under||abs(u-64)<7.7)&&!(abs(u-64)<8&&abs(w)>7.8&&abs(w)<55&&!under)&&
- !traffic.some(t=>hypot(t.x-u,t.z-w)<1.65);
+ const free=walkClear;
  if(free(X,z))x=X;if(free(x,Z))z=Z;
  if(abs(z)>=55)under=abs(x-64)<7.8&&abs(z)<60;
  updateFX(dt,false)

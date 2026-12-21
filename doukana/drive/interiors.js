@@ -25,7 +25,7 @@ function enterRoom(type,id,returning=false){
 function exitRoom(){
  if(room?.rail&&z>3.3)return;
  const {type,id}=room;
- const p=type==='shop'?premises[id]:type==='metro'?stations[id]:loopEntrance(id);
+ const p=type==='shop'?premises[id]:type==='metro'?stations[id]:loopEntrance(id,room.side);
  x=p.x;z=p.z;a=0;
  if(type==='metro'){z-=2.7;a=PI}
  if(type==='loop')a=loopStops[id].a+PI/2;

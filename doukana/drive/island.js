@@ -125,6 +125,16 @@ for(const [id,P] of loopStops.entries()){
    box(t,0,-15.6,6,.1,7,0xa1a6a7)
   }
  }
+ // Bring the vestibule all the way to the walkable edge of town.
+ for(const t of main?[0]:[-28,28]){
+  box(t,0,-16,5,4.2,7,0x254559);
+  stationDoors(t,-19.6,1);
+  box(t,3.95,-19.8,5.6,.23,2,0x14ab9e);
+  stationSign(t,2.86,-19.75,4.8,.94,8+id);
+  box(t,.04,-21.6,4.8,.09,4,0x287c78);
+  const e=loopEntrance(id,t,16);
+  walls.push([e.x,e.z,...(abs(sin(P.a))<.5?[3.5,2.5]:[2.5,3.5])])
+ }
  viaduct.push({...P,angle:P.a-PI/2,m:mesh()})
 }
 const expressOffset=58;
@@ -185,6 +195,9 @@ function drawLoopMap(px,pz){
  }
  map.stroke();
  for(const [i,P] of loopStops.entries()){
+  for(const side of i?[-28,28]:[0]){
+   const e=loopEntrance(i,side);map.fillStyle='#78ffe0';map.fillRect(px(e.x)-2,pz(e.z)-2,4,4)
+  }
   map.fillStyle=i?'#ffcc89':'#ffe257';map.beginPath();map.arc(px(P.x),pz(P.z),i?2.5:4,0,7);map.fill()
  }
  outdoorServices((l,d,p)=>{map.fillStyle=l.bullet?'#70c5ff':'white';map.fillRect(px(p.x)-1.6,pz(p.z)-1.6,3.2,3.2)});
@@ -196,16 +209,16 @@ function drawLoopMap(px,pz){
 }
 
 // Street entrance at the foot of each station.
-function loopEntrance(id){
- const P=loopStops[id],side=id?28:0;
- return {x:P.x-22*sin(P.a-PI/2)+side*cos(P.a-PI/2),
-         z:P.z-22*cos(P.a-PI/2)-side*sin(P.a-PI/2)}
+function loopEntrance(id,side=id?28:0,depth=22){
+ const P=loopStops[id];
+ return {x:P.x-depth*sin(P.a-PI/2)+side*cos(P.a-PI/2),
+         z:P.z-depth*cos(P.a-PI/2)-side*sin(P.a-PI/2)}
 }
 function nearbyLoop(){
  let nearest={d:Infinity};
- for(let i=0;i<8;i++){
-  const e=loopEntrance(i),d=hypot(x-e.x,z-e.z);
-  if(d<nearest.d)nearest={i,d}
+ for(let i=0;i<8;i++)for(const side of i?[-28,28]:[0]){
+  const e=loopEntrance(i,side),d=hypot(x-e.x,z-e.z);
+  if(d<nearest.d)nearest={i,d,side}
  }
  return nearest
 }
