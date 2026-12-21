@@ -46,7 +46,7 @@ for(let i=0;i<sections;i++){
    box(p.x,9,p.z,.14,5.95,.14,0x5c646a)
   }
  }
- const crossing=abs(P.x)>330&&[0,192,-192].some(z=>abs(P.z-z)<16);
+ const crossing=abs(P.x)>330&&[0,192,-192,-64].some(z=>abs(P.z-z)<16);
  if(i%8===0){
   const vertical=abs(sin(P.a))<.7;
   box(P.x,14.9,P.z,vertical?10:.16,.16,vertical?.16:10,0x5c646a);
@@ -149,7 +149,7 @@ for(let i=0;i<sections;i++){
   deck(3*s,3*s,16.8,0xa9b4b9,18.52);
   deck(.72*s-.08,.72*s+.08,18.12,0xe2e3dc)
  }
- if(i%8===0&&![0,192,-192].some(v=>abs(P.z-v)<14))box(P.x,-22,P.z,2.16,39.5,2.16,0x909b9c);
+ if(i%8===0&&![0,192,-192,-64].some(v=>abs(P.z-v)<14))box(P.x,-22,P.z,2.16,39.5,2.16,0x909b9c);
  if(i%12===11||i===sections-1)viaduct.push({...P,m:mesh(),angle:null})
 }
 for(const side of [-1,1]){
@@ -167,6 +167,7 @@ for(const side of [-1,1]){
 let railwayClock=0;
 function outdoorServices(visit){
  for(const l of railLines.slice(0,3)){
+  if(cabRun?.line===l)continue;
   const state=service(l);
   for(let j=0;j<8;j+=l.bullet?4:1){
    const d=(j+l.dir*state.progress*(l.bullet?4:1))*loopLength/8;

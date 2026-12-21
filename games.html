@@ -277,10 +277,10 @@
                 <div class="neon-grid">
                     <article class="cabinet-card">
                         <h2>sIOkAzE city</h2>
-                        <p>10台から愛車を選び、海辺の街を自由にドライブ。<br>
+                        <p>51台から愛車を選び、海辺の街を自由にドライブ。<br>
                         矢印キー・WASDで運転、Spaceでドリフト、Pで一時停止。<br>
                         スマホは横向きで、画面のボタンを使って運転できます。</p>
-                        <button class="play-btn" data-game="doukana/drive/index.html?v=20261220a">全画面で遊ぶ</button>
+                        <button class="play-btn" data-game="doukana/sIOkAzE%20city.html?v=20261221i">全画面で遊ぶ</button>
                     </article>
                     <article class="cabinet-card">
                         <h2>ソラノハ　風渡りの大地</h2>
@@ -325,11 +325,17 @@
         // Fullscreen the page so the modal stays available after Escape.
         function updateFullscreen() {
             expand.hidden = !document.fullscreenEnabled || !!document.fullscreenElement;
-            if (player.open) frame.contentWindow.focus();
+            if (player.open) frame.contentWindow?.focus();
         }
         function fullscreen() {
             if (document.fullscreenEnabled && !document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(updateFullscreen);
+                // The dialog already fills the viewport if native fullscreen is denied.
+                try {
+                    document.documentElement.requestFullscreen()?.catch(updateFullscreen);
+                } catch {
+                    expand.hidden = true;
+                    return;
+                }
             }
             updateFullscreen();
         }
@@ -341,12 +347,15 @@
                 player.setAttribute('aria-label', frame.title);
                 player.showModal();
                 document.body.classList.add('playing');
-                frame.src = button.dataset.game;
                 fullscreen();
+                // Start WebGL after the modal has a non-zero layout.
+                requestAnimationFrame(() => {
+                    if (player.open) frame.src = button.dataset.game;
+                });
             };
         }
         frame.onload = () => {
-            if (player.open) frame.contentWindow.focus();
+            if (player.open) frame.contentWindow?.focus();
         };
         document.querySelector('#leave').onclick = () => player.close();
         player.oncancel = event => event.preventDefault();

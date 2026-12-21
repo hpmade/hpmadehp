@@ -10,20 +10,20 @@ function stationSign(x,y,z,w,h,id,direction=1){
  const col=id%2,row=Math.floor(id/2);
  for(const i of [0,1,3,0,3,2]){
   const u=i&1,b=i>>1;
-  vertex(x+(u-.5)*width*direction,y+h*b,z,white,1,8+(col+.5)/2+(u-.5)*ratio*52/2048,(row*56+2+(1-b)*52)/2048)
+  vertex(x+(u-.5)*width*direction,y+h*b,z,white,1,8+(col+.5)/2+(u-.5)*ratio*52/2048,(row*50+2+(1-b)*46)/2048)
  }
 }
 function paintSigns(q){
  const words=stations.map((s,i)=>'K0'+(i+1)+'  '+s.name).concat(['地下鉄  METRO','環都線  LOCAL','出口  ↑  EXIT','乗車口  X'],loopNames,
-  shops,venueNames,['改札口   ↑   GATES','↑   1 番線   PLATFORM','出口   EXIT','きっぷ   TICKETS','案内所   INFORMATION','1   環状線   右回り','エスプレッソ   480','本日の珈琲   520','文芸  /  FICTION','旅と暮らし','RECEPTION','客室階  ↑','地下鉄   乗り場','新刊  /  NEW','1   地下鉄   METRO','ご注文   ORDER','チェックイン','出入口    X','POLICE','2   環状線   左回り','3   新幹線   あおば','1   環状線   右回り','出口   ↑   改札階','新幹線   南浜行','新幹線   潮風中央行','乗車口  /  BOARDING','中央改札   CENTRAL GATES','待合室   LOUNGE','1   地下鉄   環都線','SHIOKAZE   EXPRESS','車内   客室','きっぷ売り場','発車案内   DEPARTURES','1   2   3    ↓   のりば','駅弁   BENTO','旅行案内所','改札を出る   EXIT','新幹線  SHINKANSEN','頭上注意','乗車位置','降車優先','POLICE   警視庁']);
+  shops,venueNames,['改札口   ↑   GATES','↑   1 番線   PLATFORM','出口   EXIT','きっぷ   TICKETS','案内所   INFORMATION','1   環状線   右回り','エスプレッソ   480','本日の珈琲   520','文芸  /  FICTION','旅と暮らし','RECEPTION','客室階  ↑','地下鉄   乗り場','新刊  /  NEW','1   地下鉄   METRO','ご注文   ORDER','チェックイン','出入口    X','POLICE','2   環状線   左回り','3   新幹線   あおば','1   環状線   右回り','出口   ↑   改札階','新幹線   南浜行','新幹線   潮風中央行','乗車口  /  BOARDING','中央改札   CENTRAL GATES','待合室   LOUNGE','1   地下鉄   環都線','SHIOKAZE   EXPRESS','車内   客室','きっぷ売り場','発車案内   DEPARTURES','1   2   3    ↓   のりば','駅弁   BENTO','旅行案内所','改札を出る   EXIT','新幹線  SHINKANSEN','頭上注意','乗車位置','降車優先','POLICE   警視庁','鉄道ライセンスセンター','潮風市電　T1','西公園','市役所','免許センター','銀杏通り','東市場','港東','','潮風サーキット　↑','市街地　CITY　↑']);
  const ratios=[4.5,4.5,4.5,4.5,4.5,5,5.8,5,8.3,...Array(7).fill(6.7),...Array(13).fill(9),6,7,4,5,7,7,6,6,5,5,6,5,7,5,7,6,6,6];
  words.forEach((text,i)=>{
-  const x=i%2*1024,y=Math.floor(i/2)*56;
+  const x=i%2*1024,y=Math.floor(i/2)*50;
   const bg=i===47?'#101923':[49,52,53,66].includes(i)?'#183a85':i===48?'#98461c':i>=16&&i<29?['#493328','#17384c','#225747','#12535b','#243047','#584d43','#904729','#223b52','#255343','#952722','#54342a','#184046','#222e42'][i-16]:i===31?'#176049':'#102635';
-  q.fillStyle=bg;q.fillRect(x,y,1024,56);
-  q.fillStyle=i>=16&&i<=28?'#e3bd7b':'#44dfc1';q.fillRect(x,y+50,1024,4);
+  q.fillStyle=bg;q.fillRect(x,y,1024,50);
+  q.fillStyle=i>=16&&i<=28?'#e3bd7b':'#44dfc1';q.fillRect(x,y+45,1024,4);
   let size=36;
   do{q.font='800 '+size+'px '+cityFont;size--}while(q.measureText(text).width>(ratios[i]||6.3)*49&&size>17);
-  q.textAlign='center';q.textBaseline='middle';q.fillStyle='#fffdf6';q.fillText(text,x+512,y+27)
+  q.textAlign='center';q.textBaseline='middle';q.fillStyle='#fffdf6';q.fillText(text,x+512,y+24)
  })
 }

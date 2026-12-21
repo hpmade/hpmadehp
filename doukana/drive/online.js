@@ -271,7 +271,7 @@ const party=(()=>{
   receive(session.name,item);input.value='';input.focus()
  };
  addEventListener('keydown',e=>{
-  if(e.code==='KeyT'&&connected&&!panel.open&&!$('racePanel').open&&!$('tickets').open&&!e.metaKey&&!e.ctrlKey){
+  if(e.code==='KeyT'&&!guidePanel.open&&connected&&!panel.open&&!$('racePanel').open&&!$('tickets').open&&!e.metaKey&&!e.ctrlKey){
    e.preventDefault();button.click();$('chatText').focus()
   }
  });

@@ -151,11 +151,25 @@ body.inStation nav button{padding:7px 10px}
 body:has(#raceInfo:not(:empty)) #goal{display:none}
 #raceInfo{max-width:72%;top:4%;max-height:12vh;overflow:auto;touch-action:pan-y;pointer-events:auto}
 @media(max-height:510px){#raceInfo{top:23%;font-size:11px}#raceButton{top:13%;padding:5px}}
+#guide[hidden]{display:none}#guide{position:absolute;left:3%;top:30%;background:#14565f}
+.choosing #guide,.rail #guide,.inStation #guide,body:has(#transitPanel[open]) #guide{display:none}
+#transitPanel{color:#eafafa;background:#10283a;border:1px solid #67ccca;border-radius:18px;width:min(420px,94vw);max-height:90vh;overflow:auto;padding:22px;touch-action:pan-y}
+#transitPanel::backdrop{background:#081928aa}
+#transitPanel h2{margin:0;color:#7ff0d7}#transitPanel p{line-height:1.7;white-space:pre-line}
+#transitPanel button{display:block;width:100%;margin-top:8px;padding:12px;background:#215167}
+#transitPanel button:hover{background:#167970}
+#transitPanel #endGuide{background:#334554}
+#chatFeed{top:39%}#action:disabled{opacity:.72;cursor:default}
+#action.ready{background:#ffdc73;color:#142c39}
+@media(max-height:510px){#guide{top:34%;font-size:11px;padding:5px}}
+#night{background:#273954;color:#ffe6a0}
+#night[aria-pressed=true]{color:#142b47;background:#ffdc95}
+body.night:not(.choosing){background:#081226}
 </style>
 <body class="choosing">
 <dialog id="tickets"><h2 id="ticketName"></h2><small>路線を選び、乗車券を受け取ってください</small><div id="routes"></div><button id="collect" hidden>乗車券を受け取る</button><button id="cancelTicket">取消</button></dialog>
 <canvas tabindex="-1" id="scene"></canvas><div id="dash"><div id="rim"></div></div><div id="departures" hidden></div><aside id="goal"></aside>
-<nav><button id="action">降車 X</button><button id="exitStation" hidden>地上へ</button><button id="railStyle" hidden>編成設定</button><button id="travel">移動</button><button id="camera">視点 C</button><button id="change">車種</button><button id="sound">音 OFF</button><button id="mode">AT</button><button id="quality">高画質</button><button id="reset">復帰</button><button id="stop">Ⅱ</button></nav>
+<nav><button id="action">降車 X</button><button id="exitStation" hidden>地上へ</button><button id="railStyle" hidden>編成設定</button><button id="travel">移動</button><button id="camera">視点 C</button><button id="change">車種</button><button id="sound">音 OFF</button><button id="mode">AT</button><button id="night" aria-pressed="false" title="昼夜を切り替える（L）">夜にする L</button><button id="quality">高画質</button><button id="reset">復帰</button><button id="stop">Ⅱ</button></nav>
 <canvas id="map" width="200" height="200"></canvas><div id="shift" hidden>Q 1　W 3　E 5<br>A 2　S 4　D 6<br><span id="info"></span></div>
 <footer><strong id="gear">D</strong><div><span id="rpm"></span><div id="track"><div id="tach"></div></div></div><b id="speed">0</b> km/h</footer>
 <div id="hint">矢印 / WASD  運転　Space ドリフト　M 変速切替　H 復帰</div>
@@ -195,6 +209,8 @@ body:has(#raceInfo:not(:empty)) #goal{display:none}
 <div class="row"><small id="state"></small><button id="factory">標準に戻す</button></div>
 </section>
 <div id="owners"></div><div id="raceInfo"></div><div id="chatFeed"></div>
+<button id="guide">交通案内</button>
+<dialog id="transitPanel" aria-labelledby="guideTitle"><h2 id="guideTitle"></h2><p id="guideCopy"></p><div id="guideOptions"></div><button id="endGuide">閉じる</button></dialog>
 <button id="raceButton">レース</button>
 <dialog id="racePanel"><h2>レース</h2><p>コースを選ぶとスタート地点へ移動します。</p>
 <button id="joinRace" hidden></button><div id="courseList"></div>
@@ -213,4 +229,4 @@ body:has(#raceInfo:not(:empty)) #goal{display:none}
 <button id="leaveRoom" hidden>退出する</button><button id="closeLobby">閉じる</button>
 </dialog>
 <div id="loading" style="position:absolute;inset:0;display:grid;place-items:center;background:#122335;color:#8ae5d9;letter-spacing:2px">ガレージを準備中…</div>
-<script src="civilian.js?v=20261221f"></script><script src="models.js?v=20261221f"></script><script src="gt.js?v=20261221f"></script><script src="signs.js"></script><script src="game.js?v=20261221f"></script><script src="people.js"></script><script src="metro.js?v=20261221f"></script><script src="island.js"></script><script src="interiors.js"></script><script src="railhall.js"></script><script src="peer.min.js"></script><script src="online.js"></script></body></html>
+<script src="civilian.js?v=20261221i"></script><script src="models.js?v=20261221i"></script><script src="gt.js?v=20261221i"></script><script src="signs.js?v=20261221i"></script><script src="game.js?v=20261221i"></script><script src="people.js?v=20261221i"></script><script src="metro.js?v=20261221i"></script><script src="island.js?v=20261221i"></script><script src="interiors.js?v=20261221i"></script><script src="railhall.js?v=20261221i"></script><script src="transit.js?v=20261221i"></script><script src="peer.min.js?v=20261221i"></script><script src="online.js?v=20261221i"></script></body></html>
