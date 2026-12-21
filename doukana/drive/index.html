@@ -92,9 +92,54 @@ body.rail #gear{font-size:18px}
 body:has(#railPanel:not([hidden])) :is(#map,nav,aside,footer,#pad){display:none!important}
 body.rail #cab{border-radius:0}
 @media(max-width:1080px) and (orientation:portrait){#dial{display:none}}
+#map{cursor:zoom-in}body:has(#map.expanded) #map{width:min(78vw,78vh);left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);border-radius:4%;z-index:4;cursor:zoom-out}
+:root{--ui:"Hiragino Sans","Yu Gothic",system-ui,sans-serif}
+body,body :is(button,select,input,header,footer,small,#model,#number,#gear,#kind,#speed,#rpm,#cabRead,#lineup button,#hint,#goal){
+ font-family:var(--ui)!important;font-style:normal!important;font-weight:750!important;font-variant-numeric:tabular-nums;letter-spacing:.022em
+}
+body #model,body #speed,body #gear{font-weight:900!important;letter-spacing:-.025em}
+body #kind{font-size:clamp(14px,1.25vw,21px)}
+body #model{line-height:1.14}
+#goal,#hint,nav button,footer{box-shadow:0 3px 12px #04142529;line-height:1.45}
+body nav{flex-wrap:wrap;justify-content:flex-end;max-width:92vw}
+body #hint{max-width:60vw;white-space:normal;text-align:center}
+body #map{aspect-ratio:1/1;height:auto}
+@media(min-width:900px){nav button{font-size:14px;padding:10px 13px}body #hint{font-size:14px}#goal{font-size:15px}}
+@media(max-width:740px){body nav{max-width:72vw}body nav button{font-size:11px;min-height:32px}}
+#departures{position:absolute;left:2%;top:4%;padding:12px 16px;white-space:pre;background:#071926ed;color:#ffdf82;border-left:4px solid #1ae2c5;border-radius:7px;font-size:clamp(11px,1.02vw,16px);line-height:1.8;pointer-events:none;font-variant-numeric:tabular-nums}
+@media(max-width:800px){#departures{top:auto;left:2%;bottom:29%;font-size:10px;padding:6px;line-height:1.4}body:has(#departures:not([hidden])) #hint{display:block;bottom:2%;max-width:65vw;font-size:11px}}
+#tickets{width:min(440px,86vw);border:5px solid #264451;border-radius:16px;background:#f2f4ef;color:#133748;padding:24px;font-size:16px}
+#tickets::backdrop{background:#07181f99}
+#tickets button{display:block;width:100%;padding:15px;margin:9px 0;background:#126659;font-size:15px}
+#tickets button[hidden]{display:none}
+#tickets button:hover,#tickets button:focus{background:#1a4e89}
+#tickets #cancelTicket{color:#31434e;background:#dce2df}
+#tickets small{color:#476069}
+#ticketName{margin:0 0 16px;font-size:22px}
+body.inStation nav{top:15%;right:2.5%;flex-direction:column;align-items:flex-end;gap:5px;max-width:18vw}
+body.inStation nav button{padding:7px 10px}
+@media(max-height:560px){body.inStation nav{top:19%;gap:3px}body.inStation nav button{padding:4px 6px;min-height:24px}}
+#party{position:absolute;left:3%;top:14%;background:#112b42ed;color:#84fff0;border:1px solid #66d9d6;border-radius:20px;padding:7px 15px}
+.choosing #party{left:auto;right:4%;top:13%}
+#invite{white-space:pre-line;user-select:text;-webkit-user-select:text;touch-action:auto;overflow-wrap:anywhere}
+#party.live{background:#075554;color:#fff}
+.styling #party{display:none}
+#lobby{background:#112538;color:#ecf8ff;border:1px solid #49677a;border-radius:20px;padding:24px;width:min(410px,94vw);max-height:92vh;overflow:auto;touch-action:pan-y;box-shadow:0 24px 90px #06101e80}
+#lobby::backdrop{background:#091526b0}
+#lobby h2{margin:0}#lobby p{line-height:1.65;color:#b5d7e6}
+#lobby input{width:100%;margin:6px 0 15px;padding:12px;background:#081a2d;color:white;border:1px solid #597489;border-radius:8px;font:inherit;user-select:text;-webkit-user-select:text;touch-action:auto}
+#lobby button{padding:11px 18px;background:#28465b}#joinRoom button{background:#61ead1;color:#123344;width:100%}
+#p2pActions:not([hidden]){display:flex;gap:8px}
+#joinRoom #p2pActions button{padding:12px 5px}
+#joinRoom #p2pActions button:last-child{background:#dcecff}
+#privacy:not([hidden]){display:block;line-height:1.55;margin:12px 0;color:#b5c9dc}
+#members{white-space:pre-line;line-height:1.8;color:#8bffde;overflow-wrap:anywhere}
+#closeLobby{float:right}#lobby #leaveRoom{background:#713b43}
+@media(max-height:510px){#party{top:3%;left:41%;padding:4px 8px;font-size:11px}}
 </style>
 <body class="choosing">
-<canvas id="scene"></canvas><div id="dash"><div id="rim"></div></div><aside id="goal"></aside>
+<dialog id="tickets"><h2 id="ticketName"></h2><small>路線を選び、乗車券を受け取ってください</small><div id="routes"></div><button id="collect" hidden>乗車券を受け取る</button><button id="cancelTicket">取消</button></dialog>
+<canvas tabindex="-1" id="scene"></canvas><div id="dash"><div id="rim"></div></div><div id="departures" hidden></div><aside id="goal"></aside>
 <nav><button id="action">降車 X</button><button id="exitStation" hidden>地上へ</button><button id="railStyle" hidden>編成設定</button><button id="travel">移動</button><button id="camera">視点 C</button><button id="change">車種</button><button id="sound">音 OFF</button><button id="mode">AT</button><button id="quality">高画質</button><button id="reset">復帰</button><button id="stop">Ⅱ</button></nav>
 <canvas id="map" width="200" height="200"></canvas><div id="shift" hidden>Q 1　W 3　E 5<br>A 2　S 4　D 6<br><span id="info"></span></div>
 <footer><strong id="gear">D</strong><div><span id="rpm"></span><div id="track"><div id="tach"></div></div></div><b id="speed">0</b> km/h</footer>
@@ -120,8 +165,8 @@ body.rail #cab{border-radius:0}
 <div id="spec"><span id="kind"></span><strong id="model"></strong>
 <div class="stat">加速<span><em id="power"></em></span></div><div class="stat">旋回<span><em id="turn"></em></span></div></div>
 <button id="previous" aria-label="前の車">‹</button><button id="next" aria-label="次の車">›</button>
-<div id="garagebar"><div><small>← → 車を選択　／　ドラッグで回転</small><button id="customize">カスタム</button><button id="go">この車で走る　→</button></div>
-<div id="lineup"></div></div></section>
+<div id="garagebar"><div><small>← → 車を選択　／　ドラッグで回転</small><button id="patrol" onclick="choose(50)">パトカー P</button><button id="customize">カスタム</button><button id="go">この車で走る　→</button></div>
+<div style="display:flex;gap:5px"><button id="prevPage">−10</button><div style="flex:1" id="lineup"></div><button id="nextPage">+10</button></div></div></section>
 <section id="studio">
 <div class="row"><strong id="editing"></strong><button id="finish">完了 ✓</button></div>
 <div class="row"><button id="frontView">前</button><button id="sideView">横</button><button id="backView">後</button><button id="testBrake" aria-pressed="false">制動灯</button></div>
@@ -134,5 +179,17 @@ body.rail #cab{border-radius:0}
 </div>
 <div class="row"><small id="state"></small><button id="factory">標準に戻す</button></div>
 </section>
+<button id="party">オンライン</button>
+<dialog id="lobby" aria-labelledby="partyTitle">
+<h2 id="partyTitle">友達と遊ぶ</h2><p id="joinStatus"></p>
+<form id="joinRoom" autocomplete="off">
+<label>ニックネーム<input id="nickname" maxlength="12" required placeholder="ゲーム内での名前"></label>
+<label>合言葉<input id="passcode" type="password" minlength="4" maxlength="48" required autocomplete="new-password" placeholder="友達と決めた4文字以上"></label>
+<div id="p2pActions"><button type="submit" value="host">部屋を作る</button><button type="submit" value="guest">友達の部屋に入る</button></div>
+<button id="lanJoin" hidden type="submit">部屋を作る・参加する</button>
+<small id="privacy">接続には外部サービスの PeerJS を使用します。参加者同士にIPアドレスが伝わる場合があります。信頼できる友達と専用の合言葉を使ってください。</small>
+</form>
+<p id="invite"></p><p id="members"></p><button id="leaveRoom" hidden>退出する</button><button id="closeLobby">閉じる</button>
+</dialog>
 <div id="loading" style="position:absolute;inset:0;display:grid;place-items:center;background:#122335;color:#8ae5d9;letter-spacing:2px">ガレージを準備中…</div>
-<script src="civilian.js?v=20261220a"></script><script src="models.js?v=20261220a"></script><script src="gt.js?v=20261220a"></script><script src="game.js?v=20261220a"></script><script src="metro.js?v=20261220a"></script></body></html>
+<script src="civilian.js?v=20261221e"></script><script src="models.js?v=20261221e"></script><script src="gt.js?v=20261221e"></script><script src="signs.js"></script><script src="game.js?v=20261221e"></script><script src="people.js"></script><script src="metro.js?v=20261221e"></script><script src="island.js"></script><script src="interiors.js"></script><script src="railhall.js"></script><script src="peer.min.js"></script><script src="online.js"></script></body></html>
