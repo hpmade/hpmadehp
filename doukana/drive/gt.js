@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC0-1.0
-// Original GT shell and wheels. https://creativecommons.org/publicdomain/zero/1.0/
+// Original GT shell. Wheels are added by the garage. https://creativecommons.org/publicdomain/zero/1.0/
 // Coordinates in metres, +Z forward. emit(position, material, normal, brightness)
 function gtGeometry(emit){
  const {cos,sin,PI,sqrt,abs,max,min,hypot}=Math;
@@ -56,30 +56,5 @@ function gtGeometry(emit){
  }
  for(const row of [rows[0],rows[rows.length-1]])for(let j=1;j<row.length-1;j++)
  face(row[0],row[j],row[j+1],row[0],'paint',.72);
- for(const axle of [-1,1]){
- const p=(i,r,w)=>[s*w,.385+r*cos(i*PI/48),axle*1.41+r*sin(i*PI/48)];
- const bands=[[.385,.81],[.385,.99],[.376,1.022],[.35,1.04],[.313,1.046],[.294,1.042],[.289,1.05],[.275,1.053],[.266,1.04],[.263,1.012],[.236,1.011],[.228,1.022],[.11,1.022],[0,1.022]];
- for(let i=0;i<96;i++){
- for(let j=0;j<bands.length-1;j++){
- const a=bands[j],b=bands[j+1];
- face(p(i,...a),p(i,...b),p(i+1,...b),p(i+1,...a),j<5?'tire':j<9?'alloy':j===11?'disc':'dark',(.81+.19*cos(i*PI/48))*(j===3?.68:1))
- }
- if(i>=15&&i<33)face(p(i,.155,1.028),p(i,.249,1.028),p(i+1,.249,1.028),p(i+1,.155,1.028),'red');
- face(p(i,0,1.064),p(i,.066,1.064),p(i+1,.066,1.064),p(i+1,0,1.064),'hub');
- }
- // Five wheel bolts and a drilled brake rotor
- for(const [count,radius,size,width,material] of [[5,.046,.011,1.07,'alloy'],[30,.207,.006,1.024,'dark'],[27,.184,.005,1.024,'dark']]){
- for(let j=0;j<count;j++){
- const center=p(j*96/count,radius,width);
- const edge=i=>[center[0],center[1]+size*cos(i*PI/3),center[2]+size*sin(i*PI/3)];
- for(let i=0;i<6;i++)face(center,edge(i),edge(i+1),center,material,.84)
- }
- }
- for(let i=0;i<96;i+=16)for(const t of [-1,1]){
- const a=p(i,.05,1.064),b=p(i+2*t,.053,1.064),c=p(i+5*t,.28,1.054),d=p(i+3.6*t,.28,1.054);
- face(a,b,c,d,'spoke',t===1?.97:.74);
- face(b,c,p(i+5*t,.28,1.036),p(i+2*t,.053,1.036),'hub')
- }
- }
  }
 }

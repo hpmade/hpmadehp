@@ -228,6 +228,48 @@ body.touch #patrol{display:none}
 #toolsMenu #toolsClose:hover,#atlas #atlasClose:hover{background:#efffff}
 #toolsMenu #party{color:#98ffed}
 body:has(#atlas[open]) #directions{visibility:hidden}
+body.choosing.styling #studio{display:flex;flex-direction:column;gap:10px;overflow:hidden;padding:14px;background:#091829f7;box-shadow:0 18px 48px #0004}
+#studio .row+.row{margin:0}#studio #editing{font-size:13px;color:#fff}
+#tuneStats{font-size:11px;color:#81efd5;font-variant-numeric:tabular-nums}
+#partTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#studio #partTabs button{padding:9px 3px;font-size:12px}
+#studio #partTabs button[aria-pressed=true]{background:#68ead3;color:#102437}
+#studio #editFields{margin:0;overflow:auto;scrollbar-color:#456278 transparent;padding:3px 4px 6px 0;gap:12px}
+#studio #editFields label[hidden]{display:none}#editFields .slider{grid-column:1/-1;grid-template-columns:30px 1fr 30px;align-items:center;border-top:1px solid #ffffff16;padding-top:8px}
+#editFields .slider span{grid-column:1/3}
+#editFields output{grid-column:3;justify-self:end;color:#77f9dc;font-weight:700;white-space:nowrap}
+#studio #editFields input[type=range]{touch-action:none;accent-color:#68ead3;padding:0}
+#studio .slider button{height:30px;padding:0;font-size:18px}#studio .row:last-child button{font-size:11px;padding:8px}
+#studio #factory{color:#ffc7b1}
+#nitro{position:absolute;right:3%;bottom:calc(5% + 85px);background:linear-gradient(90deg,#076d8f var(--charge,100%),#15283e 0);border:1px solid #74deff;color:white;letter-spacing:1px;font:bold 13px system-ui;border-radius:10px;padding:10px 16px;touch-action:none}
+body:not(.touch) #nitro:before{content:'Shift  ·  '}
+body:has(#shift:not([hidden])) #nitro{bottom:calc(5% + 205px)}
+#nitro.active{box-shadow:0 0 20px #38d6ff;background:#9ffaff;color:#112443}
+body.touch #nitro{left:var(--left);right:auto;bottom:calc(var(--base) + var(--key) + 5px);height:40px;width:calc(2 * var(--key) + 4px)}
+body:is(.choosing,.walk,.rail,.opening) #nitro,body:has(#map.expanded) #nitro{display:none}
+@media(max-width:740px),(max-height:540px){
+ body.choosing.styling #studio{gap:6px;padding:9px}
+ #studio #partTabs button,#studio .row button{padding:6px;font-size:11px}
+ #studio .row:last-child button{padding:5px}
+}
+@media(max-width:740px) and (orientation:portrait){body.choosing.styling #studio{height:54dvh;max-height:54dvh}}
+@media(max-width:740px) and (orientation:landscape){body.choosing.styling #studio{width:43%;max-height:96%;top:2%;left:1%;bottom:auto}}
+body:not(.inStation) #networkButton,body.choosing #networkButton{display:none}
+#networkButton{background:#00685e;color:#fff}
+#networkDialog,#railResult{border:none;border-radius:16px;padding:16px;color:#eaf4fa;background:#0a2030;max-height:92dvh;overflow:auto;touch-action:pan-y}
+#networkDialog{width:min(94vw,990px)}
+#networkDialog[open]{display:flex;flex-direction:column}
+#networkDialog header{position:static;font:700 16px system-ui;letter-spacing:normal;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#networkDialog button,#railResult button{padding:10px 14px;border-radius:8px;background:#95eedc;color:#102532}
+#networkDialog>div{min-height:0;overflow:auto;touch-action:pan-x pan-y}
+#networkSheet{display:block;width:100%;min-width:670px;touch-action:pan-x pan-y}
+#liveTrains{flex-shrink:0;max-height:26dvh;overflow:auto;touch-action:pan-y;white-space:pre-line;margin-top:10px;font-size:13px;line-height:1.8;color:#fbdd90}
+#railResult{width:min(92vw,400px);text-align:center;padding:28px}
+#railResult small{color:#ff9c82;letter-spacing:3px}#railResult h2{margin:12px auto}#railResult p{white-space:pre-line;line-height:1.8}
+#railResult #leaveRail{background:#274456;color:white;margin-left:8px}
+#railResult::backdrop,#networkDialog::backdrop{background:#020c18aa}
+body.derailed :is(#pad,#cab,footer,nav,#hint,#goal,#directions,#map){display:none!important}
+body.overspeed :is(#speed,#cabRead,#goal){color:#ff8367}
 </style>
 <body class="choosing opening">
 <section id="intro" aria-label="タイトル">
@@ -237,9 +279,11 @@ body:has(#atlas[open]) #directions{visibility:hidden}
 <div><button id="desktop"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M6 21h12"/></svg>PC</button>
 <button id="mobile"><svg viewBox="0 0 24 24"><rect x="5" y="1" width="14" height="22" rx="3"/><path d="M10 19h4"/></svg>スマホ</button></div>
 </section>
+<dialog id="networkDialog"><header>運行案内<button id="scaleNetwork">拡大</button><button id="closeNetwork">閉じる</button></header><div><canvas id="networkSheet" width="1600" height="960"></canvas></div><section id="liveTrains"></section></dialog>
+<dialog id="railResult"><small id="incidentType"></small><h2 id="incidentTitle"></h2><p id="incidentDetail"></p><button id="retryRail">乗務をやり直す</button><button id="leaveRail">駅に戻る</button></dialog>
 <dialog id="tickets"><h2 id="ticketName"></h2><small>路線を選び、乗車券を受け取ってください</small><div id="routes"></div><button id="collect" hidden>乗車券を受け取る</button><button id="cancelTicket">取消</button></dialog>
 <canvas tabindex="-1" id="scene"></canvas><div id="dash"><div id="rim"></div></div><div id="departures" hidden></div><aside id="goal"></aside>
-<nav><button id="action">降車 X</button><button id="exitStation" hidden>地上へ</button><button id="railStyle" hidden>編成設定</button><button id="camera">視点 C</button><button id="toolsOpen">▣ スマホ</button></nav>
+<nav><button id="networkButton">鉄道路線図</button><button id="action">降車 X</button><button id="exitStation" hidden>地上へ</button><button id="railStyle" hidden>編成設定</button><button id="camera">視点 C</button><button id="toolsOpen">▣ スマホ</button></nav>
 <dialog id="toolsMenu" aria-label="スマホ"><header>潮風市 <span>SHIOKAZE</span></header><div><button id="mapApp">マップ</button><button id="travel">移動</button><button id="change">車種</button><button id="sound">音 OFF</button><button id="mode">AT</button><button id="night" aria-pressed="false" title="昼夜を切り替える（L）">夜にする L</button><button id="quality">高画質</button><button id="reset">復帰</button><button id="stop">一時停止</button><button id="guide">交通案内</button><button id="raceButton">レース</button><button id="party">オンライン</button><button id="deviceSwitch"></button><button id="toolsClose">閉じる</button></div></dialog>
 <div id="directions" hidden></div>
 <dialog id="atlas" aria-label="潮風マップ">
@@ -251,7 +295,7 @@ body:has(#atlas[open]) #directions{visibility:hidden}
  </section>
 </dialog>
 <canvas id="map" width="200" height="200"></canvas><div id="shift" hidden>Q 1　W 3　E 5<br>A 2　S 4　D 6<br><span id="info"></span></div>
-<footer><strong id="gear">D</strong><div><span id="rpm"></span><div id="track"><div id="tach"></div></div></div><b id="speed">0</b> km/h</footer>
+<button id="nitro" data-k="ShiftLeft">N₂O　100%</button><footer><strong id="gear">D</strong><div><span id="rpm"></span><div id="track"><div id="tach"></div></div></div><b id="speed">0</b> km/h</footer>
 <div id="hint">矢印 / WASD  運転　Space ドリフト　M 変速切替　H 復帰</div>
 <div id="pad">
 <button data-k="ArrowLeft" aria-label="左に曲がる">◀</button>
@@ -277,16 +321,19 @@ body:has(#atlas[open]) #directions{visibility:hidden}
 <div id="garagebar"><div><small>← → 車を選択　／　ドラッグで回転</small><button id="patrol" onclick="choose(50)">パトカー P</button><button id="customize">カスタム</button><button id="go">この車で走る　→</button></div>
 <div style="display:flex;gap:5px"><button id="prevPage">−10</button><div style="flex:1" id="lineup"></div><button id="nextPage">+10</button></div></div></section>
 <section id="studio">
-<div class="row"><strong id="editing"></strong><button id="finish">完了 ✓</button></div>
+<div class="row"><strong id="editing"></strong><span id="tuneStats"></span><button id="finish">完了 ✓</button></div>
 <div class="row"><button id="frontView">前</button><button id="sideView">横</button><button id="backView">後</button><button id="testBrake" aria-pressed="false">制動灯</button></div>
-<div class="options">
+<div id="partTabs"></div><div class="options" id="editFields">
 <label>ボディ<input type="color" id="paint"></label><label>柄の色<input type="color" id="accent"></label>
 <label class="wide">柄<select id="pattern"><option value="0">無地</option><option value="1">センターライン</option><option value="2">ダブルライン</option><option value="3">チェッカー</option><option value="4">サイドストライプ</option><option value="5">斜めライン</option></select></label>
 <label>ライト形状<select id="lens"><option value="bar">横長</option><option value="ring">丸目</option><option value="fin">フィン</option></select></label>
 <label>ヘッドライト<input type="color" id="headlight"></label><label>テールランプ<input type="color" id="taillight"></label>
-<label>ナンバー<input id="registration" maxlength="10"></label><label>プレート色<input type="color" id="plateColor"></label>
+
+<label>地域名<input id="region" maxlength="8"></label><label>分類番号<input id="classNo" maxlength="4"></label>
+<label>かな<input id="kana" maxlength="2"></label><label>文字色<input id="ink" type="color"></label>
+<label>ナンバー<input id="registration" maxlength="10"></label><label>プレート色<input type="color" id="plateColor"></label><div id="parts" class="wide"></div>
 </div>
-<div class="row"><small id="state"></small><button id="factory">標準に戻す</button></div>
+<div class="row"><button id="resetTab">この項目を戻す</button><small id="state"></small><button id="factory">標準に戻す</button></div>
 </section>
 <div id="owners"></div><div id="raceInfo"></div><div id="chatFeed"></div>
 
@@ -309,4 +356,4 @@ body:has(#atlas[open]) #directions{visibility:hidden}
 <button id="leaveRoom" hidden>退出する</button><button id="closeLobby">閉じる</button>
 </dialog>
 <div id="loading" style="position:absolute;inset:0;display:grid;place-items:center;background:#122335;color:#8ae5d9;letter-spacing:2px">街を準備中…</div>
-<script src="civilian.js?v=20261221i"></script><script src="models.js?v=20261221i"></script><script src="gt.js?v=20261221i"></script><script src="signs.js?v=20261222b"></script><script src="game.js?v=20261222b"></script><script src="people.js?v=20261221i"></script><script src="metro.js?v=20261221i"></script><script src="island.js?v=20261222b"></script><script src="interiors.js?v=20261221i"></script><script src="railhall.js?v=20261221i"></script><script src="transit.js?v=20261221i"></script><script src="harbor.js?v=1"></script><script src="navigator.js?v=1"></script><script src="peer.min.js?v=20261221i"></script><script src="online.js?v=20261222b"></script></body></html>
+<script src="civilian.js?v=20261222f"></script><script src="models.js?v=20261222f"></script><script src="gt.js?v=20261222f"></script><script src="signs.js?v=20261222f"></script><script src="game.js?v=20261222f"></script><script src="people.js?v=20261222f"></script><script src="metro.js?v=20261222f"></script><script src="island.js?v=20261222f"></script><script src="interiors.js?v=20261222f"></script><script src="railhall.js?v=20261222f"></script><script src="transit.js?v=20261222f"></script><script src="harbor.js?v=20261222f"></script><script src="navigator.js?v=20261222f"></script><script src="peer.min.js?v=20261222f"></script><script src="online.js?v=20261222f"></script></body></html>

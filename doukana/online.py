@@ -36,7 +36,7 @@ def validate(state):
         if not re.fullmatch(pattern, state[key]):
             raise ValueError
         clean[key] = state[key]
-    clean.update(car=state['car'], walk=bool(state['walk']), under=bool(state['under']))
+    clean.update(car=state['car'], walk=bool(state['walk']), under=bool(state['under']), deck=bool(state.get('deck')))
     chat = state.get('chat', [])
     if not isinstance(chat, list) or len(chat) > 4:
         raise ValueError

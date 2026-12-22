@@ -10,7 +10,7 @@ const party=(()=>{
  }
  function snapshot(){
   return {scene:scene(),x,z,a,walk:mobility==='walk',car:selected,paint:designs[selected].paint,
-   brake:brakeGlow,under,lift:air.lift,steps,gait,name:session.name,chat:outbox,race:race&&{course:race.course,start:race.start,progress:race.progress,finish:race.finish}}
+   brake:brakeGlow,deck:elevated,under,lift:air.lift,steps,gait,name:session.name,chat:outbox,race:race&&{course:race.course,start:race.start,progress:race.progress,finish:race.finish}}
  }
  function updateUI(){
   const active=!!session;
@@ -35,7 +35,7 @@ const party=(()=>{
   if(!p||!Number.isInteger(slot)||slot<0||slot>7||typeof p.name!=='string'||!p.name.length||p.name.length>12||
      typeof p.scene!=='string'||!/^(street|garage|cab|(?:shop|loop|metro)[0-7](?:\/[1-3])?)$/.test(p.scene)||
      !Number.isInteger(p.car)||!fleet[p.car]||typeof p.paint!=='string'||!/^#[0-9a-f]{6}$/i.test(p.paint))return;
-  const result={slot,name:p.name,scene:p.scene,paint:p.paint,car:p.car,walk:!!p.walk,under:!!p.under};
+  const result={slot,name:p.name,scene:p.scene,paint:p.paint,car:p.car,walk:!!p.walk,deck:!!p.deck,under:!!p.under};
   for(const [field,limit] of Object.entries({x:3000,z:3000,a:1e6,lift:200,steps:1e12,gait:3,brake:5})){
    if(!Number.isFinite(p[field])||abs(p[field])>limit)return;
    result[field]=p[field]
@@ -224,7 +224,7 @@ const party=(()=>{
    if(p.scene!==place||hypot(x-p.X,z-p.Z)>(room?90:300))continue;
    under=p.under;
    if(p.walk){
-    g.uniform1f(floorLoc,room?.rail?stationHeight(p.Z)+.038:room?roomLevel(p.Z):0);
+    g.uniform1f(floorLoc,room?.rail?stationHeight(p.Z,p.X)+.038:room?roomLevel(p.Z):0);
     draw(footShadow,p.X,p.Z,p.A,!room);
     g.uniform2f(strideLoc,sin(p.phase)*p.gait,cos(p.phase)*p.gait);
     draw(walkerMesh,p.X,p.Z,p.A,!room);
@@ -236,7 +236,7 @@ const party=(()=>{
     }
     rgb(baseLoc,p.paint);g.uniform1f(patternLoc,0);g.uniform1f(lightLoc,p.brake);
     g.uniform2f(roll,1,0);g.uniform2f(flightLoc,p.lift,0);
-    draw(models.get(p.car),p.X,p.Z,p.A,true,{lift:p.lift,remote:true});
+    draw(models.get(p.car),p.X,p.Z,p.A,true,{lift:p.lift,remote:true,deck:p.deck});
     rgb(baseLoc,designs[selected].paint);g.uniform1f(patternLoc,Number(designs[selected].pattern));g.uniform1f(lightLoc,brakeGlow)
    }
    under=localUnder
@@ -280,7 +280,7 @@ const party=(()=>{
   const ratio=canvas.width/canvas.height;
   for(const p of peers.values()){
    if(p.scene!=='street'||p.walk||p.under!==under)continue;
-   const dx=p.X-X,dz=p.Z-Z,dy=heightAt(p.X,p.Z)+p.lift+2.3-Y;
+   const dx=p.X-X,dz=p.Z-Z,dy=heightAt(p.X,p.Z,p.deck)+p.lift+2.3-Y;
    const d=dx*s+dz*c,depth=d*cos(tilt)-dy*sin(tilt);
    if(depth<1||depth>min(160,far))continue;
    const u=(dx*c-dz*s)*1.55/ratio/depth,w=(dy*cos(tilt)+d*sin(tilt))*1.55/depth;
@@ -294,7 +294,7 @@ const party=(()=>{
  }
  function contact(X,Z,off){
   for(const p of peers.values()){
-   if(p.scene!=='street'||p.walk||p.under!==under||abs(p.lift-air.lift)>1.6||abs(p.X-X)>5||abs(p.Z-Z)>5)continue;
+   if(p.scene!=='street'||p.walk||p.under!==under||p.deck!==elevated||abs(p.lift-air.lift)>1.6||abs(p.X-X)>5||abs(p.Z-Z)>5)continue;
    const s=sin(p.A),c=cos(p.A),half=2.2*fleet[p.car][3]-.99;
    const t=clamp((X-p.X)*s+(Z-p.Z)*c,-half,half);
    const dx=X-p.X-s*t,dz=Z-p.Z-c*t,d=hypot(dx,dz);
@@ -313,11 +313,11 @@ const party=(()=>{
  function startRace(course,start){
   if(garage||paused||mobility!=='car'||start<=clock())return;
   const road=courses[course],slot=session?.slot||0;
-  const P=road.points[14-2*Math.floor(slot/2)],lane=slot%2?2:-2;
-  x=P.x+lane*cos(P.a);z=P.z-lane*sin(P.a);cam=a=P.a;under=false;
+  const P=road.points[(road===express?40:14)-2*Math.floor(slot/2)],lane=slot%2?2:-2;
+  x=P.x+lane*cos(P.a);z=P.z-lane*sin(P.a);cam=a=P.a;under=elevated=false;
   v=vx=vz=yaw=wheel=air.lift=air.up=air.tilt=impact=orbit=pitchOffset=0;
   previousTires=null;clearInputs();menu.close();canvas.focus();
-  race={course,start,progress:0,finish:0,last:P.km};
+  nitro=1;boosting=false;recharge=0;race={course,start,progress:0,finish:0,last:P.km};
   $('raceButton').textContent='レース中'
  }
  function invite(){
@@ -325,7 +325,7 @@ const party=(()=>{
  }
  for(const [i,road] of courses.entries()){
   const b=document.createElement('button');
-  b.textContent=['峠','高速道路','サーキット 1周'][i]+'　'+road.name+'　'+(road.length/1000).toFixed(1)+' km';
+  b.textContent=['峠','市街・海上高速 2周','サーキット 1周'][i]+'　'+road.name+'　'+(road.length*(road===express?2:1)/1000).toFixed(1)+' km';
   b.onclick=()=>startRace(i,clock()+(connected?20:3));$('courseList').append(b)
  }
  $('raceButton').onclick=()=>{
@@ -344,14 +344,14 @@ const party=(()=>{
   if(mobility!=='car'){cancelRace();return}
   const road=courses[race.course],elapsed=clock()-race.start;
   if(elapsed<0){info.textContent=road.name+'　スタートまで '+Math.ceil(-elapsed)+' 秒';return}
-  const n=nearest(x,z),origin=road.points[14].km;
-  const length=road===circuit?road.length:road.length-origin-5;
+  const n=nearest(x,z),origin=road.points[road===express?40:14].km;
+  const length=road===express?road.length*2:road===circuit?road.length:road.length-origin-5;
   if(!race.finish&&n?.road===road){
    let delta=n.km-race.last;
-   if(road===circuit)delta-=Math.round(delta/road.length)*road.length;
+   if(road===circuit||road===express)delta-=Math.round(delta/road.length)*road.length;
    if(abs(delta)<25){
     race.last=n.km;
-    if(road===circuit){
+    if(road===circuit||road===express){
      if(!race.crossed&&n.km>=origin&&n.km<origin+25)race.crossed=true;
      if(race.crossed)race.progress=race.distance=(race.distance??(n.km-origin-delta))+delta
     }else race.progress=max(0,n.km-origin);
@@ -363,7 +363,7 @@ const party=(()=>{
   const rank=field.findIndex(p=>p.race===race)+1;
   info.textContent=road.name+'　'+rank+' / '+field.length+'位　'+(race.finish||elapsed).toFixed(2)+' 秒\n'+
    (race.finish?'完走　'+field.map((p,i)=>(i+1)+'位 '+p.name+' '+(p.race.finish?p.race.finish.toFixed(2)+'秒':'走行中')).join('　'):
-   (n?.road!==road?'コースに戻ってください':cos(a-n.heading)<0?'逆走中':'残り '+Math.ceil(length-race.progress)+' m'))
+   (n?.road!==road?'コースに戻ってください':cos(a-n.heading)<0?'逆走中':(road===express?(race.progress>=road.length?'2 / 2 周　':'1 / 2 周　'):'')+'残り '+Math.ceil(length-race.progress)+' m'))
  }
  return {locations:()=>Array.from(peers.values(),p=>({name:p.name,x:p.X,z:p.Z,scene:p.scene,slot:p.slot})),frame,render,markers,contact,labels,clearLabels,gridLocked,cancelRace,racing:()=>!!race}
 })();

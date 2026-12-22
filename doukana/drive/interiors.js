@@ -27,7 +27,7 @@ function exitRoom(){
  const {type,id}=room;
  const p=type==='shop'?premises[id]:type==='metro'?stations[id]:loopEntrance(id,room.side);
  x=p.x;z=p.z;a=0;
- if(type==='metro'){z-=2.7;a=PI}
+ if(type==='metro'){if(p.loop!=null)a=loopStops[p.loop].a+PI/2;else{z-=2.7;a=PI}}
  if(type==='loop')a=loopStops[id].a+PI/2;
  cam=a;room=null;setMobility('walk')
 }

@@ -3,8 +3,10 @@ const cityGuide=(()=>{
  const panel=$('atlas'),sheet=$('chart'),q=sheet.getContext('2d');
  const places=[
   {name:'灯波アーケード',x:504,z:448},{name:'凪の丘住宅街',x:584,z:528},
-  {name:'灯波大橋',x:390,z:448},{name:'ベイサーキット',x:950,z:-64},
-  ...premises,...stations.map(p=>({...p,name:p.name+'駅'})),
+  {name:'灯波大橋',x:390,z:448},
+  {x:64,z:448,name:'宵凪スクランブル'},...cityIC.map(l=>({name:l.name,x:l.X,z:l.Z})),
+  {name:'ベイサーキット',x:950,z:-64},
+  ...premises,...stations.slice(0,4).map(p=>({...p,name:p.name+'駅'})),
   ...loopNames.map((name,i)=>({...loopEntrance(i),name:name.split(' ')[0]})),
   ...stops.map((x,i)=>({x,z:tramZ,name:stopNames[i]+'電停'})),
   ...entries.map(([x,z],i)=>({x,z,name:['蒼灯IC','翠折峠','星汀IC','凪架IC','風枝口','サーキット連絡橋'][i]}))
@@ -53,20 +55,21 @@ const cityGuide=(()=>{
   }
   return best
  }
- const tracks=new Map();
+ const streetNodes=nodes.slice(),tracks=new Map();
  for(const road of routes){
-  const path=road.points.filter((p,i)=>i%3===0||i===road.points.length-1).map(p=>node(p.x,p.z));
-  tracks.set(road,path);
+  const path=road.points.filter((p,i)=>i%3===0||i===road.points.length-1).map(p=>road===express||road.city?node(p.x,p.z,"deck"+p.x+","+p.z):node(p.x,p.z));
+  tracks.set(road,path);if(road===express||road.city)for(const p of path)p.high=true;
+  if(road.city)join(path[0],street(road.X,road.Z));
   for(let i=1;i<path.length;i++)join(path[i-1],path[i]);
   for(const p of [path[0],path.at(-1)])if(abs(p.x)===332)join(p,node(Math.sign(p.x)*320,p.z))
  }
- for(const [road,to] of [[ramp,express],[circuitLink,circuit]]){
+ for(const [road,to] of [...interchanges.map(link=>[link,express]),[circuitLink,circuit]]){
   const end=tracks.get(road).at(-1);join(end,closest(end,tracks.get(to)))
  }
  // One destination tree supports live rerouting as the driver moves.
  let pin=null,target=null,path=[],cx=0,cz=0,span=900,projection,drag,labels=[],lastRoster='';
  function destination(p){
-  pin=p?{...p}:null;path=[];target=p&&closest(p);
+  pin=p?{...p}:null;path=[];target=p&&closest(p,abs(p.x)<=330?streetNodes:nodes);
   for(const n of nodes){n.cost=Infinity;n.next=null}
   if(target){
    target.cost=0;const queue=[target];
@@ -75,7 +78,7 @@ const cityGuide=(()=>{
     for(let i=1;i<queue.length;i++)if(queue[i].cost<queue[k].cost)k=i;
     const n=queue.splice(k,1)[0];
     for(const r of n.adj){
-     const d=n.cost+dist(n,r);
+     const d=n.cost+dist(n,r)*(n.high&&r.high ? .52 : 1);
      if(d>=r.cost)continue;
      r.cost=d;r.next=n;if(!queue.includes(r))queue.push(r)
     }
@@ -93,7 +96,7 @@ const cityGuide=(()=>{
   const ribbon=$('directions');
   ribbon.hidden=!pin||!!room||!!cabRun;
   if(!pin){$('pinName').textContent='地図をタップしてピンを設置';return}
-  const me=position(),start=under&&abs(z)<5?index.get('tunnel'):closest(me);
+  const me=position(),start=under&&abs(z)<5?index.get('tunnel'):elevated?closest(me,tracks.get(nearest(x,z)?.road)||tracks.get(express)):abs(me.x)<=330?closest(me,streetNodes):closest(me);
   path=[me];for(let n=start;n;n=n.next)path.push(n);
   const distance=Math.round(start.cost+dist(me,start));
   let cue='目的地付近';

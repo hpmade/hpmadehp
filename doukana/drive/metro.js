@@ -8,6 +8,7 @@ const stations=[
  {name:'観覧通り',x:137.4,z:84,km:1152},
  {name:'東環岸',x:265.3,z:-108,km:1824}
 ];
+let metroStops=stations.slice(),metroName="環都線";
 const train={pos:0,speed:0,dir:1,docked:true,door:1,departing:false};
 const strideLoc=loc('stride'),lifeLoc=loc('life');
 function expression(seed,look=0,run=0){
@@ -41,21 +42,34 @@ function stationDoors(X,Z,scale,Y=0){
  box(X,Y+2.7,Z,3.12*scale,.12,.2,white)
 }
 for(const [id,S] of stations.entries()){
- stationDoors(S.x,S.z,.72);
- walls.push([S.x,S.z,1.13,.08]);
  const {x:X,z:Z}=S;
- for(const side of [-1,1]){
- box(X+side*1.17,.02,Z,.12,1.22,3.6,0x395466);
- for(const t of [-1,1])box(X+side*1.17,.02,Z+t*1.73,.15,2.85,.14,0x304350);
- box(X+side*1.09,.06,Z,.05,1.2,3.5,0x739594);
- stationSign(X,2.36,Z+side*1.86,2.55,.56,4,-side);
- stationSign(X,1.86,Z+side*1.85,2.55,.48,id,-side)
+ // A recessed entrance with two open approaches and an illuminated canopy.
+ const frame=0x223a45,trim=0x087f75;
+ box(X,.04,Z,2.76,.11,4.44,0x29313b);
+ for(let j=0;j<12;j++){
+  const depth=1.98-j*.36;
+  box(X,.153,Z+depth,2.28,.012,.32,j%2?0x505960:0x69717a);
+  box(X,.17,Z+depth-.15,2.29,.015,.034,0xffda73)
  }
- box(X,2.91,Z,2.68,.14,3.82,0x1d3946);
- box(X,.18,Z,2.25,0,3.6,0x1b2930);
- for(let j=0;j<7;j++)box(X,.195,Z-1.45+j*.45,2.1,0,.065,0xefbc45);
- blocks.push({x:X,z:Z,m:mesh()});
- for(const side of [-1,1])walls.push([X+side*1.17,Z,.07,1.8])
+ for(const side of [-1,1]){
+  const u=X+side*1.27;
+  box(u,.08,Z,.15,.65,4.42,frame);
+  box(u,.73,Z,.08,1.22,4.36,0x537884);
+  box(u,1.95,Z,.1,.075,4.42,trim);
+  box(X+side*1.12,.93,Z,.075,.08,4.32,0xd5dcdc);
+  for(const k of [-1,0,1])box(u,.1,Z+k*2.13,.16,3.23,.17,frame);
+  box(X,2.53,Z+side*2.21,2.86,.79,.15,frame);
+  stationSign(X,2.59,Z+side*2.3,2.74,.61,id,-side);
+  box(X,3.35,Z+side*2.24,3.12,.15,.16,trim);
+  box(X,.16,Z+side*2.53,2.45,.024,.43,0xf7bf31);
+  walls.push([u,Z,.095,2.18])
+ }
+ box(X,3.29,Z,3.18,.2,4.65,frame);
+ for(const s of [-1,1])box(X+s*.84,3.23,Z,.13,.065,4.17,0xfff6d4);
+ box(X,3.5,Z,2.67,.76,.18,trim);
+ for(const s of [-1,1])stationSign(X,3.55,Z+s*.1,2.64,.62,4,-s);
+ for(let i=0;i<3;i++)box(X+(i-1)*.7,3.32,Z,.65,.075,4.45,0x75949b);
+ blocks.push({x:X,z:Z,m:mesh()})
 }
 const railParts=[];
 function railSegment(platform){
@@ -179,7 +193,7 @@ $('railDone').onclick=()=>{
 };
 for(const id of railOptions)$(id).oninput=buildTrain;
 function nearestStation(){
- return stations.map((S,i)=>({i,d:hypot(x-S.x,z-S.z)})).sort((a,b)=>a.d-b.d)[0]
+ return stations.slice(0,4).map((S,i)=>({i,d:hypot(x-S.x,z-S.z)})).sort((a,b)=>a.d-b.d)[0]
 }
 function setMobility(m){
  $('guide').hidden=!!room;
@@ -187,7 +201,7 @@ function setMobility(m){
  overview=false;$('map').classList.remove('expanded');mobility=m;footSpeed=0;clearInputs();v=vx=vz=yaw=wheel=0;gait=0;previousTires=null;roadPitch=0;
  orbit=pitchOffset=0;zoom=1;
  const rail=m==='train'||m==='platform';
- document.body.classList.toggle('rail',rail);
+ document.body.classList.toggle('rail',rail);document.body.classList.remove('overspeed');
  document.body.classList.toggle('inStation',!!room?.rail);
  document.body.classList.toggle('walk',m==='walk'||m==='loop');
  document.body.classList.toggle('driver',m==='car'&&driver);
@@ -203,7 +217,7 @@ function setMobility(m){
 function returnToCar(){
  room=null;
  if(!parked)return;
- ({x,z,a,under,driver}=parked);cam=a;parked=null;setMobility('car')
+ elevated=!!parked.elevated;({x,z,a,under,driver}=parked);cam=a;parked=null;setMobility('car')
 }
 function action(){
  if(paused||garage||!$('railPanel').hidden)return;
@@ -211,6 +225,7 @@ function action(){
  if(room){roomAction();return}
 
  if(mobility==='car'){
+ if(elevated){message('高架区間では降車できません');return}
  if(abs(z-tramZ)<3.8&&x>-110&&x<240){message('線路を離れてから降車');return}
  if(v>1.2||air.lift){message('停車してから降車');return}
  let found=false;
@@ -225,10 +240,10 @@ function action(){
  }else if(mobility==='walk'){
  streetAction()
  }else if(mobility==='platform'){
- if(x>4.75){enterRoom('metro',station,true)}
+ if(x>4.75){leaveMetroCab()}
  else if(licensed){railView=false;setMobility('train')}else message('免許センターで免許を取得してください')
  }else if(train.docked&&!train.departing&&train.door>.94){
- train.lock=false;enterRoom('metro',station,true)
+ train.lock=false;leaveMetroCab()
  }
 }
 $('action').onclick=action;
@@ -269,28 +284,37 @@ function walkStep(dt){
  if(abs(z)>=55)under=abs(x-64)<7.8&&abs(z)<60;
  updateFX(dt,false)
  }
- const moved=hypot(x-ox,z-oz);v=moved/dt||0;
+ const moved=min(abs(d),hypot(x-ox,z-oz));v=moved/dt||0;
  gait+=(min(1,v/1.18)-gait)*min(1,dt*13);
  steps+=Math.sign(d)*moved*(keys.Space?2.7:4.64)
+}
+function leaveMetroCab(){
+ enterRailHall('metro',metroStops[station].id,true);
+ x=train.line.u;room.choice=train.line
 }
 function railStep(dt){
  if(!$('railPanel').hidden)return;
  const power=keys.ArrowUp||keys.KeyW,brake=keys.ArrowDown||keys.KeyS;
  if(train.docked){
  if(!power)train.lock=false;
- if(power&&!train.lock&&!train.departing)train.departing=true;
+ if(power&&!brake&&!keys.Space&&!train.lock&&!train.departing)train.departing=true;
  if(!train.departing){train.door=min(1,train.door+dt);return}
  train.door=max(0,train.door-dt*1.2);
  if(train.door>0)return;
  train.docked=false;train.departing=false
  }
- const target=stations[station+train.dir].km,gap=abs(target-train.pos);
+ const next=station+train.dir,target=metroStops[next].km;
  const accel=keys.Space?-2.35:brake?-1.34:power?1.08-.022*train.speed:-.063;
- train.speed=clamp(train.speed+accel*dt,0,min(23.6,Math.sqrt(2*1.13*gap)));
+ train.speed=max(0,train.speed+accel*dt);
  train.pos+=train.dir*train.speed*dt;
- if(gap<.24){
- train.pos=target;train.speed=0;train.docked=true;train.lock=true;
- station+=train.dir;if(station===3||station===0)train.dir*=-1
+ if(checkRailSpeed(train,85,dt))return;
+ const gap=(target-train.pos)*train.dir;
+ if(train.speed===0&&abs(gap)<=stopZone){
+  station=next;train.docked=true;train.lock=true;
+  if(station===metroStops.length-1||station===0)train.dir*=-1
+ }else if(gap< -stopZone){
+  if(!metroStops[next+train.dir])railFailure(train,'終点の停止位置を通過',false);
+  else{station=next;message(metroStops[next].name+'駅を通過しました')}
  }
 }
 function metroFrame(){
@@ -298,7 +322,7 @@ function metroFrame(){
  const cab=!platform&&!railView&&!preview;
  const dir=train.dir,front=train.pos+dir*((carCount-1)*9.24+9.23);
  const angle=preview?PI+.79:platform?cam:dir>0?0:PI,S=sin(angle),C=cos(angle);
- const X=preview?7.8:platform?clamp(x-S*3.35,1.85,5.55):cab?-.46*dir:3.09*dir;
+ const X=preview?7.8:platform?clamp(x-S*3.35,1.85,5.55):cab?-.46*dir:railCrash?2.8*dir:3.09*dir;
  const Z=preview?train.pos+(carCount-1)*9.24+13.2:platform?z-C*3.35:cab?front:train.pos-dir*((carCount-1)*9.24+16);
  const tilt=preview?.135:platform?.159:cab?.045:.106;
  g.clearColor(.035,.053,.071,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.clearColor(0,0,0,0);
@@ -310,35 +334,36 @@ function metroFrame(){
  else{
  for(let i=Math.floor(Z/24)-9;i<=Math.ceil(Z/24)+9;i++){
  const z=i*24;
- draw(stations.some(s=>abs(s.km-z)<=48)?stationTile:tunnelTile,0,z)
+ draw(metroStops.some(s=>abs(s.km-z)<=48)?stationTile:tunnelTile,0,z)
  }
- for(const s of stations)if(abs(Z-s.km)<170)draw(s.sign,0,s.km);
+ for(const s of metroStops)if(abs(Z-s.km)<170)draw(s.sign,0,s.km);
  }
+ if(railCrash)animateDerailment(0,train.pos,0);
  for(let j=0;j<carCount;j++){
  const p=train.pos+(j-(carCount-1)/2)*18.48;
  draw(trainBody,0,p);
  for(const side of [-1,1])draw(doors,0,p+side*(.38+.72*train.door))
  }
- g.uniform2f(offsetLoc,0,0);
+ resetRailPose();g.uniform2f(offsetLoc,0,0);
  if(platform&&!preview)person(x,z,a,false);
  $('cab').hidden=!cab;
- const target=stations[station+dir],gap=abs(target.km-train.pos);
- const state=train.docked?(train.departing?'閉扉中':train.lock?'加速解除':'停車中'):keys.Space?'非常制動':train.speed**2>=2.26*gap-.3?'停止支援':keys.ArrowDown||keys.KeyS?'制動':keys.ArrowUp||keys.KeyW?'力行':'惰行';
- $('goal').textContent=platform?stations[station].name+'駅　左へ乗車 ／ 右へ出口':'次は '+target.name+'　'+Math.round(gap)+' m';
+ const target=metroStops[station+dir];
+ const state=train.docked?(train.departing?'閉扉中':train.lock?'加速解除':'停車中'):keys.Space?'非常制動':keys.ArrowDown||keys.KeyS?'制動':keys.ArrowUp||keys.KeyW?'力行':'惰行';
+ $('goal').textContent=platform?metroStops[station].name+'駅　左へ乗車 ／ 右へ出口':railNotice(train,85,'次は '+target.name,(target.km-train.pos)*dir);
  $('needle').style.transform='rotate('+(-116+train.speed*8.6)+'deg)';
  $('cabRead').textContent=state+'　'+Math.round(train.speed*3.6)+' km/h　制限 85';
  $('action').textContent=platform?(x>4.75?'改札へ X':'運転席 X'):train.docked?(train.door>.94&&!train.departing?'ホーム X':'ドア動作中'):'走行中';
  $('railStyle').disabled=!train.docked||train.departing;
  $('camera').textContent=railView?'運転台 C':'車外 C';
- $('gear').textContent=platform?'歩':state;$('rpm').textContent='環都線　'+carCount+'両';$('speed').textContent=Math.round(train.speed*3.6);
+ $('gear').textContent=platform?'歩':state;$('rpm').textContent=metroName+'　'+carCount+'両';$('speed').textContent=Math.round(train.speed*3.6);
  $('tach').style.width=train.speed/23.6*100+'%';
  map.fillStyle='#112738';map.fillRect(0,0,200,200);map.fillStyle='#34bda9';map.fillRect(24,20,5,160);
  map.font='800 17px '+cityFont;
- for(const s of stations){
- const y=20+160*s.km/stations.at(-1).km;
+ for(const s of metroStops){
+ const y=20+160*s.km/metroStops.at(-1).km;
  map.fillStyle='#ecf5f8';map.fillText(s.name,50,y+6);map.beginPath();map.arc(26,y,5,0,7);map.fill()
  }
- map.fillStyle='#ffd960';map.beginPath();map.arc(26,20+160*train.pos/stations.at(-1).km,9,0,7);map.fill();
+ map.fillStyle='#ffd960';map.beginPath();map.arc(26,20+160*train.pos/metroStops.at(-1).km,9,0,7);map.fill();
  audioUpdate()
 }
 
@@ -393,7 +418,7 @@ function advancePedestrian(p,dt){
   else pace=min(pace,.8)
  }
  if(mobility==='walk')avoid(x,z,.82);
- if(!under&&mobility==='car')avoid(x+vx*.38,z+vz*.38,2.1,true);
+ if(!under&&!elevated&&mobility==='car')avoid(x+vx*.38,z+vz*.38,2.1,true);
  if(parked)avoid(parked.x,parked.z,1.94,true);
  for(const t of traffic)avoid(t.x+sin(t.angle)*t.speed*.45,t.z+cos(t.angle)*t.speed*.45,2.06,true);
  for(const o of pedestrians)if(o!==p&&!o.lift&&!o.wait&&abs(p.x-o.x)<3&&abs(p.z-o.z)<3)avoid(o.x,o.z,.64);
@@ -418,6 +443,19 @@ function advancePedestrian(p,dt){
  p.x=X;p.z=Z
 }
 
+// Stagger the waves and use parallel diagonal lanes to avoid a single file.
+for(let i=0;i<28;i++){
+ pedestrians.push({x:64,z:448,home:64,lane:448,cross:i,style:i%6,phase:i,dir:1,wait:0,lift:0,tilt:0})
+}
+function crossStreet(p,dt){
+ const i=p.cross,cycle=Math.floor(railwayClock/32),side=i%2?1:-1;
+ const dir=((i>>1)+cycle)%2?1:-1,offset=(Math.floor(i/4)-3)*.33;
+ const progress=clamp((railwayClock%32-1.4-(i%4)*.42)/(11+i%3*.6),0,1);
+ const t=dir*(progress*2-1)*10.6;
+ p.x=64+t+offset;p.z=448+side*(t-offset);
+ p.motion=progress>0&&progress<1?1:0;p.phase+=dt*8*p.motion;
+ p.heading=Math.atan2(dir,side*dir)
+}
 function streetFrame(dt){
  for(const p of pedestrians){
   if(abs(p.home-x)>145||abs(p.lane-z)>120)continue;
@@ -434,8 +472,8 @@ function streetFrame(dt){
    }
   }else{
    const dx=p.x-x,dz=p.z-z;
-   advancePedestrian(p,dt);
-   if(mobility==='car'&&!under&&air.lift<1&&hypot(vx,vz)>3&&
+   if(p.cross!=null)crossStreet(p,dt);else advancePedestrian(p,dt);
+   if(mobility==='car'&&!under&&!elevated&&air.lift<1&&hypot(vx,vz)>3&&
     abs(dx*cos(a)-dz*sin(a))<1.27&&abs(dx*sin(a)+dz*cos(a))<2.55)
     launch(p,vx*.49,vz*.49)
   }
@@ -447,7 +485,7 @@ function streetFrame(dt){
   g.uniform2f(strideLoc,sin(p.phase)*gait,cos(p.phase)*gait);
   const detailed=hypot(p.x-x,p.z-z)<(mode===2?23:11);
   if(detailed&&!closeOutfits[p.style])closeOutfits[p.style]=human(p.style,true);
-  const facing=p.avenue?Math.atan2(bend(0,p.z+1)-bend(0,p.z),1)+(p.dir<0?PI:0):p.dir*PI/2;
+  const facing=p.cross!=null?p.heading:p.avenue?Math.atan2(bend(0,p.z+1)-bend(0,p.z),1)+(p.dir<0?PI:0):p.dir*PI/2;
   p.heading??=facing;
   p.heading+=Math.atan2(sin(facing-p.heading),cos(facing-p.heading))*min(1,dt*7);
   const relative=Math.atan2(x-p.x,z-p.z)-p.heading;
@@ -465,6 +503,7 @@ function drawLandmarks(px,pz){
  for(const Z of [-56,56])map.fillRect(px(64)-2,pz(Z)-2,4,4);
  map.font='bold 10px sans-serif';map.strokeStyle='#142737';map.lineWidth=3;
  function label(t,X,Z,k){map.strokeText(t,X,Z);map.fillStyle=k;map.fillText(t,X,Z)}
+ label('宵凪',px(64)+5,pz(448)+4,'#ff92b6');
  label('地下道',px(64)+4,pz(0)+3,'#ffbd75');
  map.restore()
 }

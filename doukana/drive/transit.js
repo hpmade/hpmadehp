@@ -194,15 +194,15 @@ function dispatchMenu(){
  if(!licensed){
   showGuide('鉄道ライセンスセンター','3問に全問正解すると、路面電車・環状線・新幹線・地下鉄の運転免許を発行します。\n乗客としての利用は免許不要です。',[['試験を受ける',()=>testPermit()]]);return
  }
- showGuide('乗務受付　免許取得済み','始発地点に移動して運転します。\n↑ 加速　↓ ブレーキ　Space 非常制動\n停車してドアが開いたら X で乗務終了。',[
+ showGuide('乗務受付　免許取得済み','始発地点に移動して運転します。\n↑ 加速　↓ ブレーキ　Space 非常制動\n停止位置の前後3 m以内に手動で停車。ドアが開いたら X で乗務終了。制限速度を10％以上超過するか、超過が3秒続くと脱線します。',[
   ['T1　潮風市電 ｜ 免許センター発',()=>beginRun(null,2,true)],
-  ...railLines.map(l=>[l.name+' ｜ '+(l.metro?'中央広場':'潮風中央')+'発',()=>beginRun(l,0,true)])
+  ...railLines.map(l=>[l.name+' ｜ '+(l.metro?stations[l.stops[0]].name:'潮風中央')+'発',()=>beginRun(l,l.stops?.[0]??0,true)])
  ])
 }
 function goOnFoot(X,Z,A){
  if(mobility==='car'){
   if(abs(z-tramZ)<3.8&&x>-110&&x<240){message('線路から車を移動してください');return}
-  party.cancelRace();parked={x,z,a,under,driver};air.lift=air.up=air.tilt=0
+  party.cancelRace();parked={x,z,a,under,driver,elevated};elevated=false;air.lift=air.up=air.tilt=0
  }
  room=null;under=false;driver=true;x=X;z=Z;cam=a=A;
  setMobility('walk');hud()
@@ -212,13 +212,17 @@ $('guide').onclick=()=>{
  showGuide('交通案内','行き先を選ぶと徒歩で移動します。車は元の場所に残ります。\n黄色のボタンか X で表示中の操作を実行。街の車は近づいて呼び止められます。',[
   ['鉄道ライセンスセンター　'+(licensed?'乗務受付':'免許試験'),()=>{goOnFoot(21,-185,0);pitchOffset=-.29}],
   ['路面電車　免許センター電停',()=>goOnFoot(25.8,-187.6,PI)],
-  ['環状線・新幹線　潮風中央駅',()=>goOnFoot(0,645,0)],
-  ['地下鉄　中央広場駅',()=>goOnFoot(9.5,9.3,0)]
+  ['環状線・新幹線・地下鉄港南線　潮風中央駅',()=>goOnFoot(0,645,0)],
+  ['宵凪一番街　スクランブル交差点',()=>goOnFoot(54,438,PI/4)],
+  ['地下鉄3路線　中央広場駅',()=>goOnFoot(9.5,9.3,0)]
  ])
 };
 function tramStopMenu(i){
  const here=tram.index===i&&tram.docked&&tram.door>.93;
- const options=[];
+ const options=[['全鉄道路線図',()=>{
+  networkTexture({name:stopNames[i]});g.bindTexture(g.TEXTURE_2D,trimTex);
+  $('liveTrains').textContent='T1　潮風市電　'+stopNames.join(' → ');$('networkDialog').showModal()
+ }]];
  if(here){
   options.push(['乗客として乗る',()=>beginRun(null,i,false)]);
   if(licensed)options.push(['運転台に入る',()=>beginRun(null,i,true)])
@@ -263,17 +267,81 @@ function streetAction(){
  if(choices.length===1){choices[0].fn();return}
  showGuide('操作を選ぶ','近くにあるもの',choices.map(t=>[t.label+'　'+t.d.toFixed(1)+' m',t.fn]))
 }
+// Manual trains have no speed governor or target-position braking.
+const stopZone=3,railPivot=loc('railPivot'),railMotion=loc('railMotion');
+let railCrash=null;
+function checkRailSpeed(r,limit,dt){
+ const ratio=r.speed*3.6/limit;
+ r.overTime=ratio>1?(r.overTime||0)+dt:0;
+ if(ratio>=1.1||r.overTime>=3){
+  railFailure(r,'速度超過による脱線',true);return true
+ }
+ return false
+}
+function railNotice(r,limit,label,gap){
+ const fast=r.speed*3.6>limit;
+ document.body.classList.toggle('overspeed',fast);
+ if(fast)return '速度超過！　制限 '+limit+' km/h　直ちに減速';
+ if(noticeTime>0)return notice;
+ if(abs(gap)<=stopZone&&r.speed>0)return label+'　停止範囲内　ブレーキ';
+ return label+'　'+Math.ceil(abs(gap))+' m　制限 '+limit+' km/h'
+}
+function railFailure(r,reason,fatal){
+ if(railCrash)return;
+ const speed=Math.round(r.speed*3.6),line=r.line||null;
+ railCrash={line,reason,fatal,speed,age:0,index:line?.metro?metroStops[station].id:r.index,dir:r.dir};
+ railView=true;orbit=pitchOffset=0;clearInputs();document.body.classList.add('derailed');
+ r.speed=0;audioUpdate()
+}
+function advanceRailCrash(dt){
+ const c=railCrash;
+ c.age+=dt;
+ if(c.age<(c.fatal?1.65:.25)||$('railResult').open)return;
+ $('incidentType').textContent=c.fatal?'GAME OVER':'乗務終了';
+ $('incidentTitle').textContent=c.fatal?'脱線事故で死亡':'終点をオーバーラン';
+ $('incidentDetail').textContent=(c.line?.name||'潮風市電')+'　'+c.speed+' km/h\n'+c.reason;
+ $('railResult').showModal()
+}
+function animateDerailment(X,Z,angle){
+ if(!railCrash?.fatal)return;
+ const t=clamp(railCrash.age/1.45,0,1),f=t*t*(3-2*t);
+ g.uniform4f(railPivot,X,Z,cos(angle),-sin(angle));
+ g.uniform2f(railMotion,1.29*f+.085*sin(t*15)*f*(1-t),1.36*f)
+}
+function resetRailPose(){g.uniform2f(railMotion,0,0)}
+$('railResult').oncancel=e=>e.preventDefault();
+function recoverRail(retry){
+ const {line,index,dir}=railCrash;
+ railCrash=null;cabRun=null;railView=false;resetRailPose();clearInputs();
+ $('railResult').close();document.body.classList.remove('derailed','overspeed');
+ if(!line)Object.assign(tram,{manual:false,index,pos:stops[index],dir,door:1,docked:true,departing:false,wait:8,speed:0});
+ if(retry)beginRun(line,index,true,dir);
+ else if(line){enterRailHall(line.metro?'metro':'loop',index,true);x=line.u}
+ else goOnFoot(stops[index]+4.8,tramZ+2.35,PI);
+ canvas.focus()
+}
+$('retryRail').onclick=()=>recoverRail(true);
+$('leaveRail').onclick=()=>recoverRail(false);
 function beginRun(line,index,manualRun,dir=1){
  if(manualRun&&!licensed){message('交通案内 → 免許センターで免許を取得してください');return}
  if(!line&&!manualRun&&(!tram.docked||tram.index!==index||tram.door<.93)){waitingStop=index;return}
- room=null;passenger=null;railView=false;under=false;waitingStop=-1;
+ room=null;passenger=null;railView=false;under=false;waitingStop=-1;noticeTime=0;
  setMobility('train');$('reset').hidden=true;
  if(line?.metro){
-  station=index;Object.assign(train,{pos:stations[index].km,speed:0,dir,docked:true,lock:false,departing:false,door:1});return
+  metroName=line.name;train.line=line;
+  let km=0;
+  metroStops=line.stops.map((id,i)=>{
+   const S=stations[id],prev=stations[line.stops[i-1]];
+   if(prev)km+=Math.ceil(hypot(S.x-prev.x,S.z-prev.z)/48)*48+288;
+   return {...S,id,km:line===railLines[3]?S.km:km}
+  });
+  station=line.stops.indexOf(index);
+  if(!metroStops[station+dir])dir*=-1;
+  Object.assign(train,{overTime:0,pos:metroStops[station].km,speed:0,dir,docked:true,lock:false,departing:false,door:1});return
  }
  if(!line&&manualRun)Object.assign(tram,{pos:stops[index],index,dir:index===stops.length-1?-1:index===0?1:tram.dir,speed:0,door:1,docked:true,wait:10,lock:false});
  cabRun=line?{line,index,pos:index*loopLength/8,dir:line.dir,door:1,docked:true,speed:0,lock:false,manual:true,remaining:0}:tram;
- cabRun.manual=manualRun;cabRun.departing=false;
+ cabRun.overTime=0;cabRun.manual=manualRun;cabRun.departing=false;
  $('railStyle').hidden=true;
  if(!line&&!manualRun)tram.wait=5
 }
@@ -300,11 +368,31 @@ function driveService(r,dt){
   if(r.door>0)return;
   r.docked=r.departing=false;
   r.next=line?(r.index+(bullet?4:r.dir)+8)%8:r.index+r.dir;
-  r.remaining=line?loopLength/(bullet?2:8):abs(stops[r.next]-r.pos)
+  r.remaining=line?loopLength/(bullet?2:8)+(r.index*loopLength/8-r.pos)*r.dir:abs(stops[r.next]-r.pos);
+  if(line)r.remaining-=Math.round((r.remaining-loopLength/(bullet?2:8))/loopLength)*loopLength
  }
  const accel=bullet?1.28:line?1.07:1.32,decel=bullet?1.42:1.21;
  const limit=bullet?66.67:line?26.39:11.11;
  const force=auto?accel:keys.Space?-2.6:brake?-decel:power?accel:-.047;
+ if(!auto){
+  r.speed=max(0,r.speed+force*dt);
+  if(checkRailSpeed(r,bullet?240:line?95:40,dt))return;
+  r.pos+=r.dir*r.speed*dt;
+  r.remaining-=r.speed*dt;
+  if(!r.speed&&abs(r.remaining)<=stopZone){
+   r.index=r.next;r.docked=true;r.door=0;r.lock=true;r.remaining=0;
+   if(!line&&(r.index===0||r.index===stops.length-1))r.dir*=-1
+  }else if(r.remaining< -stopZone){
+   r.index=r.next;
+   if(!line&&(r.index===0||r.index===stops.length-1)){
+    r.index-=r.dir;railFailure(r,'終点の停止位置を通過',false);return
+   }
+   message((line?loopNames[r.index].split(' ')[0]:stopNames[r.index])+' を通過しました');
+   r.next=line?(r.index+(bullet?4:r.dir)+8)%8:r.index+r.dir;
+   r.remaining+=line?loopLength/(bullet?2:8):abs(stops[r.next]-stops[r.index])
+  }
+  return
+ }
  r.speed=clamp(r.speed+force*dt,0,min(limit,Math.sqrt(2*decel*r.remaining)));
  // Stop short of a pedestrian or vehicle occupying the track.
  let clearance=Infinity;
@@ -361,16 +449,18 @@ function renderRun(){
  for(const b of blocks)if(b.always||hypot(b.x-X,b.z-Z)<465)draw(b.m);
  drawLoopTrains(0,420,X,Z);
  if(l){
-  g.uniform1f(floorLoc,floor);drawConsist(l,0,0,r.door,true,r.pos);g.uniform1f(floorLoc,0)
+  g.uniform1f(floorLoc,floor);drawConsist(l,0,0,r.door,true,r.pos,!!railCrash);g.uniform1f(floorLoc,0)
  }else{
-  drawStreetTraffic(X,Z,260);if(night&&passengerView)g.uniform1f(nightLoc,.16);drawTram();
+  drawStreetTraffic(X,Z,260);if(night&&passengerView)g.uniform1f(nightLoc,.16);
+  if(railCrash)animateDerailment(tram.pos,tramZ,PI/2);
+  drawTram();resetRailPose();
   if(parked)draw(player,parked.x,parked.z,parked.a,true)
  }
  const name=i=>l?loopNames[i].split(' ')[0]:stopNames[i];
  const state=r.docked?(r.departing?'閉扉中':r.door<.94?'開扉中':r.lock&&r.manual?'加速解除':'停車中'):
-  r.manual&&keys.Space?'非常制動':r.speed*r.speed>=2*(l?.bullet?1.42:1.21)*r.remaining-.1?'停止支援':!r.manual?'自動運転':keys.ArrowDown||keys.KeyS?'制動':keys.ArrowUp||keys.KeyW?'力行':'惰行';
+  r.manual&&keys.Space?'非常制動':!r.manual?'自動運転':keys.ArrowDown||keys.KeyS?'制動':keys.ArrowUp||keys.KeyW?'力行':'惰行';
  const kmh=Math.round(r.speed*3.6),limit=l?(l.bullet?240:95):40;
- $('goal').textContent=(l?l.name:'T1 潮風市電')+'　'+(r.docked?name(r.index):'次は '+name(r.next)+'　'+Math.ceil(r.remaining)+' m');
+ $('goal').textContent=r.manual&&!r.docked?railNotice(r,limit,'次は '+name(r.next),r.remaining):(l?l.name:'T1 潮風市電')+'　'+(r.docked?name(r.index):'次は '+name(r.next)+'　'+Math.ceil(r.remaining)+' m');
  $('gear').textContent=state;$('speed').textContent=kmh;$('rpm').textContent='制限 '+limit+' km/h';
  $('tach').style.width=kmh/limit*100+'%';
  $('action').disabled=!r.docked||r.door<.94||r.departing;
