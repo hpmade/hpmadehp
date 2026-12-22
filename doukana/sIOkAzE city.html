@@ -290,6 +290,16 @@ body.touch footer{bottom:calc(var(--base) + clamp(86px,26vh,134px) + 56px)}
 @media(min-width:680px) and (max-height:520px){body.touch footer{bottom:var(--base)}}
 body.touch:has(#pad[data-kind=train]) footer{right:auto;left:var(--left);bottom:var(--base);transform:none}
 #master span,#master em,#pedals small{pointer-events:none}
+@media(orientation:landscape){
+ body.touch #pad,body.touch #nitro{position:fixed}
+ body.touch #pedals,body.touch #aux{gap:10px}
+ body.touch #pedals{margin-top:10px}
+ body.touch #aux button{min-width:44px}
+ body.touch #master{height:min(62dvh,320px,calc(100dvh - var(--roof) - var(--base) - 98px))}
+ body.touch #stick,body.touch #footControls{flex-shrink:0}
+ body.touch #footControls{width:min(53vw,282px)}
+ body.touch #nitro{bottom:calc(var(--base) + var(--joy) + 10px)}
+}
 </style>
 <body class="choosing opening">
 <section id="intro" aria-label="タイトル">
@@ -2566,23 +2576,49 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&!garage&&!paused)pause()
 });
 window.addEventListener('pagehide',clearInputs);
+// A captured finger belongs to the layout in which it first touched down.
+let landscapeLayout=innerWidth>innerHeight;
+function checkPadLayout(){
+ const landscape=innerWidth>innerHeight;
+ if(landscape===landscapeLayout)return;
+ landscapeLayout=landscape;
+ if(!document.body.classList.contains('touch'))return;
+ clearInputs();dragging=false;scheduleResize()
+}
+window.addEventListener('resize',checkPadLayout);
+window.visualViewport?.addEventListener('resize',checkPadLayout);
 for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,releaseButton,true);
 window.addEventListener('pointermove',moveControl,true);
-$('transmission').onclick=()=>{if(!paused&&!garage)toggleMT()};
-for(const b of document.querySelectorAll('[data-k],#stick,#master,[data-step]')){
- b.onpointerdown=e=>{
-  if(paused||garage||railCrash||e.button!==0)return;
-  e.preventDefault();
-  if(b.dataset.step){shift(clamp(gear+Number(b.dataset.step),-1,6));return}
-  if((b===stick||b===master)&&[...heldButtons.values()].includes(b))return;
-  b.setPointerCapture(e.pointerId);
-  heldButtons.set(e.pointerId,b);
-  b.classList.add('held');
-  if(b===stick||b===master)moveControl(e);
-  else if(b.dataset.k==='KeyR'&&manual)controls('KeyR');
-  else keys[b.dataset.k]=true
- }
+const transmission=$('transmission');
+transmission.onclick=e=>{
+ // Pointer presses are handled below. Keep keyboard activation available.
+ if(e.detail===0&&!paused&&!garage&&!railCrash)toggleMT()
+};
+function padControl(el){
+ return el?.closest?.('#pad button,#master,#nitro')
 }
+document.addEventListener('pointerdown',e=>{
+ checkPadLayout();
+ if(paused||garage||railCrash||e.button!==0)return;
+ const target=padControl(e.target);
+ // Mobile browsers can snap a touch near an edge to a neighbouring button.
+ // Hit-test the visible layout in CSS pixels once, then keep this finger assigned.
+ const b=e.pointerType==='touch'&&document.body.classList.contains('touch')
+  ?padControl(document.elementFromPoint(e.clientX,e.clientY)):target;
+ if(!b&&!target)return;
+ e.preventDefault();
+ if(b!==target)e.stopPropagation();
+ if(!b)return;
+ if(b===transmission){toggleMT();return}
+ if(b.dataset.step){shift(clamp(gear+Number(b.dataset.step),-1,6));return}
+ if((b===stick||b===master)&&[...heldButtons.values()].includes(b))return;
+ b.setPointerCapture(e.pointerId);
+ heldButtons.set(e.pointerId,b);
+ b.classList.add('held');
+ if(b===stick||b===master)moveControl(e);
+ else if(b.dataset.k==='KeyR'&&manual)controls('KeyR');
+ else keys[b.dataset.k]=true
+},true);
 function blocked(X,Z){
  if(abs(X)>330&&!harborLand(X,Z))return !onRoute(X,Z);if(abs(Z)>650)return true;
  for(const w of walls)if(abs(X-w[0])<w[2]&&abs(Z-w[1])<w[3])return true;
@@ -3245,6 +3281,7 @@ function showroom(dt){
 
 let hudTime=-100,roadPitch=0;
 function frame(now){
+ if(heldButtons.size)checkPadLayout();
  requestAnimationFrame(frame);if(paused||mode!==2&&last&&now-last<1000/[30,24][mode]-.8)return;
  if(mode===2&&!garage&&last){
  slowFrames=now-last>25?slowFrames+1:max(0,slowFrames-1);
