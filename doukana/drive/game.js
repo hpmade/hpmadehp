@@ -85,7 +85,7 @@ void main(){
  beamPoint=vec3(dot(delta,vec2(headlamp.w,-headlamp.z)),dot(delta,headlamp.zw),a.y+eye.y);
  float d=a.x*view.x+a.z*view.y;
  float z=d*pitch.x-a.y*pitch.y;
- gl_Position=vec4((a.x*view.y-a.z*view.x)*1.55/view.z,(a.y*pitch.x+d*pitch.y)*1.55,z*1.00078-.42,z);
+ gl_Position=vec4((a.x*view.y-a.z*view.x)*1.55/view.z,(a.y*pitch.x+d*pitch.y)*1.55,(eye.w>600. ? z*1.02532-50.633 : z*1.00078-.42),z);
  gl_Position.xy+=studioOffset*gl_Position.w;
  col=c;
  if(uv.x< -5.){
@@ -127,7 +127,7 @@ void main(){
  if(uv.x==20.){col=c.r*paintRGB;st=vec2(-1.,0.);}
 }`);
 shader(g.FRAGMENT_SHADER,`precision mediump float; varying lowp vec3 col; varying mediump vec2 st,world;varying mediump vec3 beamPoint;varying mediump vec3 windowRay; varying mediump float fog,facadeHeight; uniform sampler2D metroTex,wayfinding,foliage,facade,grainTex,shadeTex;uniform vec2 roomSize;uniform float tide,fxPass,lightLevel,patternId;uniform sampler2D trimAtlas,citySky;uniform vec3 stripeRGB;
- uniform float nightLevel;
+ uniform float nightLevel; uniform float aerial;
  uniform mediump vec4 skyView;
  uniform mediump vec2 skyPitch;
  vec3 atmosphere(vec2 screen){
@@ -236,6 +236,12 @@ shader(g.FRAGMENT_SHADER,`precision mediump float; varying lowp vec3 col; varyin
     vec3 tint=mix(vec3(.46,.7,.96),vec3(1.,.705,.34),step(.69,unit));
     emission=mask*lit*tint*(.46+.36*unit)*(.7+.3*pane.y);
     glass*=vec3(.5,.63,.82);
+    // Aerial windows are smaller than pixels. Blend to a diffuse glow.
+    if(aerial>.5){
+     float distant=smoothstep(.17,.53,fog);
+     emission=mix(emission,vec3(.098,.087,.072),distant);
+     mask=mix(mask,.38,distant);
+    }
    }
    base=mix(base,glass,mask);
    base*=.78+.22*smoothstep(0.,19.,facadeHeight);
@@ -270,7 +276,7 @@ let data=[],seed=733,rand=()=> (seed=seed*16807%2147483647)/2147483647;
 function mesh(){
  const buf=g.createBuffer(),n=data.length/8;g.bindBuffer(g.ARRAY_BUFFER,buf);g.bufferData(g.ARRAY_BUFFER,new Float32Array(data),g.STATIC_DRAW);data=[];return {buf,n}
 }
-const nightLoc=loc('nightLevel'),headlampLoc=loc('headlamp');
+const aerialLoc=loc('aerial'),nightLoc=loc('nightLevel'),headlampLoc=loc('headlamp');
 let night=false;
 try{night=localStorage.getItem('city.night.1')==='on'}catch{}
 function nightButton(){
@@ -1149,7 +1155,7 @@ for(const s of [-1,1]){
  // Long continuous parapets avoid coincident faces along the perimeter.
  box(0,0,s*651,662,.65,.48,0x838c90);
  let start=-651;
- const openings=entries.filter(e=>Math.sign(e[0])===s).sort((a,b)=>a[1]-b[1]);
+ const openings=[...entries,[320,448]].filter(e=>Math.sign(e[0])===s).sort((a,b)=>a[1]-b[1]);
  for(const [X,Z] of [...openings,[0,651]]){
  const w=X?(s<0?6.5:Z===192?6:9):0,end=Z-w;
  box(s*331,0,(start+end)/2,.48,.65,end-start,0x838c90);start=Z+w
@@ -1173,7 +1179,7 @@ function onRoute(x,z){
 }
 function heightAt(x,z){
  if(under&&abs(x-64)<11&&abs(z)<56)return trench(z);
- if(abs(x)<=330)return elevation(x);
+ if(abs(x)<=330||harborArea(x,z))return elevation(x);
  const n=nearest(x,z);if(!n)return elevation(x);
  // Smooth tangent changes across adjacent spline samples without changing the deck.
  const list=n.road.points;
@@ -1557,6 +1563,7 @@ function reset(){
 document.body.classList.toggle('driver',driver);
  gear=0;clutch=0;running=true;rpm=850;noticeTime=0;
  if(!under&&done&&!party.racing()){stage=0;time=0;done=false;x=-3.5;z=0;a=0}
+ else if(harborLand(x,z)){z=448;a=PI/2}
  else if(!under&&abs(x)>330&&nearest(x,z)){
  const n=nearest(x,z);x=n.x;z=n.z;a=n.heading+(cos(a-n.heading)<0?PI:0)
  }
@@ -1644,7 +1651,29 @@ function controls(code){
  if(manual&&code in slots)shift(slots[code])
 }
 $('mode').onclick=toggleMT;
+const toolsMenu=$('toolsMenu');
+$('garage').append($('party'));
+function selectDevice(touch){
+ document.body.classList.toggle('touch',touch);
+ $('deviceSwitch').textContent=touch?'PC操作に変更':'スマホ操作に変更';
+ $('intro').hidden=true;g.uniform1f(aerialLoc,0);
+ document.body.classList.remove('opening');
+ clearInputs();last=0
+}
+$('desktop').onclick=()=>selectDevice(false);
+$('mobile').onclick=()=>selectDevice(true);
+$('toolsOpen').onclick=()=>{clearInputs();toolsMenu.showModal()};
+toolsMenu.addEventListener('click',e=>{
+ if(e.target===toolsMenu||e.target.closest('button'))toolsMenu.close()
+},true);
+$('deviceSwitch').onclick=()=>selectDevice(!document.body.classList.contains('touch'));
+function blockGameKeys(e){
+ return !$('intro').hidden||toolsMenu.open||$('atlas').open||$('lobby').open||e.isComposing||
+  e.target?.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName)
+}
+document.addEventListener('focusin',e=>{if(blockGameKeys(e))clearInputs()});
 onkeydown=e=>{
+ if(blockGameKeys(e))return;
  if($('tickets').open||$('transitPanel').open)return;
  if(e.metaKey||e.ctrlKey||e.altKey)return;
  if(garage){
@@ -1694,7 +1723,7 @@ for(const b of document.querySelectorAll('[data-k]')){
  b.onpointerup=b.onpointercancel=b.onlostpointercapture=releaseButton
 }
 function blocked(X,Z){
- if(abs(X)>330)return !onRoute(X,Z);if(abs(Z)>650)return true;
+ if(abs(X)>330&&!harborLand(X,Z))return !onRoute(X,Z);if(abs(Z)>650)return true;
  for(const w of walls)if(abs(X-w[0])<w[2]&&abs(Z-w[1])<w[3])return true;
  return false
 }
@@ -1791,7 +1820,7 @@ function contacts(){
  if(abs(z)<=8)hit(0,-Math.sign(Z),abs(Z)-6.85,off);
  else hit(Math.sign(X-64)||1,0,8.8-abs(X-64),off)
  }
- if(abs(X)>330){
+ if(abs(X)>330&&!harborArea(X,Z)){
  const near=nearest(X,Z);
  if(near&&near.d<=near.road.width+4){
  const depth=near.d-near.road.width+1.2;
@@ -1947,18 +1976,19 @@ function tick(dt){
 }
 let overview=false;
 $('map').width=$('map').height=800;map.scale(4,4);
-$('map').title='クリックで市街地全体／通常地図';
+$('map').title='マップを開いて目的地を設定';
 $('map').onclick=()=>{
- if(mobility==='car'||mobility==='walk'||mobility==='loop'){overview=!overview;$('map').classList.toggle('expanded',overview);hud()}
+ cityGuide.open()
 };
 function hud(){
  if(room){roomHud();return}
  const [u,w]=route[stage%route.length],outside=abs(x)>325||abs(z)>260;
- const scale=overview?.14:outside?.47:.265;
- const px=n=>100+(n-(!overview&&outside?x:0))*scale,pz=n=>100-(n-(!overview&&outside?z:0))*scale;
+ const scale=.55;
+ const px=n=>100+(n-x)*scale,pz=n=>100-(n-z)*scale;
  map.fillStyle='#144358';map.fillRect(0,0,200,200);
  map.fillStyle='#172936';map.fillRect(px(-332),pz(652),664*scale,1304*scale);
  map.fillStyle='#314c46';map.fillRect(px(-1590),pz(580),1160*scale,1050*scale);
+ cityGuide.harbor(map,px,pz);
  map.lineWidth=2;map.strokeStyle='#91acb6';
  for(let i=-10;i<=10;i++){
  map.beginPath();map.moveTo(px(-330),pz(i*64));map.lineTo(px(330),pz(i*64));map.stroke();
@@ -1978,7 +2008,7 @@ function hud(){
  transitMap(px,pz);drawLandmarks(px,pz);drawVenueMap(px,pz);drawLoopMap(px,pz);
  if(parked){map.fillStyle='#fac663';map.fillRect(px(parked.x)-4,pz(parked.z)-4,8,8)}
  if(!done&&!party.racing()){map.fillStyle='#ffe144';map.beginPath();map.arc(px(u),pz(w),6,0,7);map.fill()}
- party.markers(px,pz);map.save();map.translate(px(x),pz(z));map.rotate(a);map.beginPath();map.moveTo(0,-10);map.lineTo(7,7);map.lineTo(0,4);map.lineTo(-7,7);map.closePath();map.fillStyle='#ff502e';map.strokeStyle='white';map.lineWidth=2;map.stroke();map.fill();map.restore();
+ cityGuide.mini(px,pz);party.markers(px,pz);map.save();map.translate(px(x),pz(z));map.rotate(a);map.beginPath();map.moveTo(0,-10);map.lineTo(7,7);map.lineTo(0,4);map.lineTo(-7,7);map.closePath();map.fillStyle='#ff502e';map.strokeStyle='white';map.lineWidth=2;map.stroke();map.fill();map.restore();
  $('gear').textContent=manual?(gear===-1?'R':gear||'N'):(vx*sin(a)+vz*cos(a)<-.3?'R':'D');
  $('rpm').textContent=Math.round(rpm/10)*10+' rpm';
  $('tach').style.width=min(100,rpm/75)+'%';
@@ -2146,11 +2176,13 @@ fleet.forEach(([name,kind,color],i)=>{
  card.textContent=name;card.title=kind;card.onclick=()=>choose(i);cards.push(card);$('lineup').appendChild(card)
 });
 function enterGarage(){
+ $('garage').append($('party'));
  party.cancelRace();
  garage=true;clearInputs();paused=false;$('pause').hidden=true;last=0;
  document.body.classList.add('choosing');audioUpdate();choose(selected)
 }
 function depart(){
+ $('deviceSwitch').before($('party'));
  setMobility("car");
  air.lift=air.up=air.tilt=0;
 document.body.classList.toggle('driver',driver);
@@ -2175,6 +2207,24 @@ $('prevPage').onclick=()=>choose(selected<10?50:selected-10);
 $('nextPage').onclick=()=>choose(selected===50?0:min(50,selected+10));
 choose(0);
 $('loading').style.display='none';
+let openingAngle=-.75;
+const stillOpening=matchMedia('(prefers-reduced-motion: reduce)');
+function cityOpening(dt,now){
+ if(!stillOpening.matches)openingAngle+=dt*.048;
+ const s=sin(openingAngle),c=cos(openingAngle),aspect=canvas.width/canvas.height;
+ const radius=540/max(.62,min(1,aspect)),height=radius*.65,tilt=.45;
+ g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+ g.uniform2f(roll,1,0);
+ g.uniform2f(pitch,cos(tilt),sin(tilt));
+ g.uniform4f(eye,-radius*s,height,-radius*c,1750);
+ g.uniform3f(view,s,c,aspect);
+ g.uniform4f(skyView,s,c,aspect,canvas.height);
+ g.uniform2f(skyPitch,cos(tilt),sin(tilt));
+ g.uniform1f(tideLoc,now*.001%500);
+ g.disable(g.DEPTH_TEST);draw(skyMesh);g.enable(g.DEPTH_TEST);
+ draw(ground);draw(coast);
+ for(const b of blocks)if(b.always||b.x*b.x+b.z*b.z<950*950)draw(b.m)
+}
 function showroom(dt){
  if(!dragging&&!styling)garageAngle+=dt*.19;
  const narrow=innerWidth<=740;
@@ -2197,7 +2247,7 @@ function frame(now){
  let dt=last?min(.1,(now-last)/1000):0;last=now;const dtFrame=dt;
  g.uniform1f(beaconLoc,now*.001);
  party.clearLabels();
- if(garage){g.uniform1f(nightLoc,0);showroom(dt);return}
+ if(garage){g.uniform1f(aerialLoc,$('intro').hidden?0:1);g.uniform1f(nightLoc,$('intro').hidden?0:1);if($('intro').hidden)showroom(dt);else cityOpening(dt,now);return}
  party.frame(dtFrame);
  do{tick(min(dt,.009));dt-=.009}while(dt>0);
  ferrisAngle=(ferrisAngle+dtFrame*.14)%(PI*2);g.uniform1f(ferrisLoc,ferrisAngle);
@@ -2206,6 +2256,9 @@ function frame(now){
  if(night){
   if(mobility==='car')g.uniform4f(headlampLoc,x,z,sin(a),cos(a));
   else g.uniform4f(headlampLoc,0,0,0,0)
+ }
+ if((cabRun||room||mobility==='platform'||mobility==='train')&&now-hudTime>100){
+  cityGuide.update();hudTime=now
  }
  if(cabRun){renderRun();return}
  if(room){roomFrame(dtFrame);return}
@@ -2243,5 +2296,5 @@ function frame(now){
  draw(player,parked.x,parked.z,parked.a,true);
  if(!inside)person(x,z,a,true)
  }else if(!inside)draw(player,x,z,a,true,air);
- party.labels(X,cameraY,Z,s,c,tilt,far);party.render();streetFrame(dtFrame);drawFX(s,c);audioUpdate();if(now-hudTime>90){hud();hudTime=now}
+ party.labels(X,cameraY,Z,s,c,tilt,far);party.render();streetFrame(dtFrame);drawFX(s,c);audioUpdate();if(now-hudTime>90){hud();cityGuide.update();hudTime=now}
 }

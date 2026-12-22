@@ -39,37 +39,38 @@ body.choosing #scene{background:radial-gradient(ellipse at 50% 38%,#426179 0,#16
 #studio .wide{grid-column:1/-1}#state{font-size:10px;color:#8ce3d6}
 @media(max-width:740px){.choosing.styling #studio{top:auto;bottom:1%;left:3%;width:94%;max-height:47%;padding:10px}#garagebar small{display:none}#customize{margin-left:0;padding:9px}#studio .options{gap:6px}}
 
-@media(any-pointer:coarse),(max-width:650px){
- body{
+
+ body.touch{
   --left:max(10px,env(safe-area-inset-left));--right:max(10px,env(safe-area-inset-right));
   --top:max(8px,env(safe-area-inset-top));--base:calc(12px + env(safe-area-inset-bottom));
   --key:min(21vw,clamp(56px,17vh,86px))
  }
- header{left:var(--left);top:var(--top);font-size:18px}
- body:not(.choosing) header,#hint,#mode{display:none}
- aside{top:var(--top);right:var(--right);font-size:11px;padding:7px 10px}
- nav{top:calc(var(--top) + 36px);right:var(--right);gap:4px}
- nav button{font-size:12px;min-height:40px;min-width:40px;padding:6px}
- #map{top:var(--top);left:var(--left);bottom:auto;width:min(21vw,26vh,126px)}
- footer{right:var(--right);bottom:calc(var(--base) + var(--key) + 62px);padding:5px 10px;font-size:11px;gap:6px;pointer-events:none}
- #gear,b{font-size:22px}#track{width:58px}
- #pad{display:grid;grid-template-columns:repeat(2,var(--key)) 1fr repeat(2,var(--key));gap:6px;
+ body.touch header{left:var(--left);top:var(--top);font-size:18px}
+ body.touch header,body.touch #hint,body.touch #mode{display:none}
+ body.touch aside{top:var(--top);right:var(--right);font-size:11px;padding:7px 10px}
+ body.touch nav{top:calc(var(--top) + 36px);right:var(--right);gap:4px}
+ body.touch nav button{font-size:12px;min-height:40px;min-width:40px;padding:6px}
+ body.touch #map{top:var(--top);left:var(--left);bottom:auto;width:min(21vw,26vh,126px)}
+ body.touch footer{right:var(--right);bottom:calc(var(--base) + var(--key) + 62px);padding:5px 10px;font-size:11px;gap:6px;pointer-events:none}
+ body.touch #gear,body.touch b{font-size:22px}
+ body.touch #track{width:58px}
+ body.touch #pad{display:grid;grid-template-columns:repeat(2,var(--key)) 1fr repeat(2,var(--key));gap:6px;
   left:var(--left);right:var(--right);bottom:var(--base);pointer-events:none}
- #pad button{pointer-events:auto;grid-row:2;height:var(--key);padding:0;border:1px solid #ffffff85;
+ body.touch #pad button{pointer-events:auto;grid-row:2;height:var(--key);padding:0;border:1px solid #ffffff85;
   border-radius:22%;background:#102437d9;font-size:clamp(12px,3.6vw,16px);-webkit-tap-highlight-color:transparent}
- #pad [data-k^=ArrowL],#pad [data-k^=ArrowR]{font-size:28px}
- #pad [data-k=Space]{grid-row:1;grid-column:4/6;height:46px;border-radius:16px}
- #pad [data-k=ArrowDown]{grid-column:4;background:#872f40e6}
- #pad [data-k=ArrowUp]{grid-column:5;background:#ffe65e;color:#102437}
- #pad button.held{background:#70ffdd;color:#102437;transform:scale(.94)}
- #garagebar{bottom:max(2%,env(safe-area-inset-bottom));left:max(5%,var(--left));right:max(5%,var(--right))}
- #number{top:var(--top);right:var(--right)}
- #previous{left:var(--left)}#next{right:var(--right)}
-}
-@media(any-pointer:coarse) and (max-height:520px),(max-width:650px) and (max-height:520px){
- footer{right:50%;transform:translateX(50%);bottom:var(--base)}
- footer>div{display:none}
- #lineup{grid-template-columns:repeat(10,1fr)}
+ body.touch #pad [data-k^=ArrowL],body.touch #pad [data-k^=ArrowR]{font-size:28px}
+ body.touch #pad [data-k=Space]{grid-row:1;grid-column:4/6;height:46px;border-radius:16px}
+ body.touch #pad [data-k=ArrowDown]{grid-column:4;background:#872f40e6}
+ body.touch #pad [data-k=ArrowUp]{grid-column:5;background:#ffe65e;color:#102437}
+ body.touch #pad button.held{background:#70ffdd;color:#102437;transform:scale(.94)}
+ body.touch #garagebar{bottom:max(2%,env(safe-area-inset-bottom));left:max(5%,var(--left));right:max(5%,var(--right))}
+ body.touch #number{top:var(--top);right:var(--right)}
+ body.touch #previous{left:var(--left)}
+ body.touch #next{right:var(--right)}
+@media(max-height:520px){
+ body.touch footer{right:50%;transform:translateX(50%);bottom:var(--base)}
+ body.touch footer>div{display:none}
+ body.touch #lineup{grid-template-columns:repeat(10,1fr)}
 }
 #dash{display:none;position:fixed;inset:0;pointer-events:none;background:linear-gradient(108deg,#090f15 5%,#38404a 6%,transparent 6.4%),linear-gradient(-108deg,#090f15 5%,#38404a 6%,transparent 6.4%)}
 body.driver:not(.choosing) #dash{display:block}
@@ -165,11 +166,90 @@ body:has(#raceInfo:not(:empty)) #goal{display:none}
 #night{background:#273954;color:#ffe6a0}
 #night[aria-pressed=true]{color:#142b47;background:#ffdc95}
 body.night:not(.choosing){background:#081226}
+body{--edge:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));--roof:max(12px,env(safe-area-inset-top));--radar:min(23vw,26vh,158px)}
+#loading{z-index:11}#intro{position:fixed;inset:0;z-index:10;background:linear-gradient(0deg,#031827e8,transparent 68%),linear-gradient(90deg,#03223799,transparent 85%);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 8vw max(9vh,env(safe-area-inset-bottom));text-shadow:0 3px 22px #03223788}
+#intro[hidden],body.opening #garage{display:none}
+#intro h1{font:italic 1000 min(15vw,23vh,166px)/.95 Arial,sans-serif;letter-spacing:-.085em;margin:0 0 4vh;transform:skew(-5deg)}
+#intro em{color:#80ffdf;font:italic 500 .54em Georgia;letter-spacing:-.075em;margin-left:.21em}
+#intro p{letter-spacing:.34em;font:700 clamp(10px,1vw,14px) monospace;letter-spacing:.31em;display:flex;align-items:center;gap:14px}
+#intro p:before{content:"";width:48px;height:4px;background:#80ffdf;transform:skew(-35deg);box-shadow:-8px -7px #fff}
+#intro div{display:flex;gap:10px;margin-top:12px}
+#intro button{display:flex;align-items:center;justify-content:center;gap:10px;width:min(40vw,194px);padding:clamp(10px,2vh,18px) 0;background:#092538c9;border:1px solid #ffffff80;font-size:16px}
+#intro button:is(:hover,:focus-visible),#toolsClose,#toolsOpen{background:#80ffdf;color:#092538}
+#intro svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7}
+body #map:not(.expanded){left:var(--edge);top:var(--roof);bottom:auto;width:var(--radar);border:2px solid #ffffffbf;border-radius:17%}
+body #goal,body #raceInfo{top:var(--roof);right:var(--edge);left:auto;transform:none;max-width:calc(100vw - var(--radar) - 3 * var(--edge));max-height:44px;overflow:auto;font-size:12px;padding:6px 10px}
+body:not(.choosing) nav{top:calc(var(--roof) + 50px);right:var(--edge);max-width:calc(100vw - var(--radar) - 3 * var(--edge));flex-direction:row;gap:5px;z-index:2}
+body nav button{min-height:38px;border:1px solid #ffffff30;border-radius:11px}
+body #chatFeed,body #departures{left:var(--edge);top:calc(var(--roof) + var(--radar) + 10px);bottom:auto;max-height:29vh;overflow:auto}
+body:has(#departures:not([hidden])) #chatFeed,body:has(#map.expanded) :is(nav,#pad,footer,#hint,#goal,#shift,#chatFeed,#departures,#raceInfo){display:none!important}
+#toolsMenu{border:1px solid #ffffff36;border-radius:22px;padding:16px;background:#071e30f5;width:min(92vw,420px);max-height:88dvh;overflow:auto;touch-action:pan-y}
+#toolsMenu::backdrop{background:#03142477;backdrop-filter:blur(5px)}
+#toolsMenu div{display:grid;grid-template-columns:1fr 1fr;gap:8px;touch-action:pan-y}
+#toolsMenu button{position:static;min-height:44px;border:1px solid #ffffff24;border-radius:12px;touch-action:pan-y;font-size:13px}
+#toolsClose{grid-column:1/-1}
+body.touch #hint{display:none!important}
+body.touch #garagebar small{display:none}
+@media(max-width:650px){body nav button{font-size:11px;padding:5px}body #hint{bottom:90px;max-width:90vw;left:50%}body #goal{font-size:11px}}
+body.touch #pad{gap:4px}
+body.touch{--key:min(calc((100vw - var(--left) - var(--right) - 16px)/4),clamp(48px,17vh,86px))}
+body.touch #pad [data-k=Space]{height:40px}
+body.touch footer{pointer-events:none}
+@media(max-height:520px){body.touch footer{bottom:var(--base);right:50%;transform:translateX(50%)}}
+.choosing #garage #party{left:auto;right:4%;top:calc(6% + 26px)}
+body.touch #patrol{display:none}
+#toolsMenu{width:min(390px,94vw);padding:20px 15px;border:5px solid #233b50;border-radius:33px;background:radial-gradient(ellipse at top left,#185569,#07182b 75%);color:#fff}
+#toolsMenu header{position:static;display:flex;justify-content:space-between;margin:0 6px 15px;font:700 21px system-ui}
+#toolsMenu header span{font:11px monospace;letter-spacing:.22em;color:#84ffe1}
+#toolsMenu div{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#toolsMenu button{font-size:12px;padding:7px 3px;min-height:62px;background:#ffffff0f;border:1px solid #ffffff17;border-radius:16px}
+#toolsMenu button:not(#toolsClose):before{display:block;font:700 21px/1.3 system-ui;color:#80ffdf;content:var(--icon)}
+#mapApp{--icon:"⌖"}#travel{--icon:"➜"}#change{--icon:"◆"}#sound{--icon:"♫"}#mode{--icon:"AT"}#night{--icon:"☾"}#quality{--icon:"◩"}#reset{--icon:"↻"}#stop{--icon:"Ⅱ"}#guide{--icon:"ⓘ"}#raceButton{--icon:"⚑"}#party{--icon:"◎"}#deviceSwitch{--icon:"▣"}
+#toolsMenu #mapApp{background:#087664}#toolsMenu #toolsClose{min-height:40px;background:#b3ffea}
+#toolsMenu button:hover,#atlas button:hover{background:#116878}
+#atlas{width:min(940px,96vw);max-width:none;max-height:none;height:min(850px,94dvh);border:1px solid #83cbd657;background:#091d30;color:#fff;border-radius:22px;padding:12px;overflow:hidden}
+#atlas::backdrop{background:#001527b8;backdrop-filter:blur(5px)}
+#atlas section{display:grid;height:100%;grid-template-rows:auto minmax(0,1fr) auto auto;gap:8px;grid-template-columns:minmax(0,1fr)}
+.atlasBar{display:flex;gap:6px;align-items:center;font-size:13px}
+.atlasBar strong,#pinName{margin-right:auto}
+#atlas button{background:#203b51;font-size:12px;padding:9px 11px;white-space:nowrap}
+#atlas #atlasClose{background:#8affe0;color:#0b2432}
+#mapWindow{position:relative;overflow:hidden;border-radius:14px}
+#chart{width:100%;height:100%;display:block;cursor:crosshair}
+#zoomKeys,#mapWindow span{position:absolute;right:8px;bottom:8px;display:grid;gap:5px}
+#mapWindow span{top:8px;bottom:auto;pointer-events:none;color:white;background:#071b2fc9;padding:6px;border-radius:8px}
+#zoomKeys button{font-size:20px;width:40px;height:40px;padding:0}
+#placeList{display:flex;flex-wrap:wrap;gap:6px;overflow:auto;max-height:min(16dvh,110px);touch-action:pan-y}
+#placeList button{touch-action:pan-y;color:#bfe7f8}#placeList button:disabled{opacity:.55}
+#directions{position:absolute;top:calc(var(--roof) + 100px);right:var(--edge);max-width:calc(100vw - var(--radar) - 3 * var(--edge));font-size:13px;background:#073b3af5;color:#9affdf;border:1px solid #4bd4aa70;border-radius:12px;padding:9px 12px;pointer-events:none}
+.choosing #directions,body:has(#railPanel:not([hidden])) #directions{display:none}
+@media(max-height:550px){#toolsMenu{width:min(680px,94vw);padding:10px}#toolsMenu div{grid-template-columns:repeat(5,1fr)}#toolsMenu header{display:none}#toolsMenu button{min-height:46px;padding:3px}#toolsMenu button:not(#toolsClose):before{font-size:16px}#atlas{padding:7px}#atlas section{gap:4px}#placeList{max-height:36px}}
+@media(max-width:520px){#atlas{padding:8px}.atlasBar,#directions{font-size:11px}#atlas button{padding:8px}#directions{top:calc(var(--roof) + 144px)}}
+#toolsMenu #toolsClose:hover,#atlas #atlasClose:hover{background:#efffff}
+#toolsMenu #party{color:#98ffed}
+body:has(#atlas[open]) #directions{visibility:hidden}
 </style>
-<body class="choosing">
+<body class="choosing opening">
+<section id="intro" aria-label="タイトル">
+<p>SHIOKAZE / 潮風市</p>
+<h1>SIOKAZE<em>city</em></h1>
+<span>操作方法を選んでスタート</span>
+<div><button id="desktop"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M6 21h12"/></svg>PC</button>
+<button id="mobile"><svg viewBox="0 0 24 24"><rect x="5" y="1" width="14" height="22" rx="3"/><path d="M10 19h4"/></svg>スマホ</button></div>
+</section>
 <dialog id="tickets"><h2 id="ticketName"></h2><small>路線を選び、乗車券を受け取ってください</small><div id="routes"></div><button id="collect" hidden>乗車券を受け取る</button><button id="cancelTicket">取消</button></dialog>
 <canvas tabindex="-1" id="scene"></canvas><div id="dash"><div id="rim"></div></div><div id="departures" hidden></div><aside id="goal"></aside>
-<nav><button id="action">降車 X</button><button id="exitStation" hidden>地上へ</button><button id="railStyle" hidden>編成設定</button><button id="travel">移動</button><button id="camera">視点 C</button><button id="change">車種</button><button id="sound">音 OFF</button><button id="mode">AT</button><button id="night" aria-pressed="false" title="昼夜を切り替える（L）">夜にする L</button><button id="quality">高画質</button><button id="reset">復帰</button><button id="stop">Ⅱ</button></nav>
+<nav><button id="action">降車 X</button><button id="exitStation" hidden>地上へ</button><button id="railStyle" hidden>編成設定</button><button id="camera">視点 C</button><button id="toolsOpen">▣ スマホ</button></nav>
+<dialog id="toolsMenu" aria-label="スマホ"><header>潮風市 <span>SHIOKAZE</span></header><div><button id="mapApp">マップ</button><button id="travel">移動</button><button id="change">車種</button><button id="sound">音 OFF</button><button id="mode">AT</button><button id="night" aria-pressed="false" title="昼夜を切り替える（L）">夜にする L</button><button id="quality">高画質</button><button id="reset">復帰</button><button id="stop">一時停止</button><button id="guide">交通案内</button><button id="raceButton">レース</button><button id="party">オンライン</button><button id="deviceSwitch"></button><button id="toolsClose">閉じる</button></div></dialog>
+<div id="directions" hidden></div>
+<dialog id="atlas" aria-label="潮風マップ">
+ <section>
+  <div class="atlasBar"><strong>潮風マップ</strong><button id="centerMap">現在地</button><button id="fitMap">全域</button><button id="atlasClose">閉じる</button></div>
+  <div id="mapWindow"><canvas id="chart" aria-label="タップで目的地を設定、ドラッグで移動"></canvas><div id="zoomKeys"><button id="zoomIn" aria-label="拡大">＋</button><button id="zoomOut" aria-label="縮小">−</button></div><span>↑ 北</span></div>
+  <div class="atlasBar"><span id="pinName"></span><button hidden id="erasePin">解除</button></div>
+  <div id="placeList"></div>
+ </section>
+</dialog>
 <canvas id="map" width="200" height="200"></canvas><div id="shift" hidden>Q 1　W 3　E 5<br>A 2　S 4　D 6<br><span id="info"></span></div>
 <footer><strong id="gear">D</strong><div><span id="rpm"></span><div id="track"><div id="tach"></div></div></div><b id="speed">0</b> km/h</footer>
 <div id="hint">矢印 / WASD  運転　Space ドリフト　M 変速切替　H 復帰</div>
@@ -209,13 +289,13 @@ body.night:not(.choosing){background:#081226}
 <div class="row"><small id="state"></small><button id="factory">標準に戻す</button></div>
 </section>
 <div id="owners"></div><div id="raceInfo"></div><div id="chatFeed"></div>
-<button id="guide">交通案内</button>
+
 <dialog id="transitPanel" aria-labelledby="guideTitle"><h2 id="guideTitle"></h2><p id="guideCopy"></p><div id="guideOptions"></div><button id="endGuide">閉じる</button></dialog>
-<button id="raceButton">レース</button>
+
 <dialog id="racePanel"><h2>レース</h2><p>コースを選ぶとスタート地点へ移動します。</p>
 <button id="joinRace" hidden></button><div id="courseList"></div>
 <button id="quitRace">レース終了・市街地へ</button><button id="closeRace">閉じる</button></dialog>
-<button id="party">オンライン</button>
+
 <dialog id="lobby" aria-labelledby="partyTitle">
 <h2 id="partyTitle">友達と遊ぶ</h2><p id="joinStatus"></p>
 <form id="joinRoom" autocomplete="off">
@@ -228,5 +308,5 @@ body.night:not(.choosing){background:#081226}
 <p id="invite"></p><p id="members"></p><form id="chatForm" hidden><div id="chatLog" role="log"></div><input id="chatText" maxlength="90" placeholder="部屋にメッセージを送る" required><button>送信</button></form>
 <button id="leaveRoom" hidden>退出する</button><button id="closeLobby">閉じる</button>
 </dialog>
-<div id="loading" style="position:absolute;inset:0;display:grid;place-items:center;background:#122335;color:#8ae5d9;letter-spacing:2px">ガレージを準備中…</div>
-<script src="civilian.js?v=20261221i"></script><script src="models.js?v=20261221i"></script><script src="gt.js?v=20261221i"></script><script src="signs.js?v=20261221i"></script><script src="game.js?v=20261221i"></script><script src="people.js?v=20261221i"></script><script src="metro.js?v=20261221i"></script><script src="island.js?v=20261221i"></script><script src="interiors.js?v=20261221i"></script><script src="railhall.js?v=20261221i"></script><script src="transit.js?v=20261221i"></script><script src="peer.min.js?v=20261221i"></script><script src="online.js?v=20261221i"></script></body></html>
+<div id="loading" style="position:absolute;inset:0;display:grid;place-items:center;background:#122335;color:#8ae5d9;letter-spacing:2px">街を準備中…</div>
+<script src="civilian.js?v=20261221i"></script><script src="models.js?v=20261221i"></script><script src="gt.js?v=20261221i"></script><script src="signs.js?v=20261222b"></script><script src="game.js?v=20261222b"></script><script src="people.js?v=20261221i"></script><script src="metro.js?v=20261221i"></script><script src="island.js?v=20261222b"></script><script src="interiors.js?v=20261221i"></script><script src="railhall.js?v=20261221i"></script><script src="transit.js?v=20261221i"></script><script src="harbor.js?v=1"></script><script src="navigator.js?v=1"></script><script src="peer.min.js?v=20261221i"></script><script src="online.js?v=20261222b"></script></body></html>

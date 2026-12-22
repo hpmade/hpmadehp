@@ -271,7 +271,7 @@ const party=(()=>{
   receive(session.name,item);input.value='';input.focus()
  };
  addEventListener('keydown',e=>{
-  if(e.code==='KeyT'&&!guidePanel.open&&connected&&!panel.open&&!$('racePanel').open&&!$('tickets').open&&!e.metaKey&&!e.ctrlKey){
+  if(!blockGameKeys(e)&&e.code==='KeyT'&&!guidePanel.open&&connected&&!panel.open&&!$('racePanel').open&&!$('tickets').open&&!e.metaKey&&!e.ctrlKey){
    e.preventDefault();button.click();$('chatText').focus()
   }
  });
@@ -365,7 +365,7 @@ const party=(()=>{
    (race.finish?'完走　'+field.map((p,i)=>(i+1)+'位 '+p.name+' '+(p.race.finish?p.race.finish.toFixed(2)+'秒':'走行中')).join('　'):
    (n?.road!==road?'コースに戻ってください':cos(a-n.heading)<0?'逆走中':'残り '+Math.ceil(length-race.progress)+' m'))
  }
- return {frame,render,markers,contact,labels,clearLabels,gridLocked,cancelRace,racing:()=>!!race}
+ return {locations:()=>Array.from(peers.values(),p=>({name:p.name,x:p.X,z:p.Z,scene:p.scene,slot:p.slot})),frame,render,markers,contact,labels,clearLabels,gridLocked,cancelRace,racing:()=>!!race}
 })();
 
 requestAnimationFrame(frame);
