@@ -211,7 +211,7 @@ function setMobility(m){
  $('exitStation').textContent='改札へ';$('exitStation').hidden=m!=='platform';
  $('camera').hidden=m==='platform';$('reset').hidden=m==='walk'||m==='loop';
  $('hint').textContent=m==='car'?'WASD 運転　X 降車　C 視点　H 復帰':'WASD 移動　Space 走る　X 乗車・駅に入る';
- document.querySelector('[data-k=Space]').textContent=m==='walk'||m==='platform'?'走る':rail?'非常制動':'ドリフト';
+ syncPad();
  hudTime=-100
 }
 function returnToCar(){
@@ -267,8 +267,8 @@ function walkClear(u,w){
 }
 function walkStep(dt){
  if(!$('railPanel').hidden)return;
- const axis=Number(!!(keys.ArrowUp||keys.KeyW))-Number(!!(keys.ArrowDown||keys.KeyS));
- const turn=Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA));
+ const axis=stickY||Number(!!(keys.ArrowUp||keys.KeyW))-Number(!!(keys.ArrowDown||keys.KeyS));
+ const turn=stickX||Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA));
  a+=turn*dt*2.48;cam+=(a-cam)*min(1,13*dt);
  const ox=x,oz=z;
  const target=axis*(keys.Space?5.15:1.68);
@@ -294,17 +294,17 @@ function leaveMetroCab(){
 }
 function railStep(dt){
  if(!$('railPanel').hidden)return;
- const power=keys.ArrowUp||keys.KeyW,brake=keys.ArrowDown||keys.KeyS;
+ const {power,brake,emergency}=railInput();
  if(train.docked){
  if(!power)train.lock=false;
- if(power&&!brake&&!keys.Space&&!train.lock&&!train.departing)train.departing=true;
+ if(power&&!brake&&!emergency&&!train.lock&&!train.departing)train.departing=true;
  if(!train.departing){train.door=min(1,train.door+dt);return}
  train.door=max(0,train.door-dt*1.2);
  if(train.door>0)return;
  train.docked=false;train.departing=false
  }
  const next=station+train.dir,target=metroStops[next].km;
- const accel=keys.Space?-2.35:brake?-1.34:power?1.08-.022*train.speed:-.063;
+ const accel=emergency?-2.35:brake?-1.34*brake:power?(1.08-.022*train.speed)*power:-.063;
  train.speed=max(0,train.speed+accel*dt);
  train.pos+=train.dir*train.speed*dt;
  if(checkRailSpeed(train,85,dt))return;
@@ -348,7 +348,7 @@ function metroFrame(){
  if(platform&&!preview)person(x,z,a,false);
  $('cab').hidden=!cab;
  const target=metroStops[station+dir];
- const state=train.docked?(train.departing?'閉扉中':train.lock?'加速解除':'停車中'):keys.Space?'非常制動':keys.ArrowDown||keys.KeyS?'制動':keys.ArrowUp||keys.KeyW?'力行':'惰行';
+ const state=train.docked?(train.departing?'閉扉中':train.lock?'加速解除':'停車中'):railInput().emergency?'非常制動':railInput().brake?'制動':railInput().power?'力行':'惰行';
  $('goal').textContent=platform?metroStops[station].name+'駅　左へ乗車 ／ 右へ出口':railNotice(train,85,'次は '+target.name,(target.km-train.pos)*dir);
  $('needle').style.transform='rotate('+(-116+train.speed*8.6)+'deg)';
  $('cabRead').textContent=state+'　'+Math.round(train.speed*3.6)+' km/h　制限 85';

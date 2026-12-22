@@ -54,15 +54,6 @@ body.choosing #scene{background:radial-gradient(ellipse at 50% 38%,#426179 0,#16
  body.touch footer{right:var(--right);bottom:calc(var(--base) + var(--key) + 62px);padding:5px 10px;font-size:11px;gap:6px;pointer-events:none}
  body.touch #gear,body.touch b{font-size:22px}
  body.touch #track{width:58px}
- body.touch #pad{display:grid;grid-template-columns:repeat(2,var(--key)) 1fr repeat(2,var(--key));gap:6px;
-  left:var(--left);right:var(--right);bottom:var(--base);pointer-events:none}
- body.touch #pad button{pointer-events:auto;grid-row:2;height:var(--key);padding:0;border:1px solid #ffffff85;
-  border-radius:22%;background:#102437d9;font-size:clamp(12px,3.6vw,16px);-webkit-tap-highlight-color:transparent}
- body.touch #pad [data-k^=ArrowL],body.touch #pad [data-k^=ArrowR]{font-size:28px}
- body.touch #pad [data-k=Space]{grid-row:1;grid-column:4/6;height:46px;border-radius:16px}
- body.touch #pad [data-k=ArrowDown]{grid-column:4;background:#872f40e6}
- body.touch #pad [data-k=ArrowUp]{grid-column:5;background:#ffe65e;color:#102437}
- body.touch #pad button.held{background:#70ffdd;color:#102437;transform:scale(.94)}
  body.touch #garagebar{bottom:max(2%,env(safe-area-inset-bottom));left:max(5%,var(--left));right:max(5%,var(--right))}
  body.touch #number{top:var(--top);right:var(--right)}
  body.touch #previous{left:var(--left)}
@@ -193,7 +184,7 @@ body.touch #garagebar small{display:none}
 @media(max-width:650px){body nav button{font-size:11px;padding:5px}body #hint{bottom:90px;max-width:90vw;left:50%}body #goal{font-size:11px}}
 body.touch #pad{gap:4px}
 body.touch{--key:min(calc((100vw - var(--left) - var(--right) - 16px)/4),clamp(48px,17vh,86px))}
-body.touch #pad [data-k=Space]{height:40px}
+
 body.touch footer{pointer-events:none}
 @media(max-height:520px){body.touch footer{bottom:var(--base);right:50%;transform:translateX(50%)}}
 .choosing #garage #party{left:auto;right:4%;top:calc(6% + 26px)}
@@ -270,6 +261,35 @@ body:not(.inStation) #networkButton,body.choosing #networkButton{display:none}
 #railResult::backdrop,#networkDialog::backdrop{background:#020c18aa}
 body.derailed :is(#pad,#cab,footer,nav,#hint,#goal,#directions,#map){display:none!important}
 body.overspeed :is(#speed,#cabRead,#goal){color:#ff8367}
+body.touch{--joy:min(36vw,35vh,152px)}
+body.touch #pad{display:flex;justify-content:space-between;align-items:flex-end;left:var(--left);right:var(--right);bottom:var(--base);pointer-events:none}
+#pad button,#master{pointer-events:auto;-webkit-tap-highlight-color:transparent;border:1px solid #ffffff70;padding:0;font-size:12px}
+#stick{width:var(--joy);height:var(--joy);border-radius:50%;background:radial-gradient(circle,#102437b0 55%,#071929da 56%);display:grid;place-items:center}
+#stick span{width:44%;height:44%;border-radius:50%;background:radial-gradient(circle at 40% 30%,#e4fffa,#66d6c9 65%,#237381);box-shadow:0 4px 10px #0008;pointer-events:none}
+#footControls{width:min(54vw,252px)}
+#aux,#pedals{display:flex;gap:5px;align-items:flex-end;justify-content:flex-end}
+#aux button{height:42px;min-width:40px;flex:1}
+#aux [data-k]{flex:2;min-width:58px}
+#pedals{margin-top:7px}
+#pedals button{flex:1;height:clamp(70px,21vh,110px);background:linear-gradient(#607489,#263748);box-shadow:inset 0 -5px #0004;border-radius:12px 12px 18px 18px}
+#pedals button:before{content:"";display:block;width:72%;height:36%;margin:0 auto 6px;background:repeating-linear-gradient(0deg,#0005 0 3px,#fff3 3px 6px);border-radius:5px}
+#pedals small{display:block;font-size:10px}
+#pedals [data-k=ArrowDown]{background:#a63549;flex:1.15}
+#pedals [data-k=ArrowUp]{background:#ffda65;color:#172739;height:clamp(86px,26vh,134px);flex:.88}
+#pad button.held{box-shadow:inset 0 0 0 3px #70ffdd;filter:brightness(1.3)}
+#pad[data-kind=walk] #pedals,#pad[data-kind=walk] #aux button:not([data-k]),#pad:not(.mt) [data-step],#pad.mt #pedals small,body.touch #shift,#pad[data-kind=train] :is(#stick,#footControls),#pad[data-kind=auto]>*{display:none}
+#pad[data-kind=walk] #aux button{flex:none;width:84px;height:84px;border-radius:50%;font-size:17px;background:#09665e}
+#master{display:none;position:relative;margin-left:auto;width:100px;height:min(62vh,320px);background:linear-gradient(90deg,#102437ed 61%,#050d15 61% 68%,#102437ed 68%);border-radius:16px;color:#ffadad}
+#pad[data-kind=train] #master{display:grid;grid-template-rows:repeat(8,1fr)}
+#master span{display:flex;align-items:center;padding-left:10px;border-bottom:1px solid #ffffff20}
+#master span:nth-child(5){color:white;background:#ffffff18}
+#master span:nth-child(n+6){color:#70ffdd}
+#master em{position:absolute;right:4%;width:59%;height:11%;top:56.25%;transform:translateY(-50%);border:2px solid #fff9;border-radius:8px;background:linear-gradient(#c6d7df,#53677a 48%,#203749 52%);box-shadow:0 3px 6px #0008}
+body.touch #nitro{bottom:calc(var(--base) + var(--joy) + 8px);width:var(--joy)}
+body.touch footer{bottom:calc(var(--base) + clamp(86px,26vh,134px) + 56px)}
+@media(min-width:680px) and (max-height:520px){body.touch footer{bottom:var(--base)}}
+body.touch:has(#pad[data-kind=train]) footer{right:auto;left:var(--left);bottom:var(--base);transform:none}
+#master span,#master em,#pedals small{pointer-events:none}
 </style>
 <body class="choosing opening">
 <section id="intro" aria-label="タイトル">
@@ -298,11 +318,14 @@ body.overspeed :is(#speed,#cabRead,#goal){color:#ff8367}
 <button id="nitro" data-k="ShiftLeft">N₂O　100%</button><footer><strong id="gear">D</strong><div><span id="rpm"></span><div id="track"><div id="tach"></div></div></div><b id="speed">0</b> km/h</footer>
 <div id="hint">矢印 / WASD  運転　Space ドリフト　M 変速切替　H 復帰</div>
 <div id="pad">
-<button data-k="ArrowLeft" aria-label="左に曲がる">◀</button>
-<button data-k="ArrowRight" aria-label="右に曲がる">▶</button>
-<button data-k="Space">ドリフト</button>
-<button data-k="ArrowDown">ブレーキ<br>後退</button>
-<button data-k="ArrowUp">アクセル</button>
+<button id="stick" aria-label="ジョイスティック"><span></span></button>
+<div id="footControls">
+<div id="aux"><button id="transmission">AT</button><button data-step="-1">−</button><button data-step="1">＋</button><button data-k="Space">ドリフト</button></div>
+<div id="pedals"><button data-k="KeyR">クラッチ</button><button data-k="ArrowDown">ブレーキ<small>後退</small></button><button data-k="ArrowUp">アクセル</button></div>
+</div>
+<div id="master" role="slider" aria-label="マスコン" aria-valuemin="-4" aria-valuemax="3" aria-orientation="vertical">
+<span>非常</span><span>B3</span><span>B2</span><span>B1</span><span>切</span><span>P1</span><span>P2</span><span>P3</span><em></em>
+</div>
 </div>
 <div id="railPanel" hidden>
 <strong>車両工場　/　環都線</strong>
@@ -356,4 +379,4 @@ body.overspeed :is(#speed,#cabRead,#goal){color:#ff8367}
 <button id="leaveRoom" hidden>退出する</button><button id="closeLobby">閉じる</button>
 </dialog>
 <div id="loading" style="position:absolute;inset:0;display:grid;place-items:center;background:#122335;color:#8ae5d9;letter-spacing:2px">街を準備中…</div>
-<script src="civilian.js?v=20261222f"></script><script src="models.js?v=20261222f"></script><script src="gt.js?v=20261222f"></script><script src="signs.js?v=20261222f"></script><script src="game.js?v=20261222f"></script><script src="people.js?v=20261222f"></script><script src="metro.js?v=20261222f"></script><script src="island.js?v=20261222f"></script><script src="interiors.js?v=20261222f"></script><script src="railhall.js?v=20261222f"></script><script src="transit.js?v=20261222f"></script><script src="harbor.js?v=20261222f"></script><script src="navigator.js?v=20261222f"></script><script src="peer.min.js?v=20261222f"></script><script src="online.js?v=20261222f"></script></body></html>
+<script src="civilian.js?v=20261222f"></script><script src="models.js?v=20261222f"></script><script src="gt.js?v=20261222f"></script><script src="signs.js?v=20261222f"></script><script src="game.js?v=20261223a"></script><script src="people.js?v=20261222f"></script><script src="metro.js?v=20261223a"></script><script src="island.js?v=20261222f"></script><script src="interiors.js?v=20261222f"></script><script src="railhall.js?v=20261222f"></script><script src="transit.js?v=20261223a"></script><script src="harbor.js?v=20261222f"></script><script src="navigator.js?v=20261222f"></script><script src="peer.min.js?v=20261222f"></script><script src="online.js?v=20261222f"></script></body></html>

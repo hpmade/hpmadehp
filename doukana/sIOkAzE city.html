@@ -54,15 +54,6 @@ body.choosing #scene{background:radial-gradient(ellipse at 50% 38%,#426179 0,#16
  body.touch footer{right:var(--right);bottom:calc(var(--base) + var(--key) + 62px);padding:5px 10px;font-size:11px;gap:6px;pointer-events:none}
  body.touch #gear,body.touch b{font-size:22px}
  body.touch #track{width:58px}
- body.touch #pad{display:grid;grid-template-columns:repeat(2,var(--key)) 1fr repeat(2,var(--key));gap:6px;
-  left:var(--left);right:var(--right);bottom:var(--base);pointer-events:none}
- body.touch #pad button{pointer-events:auto;grid-row:2;height:var(--key);padding:0;border:1px solid #ffffff85;
-  border-radius:22%;background:#102437d9;font-size:clamp(12px,3.6vw,16px);-webkit-tap-highlight-color:transparent}
- body.touch #pad [data-k^=ArrowL],body.touch #pad [data-k^=ArrowR]{font-size:28px}
- body.touch #pad [data-k=Space]{grid-row:1;grid-column:4/6;height:46px;border-radius:16px}
- body.touch #pad [data-k=ArrowDown]{grid-column:4;background:#872f40e6}
- body.touch #pad [data-k=ArrowUp]{grid-column:5;background:#ffe65e;color:#102437}
- body.touch #pad button.held{background:#70ffdd;color:#102437;transform:scale(.94)}
  body.touch #garagebar{bottom:max(2%,env(safe-area-inset-bottom));left:max(5%,var(--left));right:max(5%,var(--right))}
  body.touch #number{top:var(--top);right:var(--right)}
  body.touch #previous{left:var(--left)}
@@ -193,7 +184,7 @@ body.touch #garagebar small{display:none}
 @media(max-width:650px){body nav button{font-size:11px;padding:5px}body #hint{bottom:90px;max-width:90vw;left:50%}body #goal{font-size:11px}}
 body.touch #pad{gap:4px}
 body.touch{--key:min(calc((100vw - var(--left) - var(--right) - 16px)/4),clamp(48px,17vh,86px))}
-body.touch #pad [data-k=Space]{height:40px}
+
 body.touch footer{pointer-events:none}
 @media(max-height:520px){body.touch footer{bottom:var(--base);right:50%;transform:translateX(50%)}}
 .choosing #garage #party{left:auto;right:4%;top:calc(6% + 26px)}
@@ -270,6 +261,35 @@ body:not(.inStation) #networkButton,body.choosing #networkButton{display:none}
 #railResult::backdrop,#networkDialog::backdrop{background:#020c18aa}
 body.derailed :is(#pad,#cab,footer,nav,#hint,#goal,#directions,#map){display:none!important}
 body.overspeed :is(#speed,#cabRead,#goal){color:#ff8367}
+body.touch{--joy:min(36vw,35vh,152px)}
+body.touch #pad{display:flex;justify-content:space-between;align-items:flex-end;left:var(--left);right:var(--right);bottom:var(--base);pointer-events:none}
+#pad button,#master{pointer-events:auto;-webkit-tap-highlight-color:transparent;border:1px solid #ffffff70;padding:0;font-size:12px}
+#stick{width:var(--joy);height:var(--joy);border-radius:50%;background:radial-gradient(circle,#102437b0 55%,#071929da 56%);display:grid;place-items:center}
+#stick span{width:44%;height:44%;border-radius:50%;background:radial-gradient(circle at 40% 30%,#e4fffa,#66d6c9 65%,#237381);box-shadow:0 4px 10px #0008;pointer-events:none}
+#footControls{width:min(54vw,252px)}
+#aux,#pedals{display:flex;gap:5px;align-items:flex-end;justify-content:flex-end}
+#aux button{height:42px;min-width:40px;flex:1}
+#aux [data-k]{flex:2;min-width:58px}
+#pedals{margin-top:7px}
+#pedals button{flex:1;height:clamp(70px,21vh,110px);background:linear-gradient(#607489,#263748);box-shadow:inset 0 -5px #0004;border-radius:12px 12px 18px 18px}
+#pedals button:before{content:"";display:block;width:72%;height:36%;margin:0 auto 6px;background:repeating-linear-gradient(0deg,#0005 0 3px,#fff3 3px 6px);border-radius:5px}
+#pedals small{display:block;font-size:10px}
+#pedals [data-k=ArrowDown]{background:#a63549;flex:1.15}
+#pedals [data-k=ArrowUp]{background:#ffda65;color:#172739;height:clamp(86px,26vh,134px);flex:.88}
+#pad button.held{box-shadow:inset 0 0 0 3px #70ffdd;filter:brightness(1.3)}
+#pad[data-kind=walk] #pedals,#pad[data-kind=walk] #aux button:not([data-k]),#pad:not(.mt) [data-step],#pad.mt #pedals small,body.touch #shift,#pad[data-kind=train] :is(#stick,#footControls),#pad[data-kind=auto]>*{display:none}
+#pad[data-kind=walk] #aux button{flex:none;width:84px;height:84px;border-radius:50%;font-size:17px;background:#09665e}
+#master{display:none;position:relative;margin-left:auto;width:100px;height:min(62vh,320px);background:linear-gradient(90deg,#102437ed 61%,#050d15 61% 68%,#102437ed 68%);border-radius:16px;color:#ffadad}
+#pad[data-kind=train] #master{display:grid;grid-template-rows:repeat(8,1fr)}
+#master span{display:flex;align-items:center;padding-left:10px;border-bottom:1px solid #ffffff20}
+#master span:nth-child(5){color:white;background:#ffffff18}
+#master span:nth-child(n+6){color:#70ffdd}
+#master em{position:absolute;right:4%;width:59%;height:11%;top:56.25%;transform:translateY(-50%);border:2px solid #fff9;border-radius:8px;background:linear-gradient(#c6d7df,#53677a 48%,#203749 52%);box-shadow:0 3px 6px #0008}
+body.touch #nitro{bottom:calc(var(--base) + var(--joy) + 8px);width:var(--joy)}
+body.touch footer{bottom:calc(var(--base) + clamp(86px,26vh,134px) + 56px)}
+@media(min-width:680px) and (max-height:520px){body.touch footer{bottom:var(--base)}}
+body.touch:has(#pad[data-kind=train]) footer{right:auto;left:var(--left);bottom:var(--base);transform:none}
+#master span,#master em,#pedals small{pointer-events:none}
 </style>
 <body class="choosing opening">
 <section id="intro" aria-label="タイトル">
@@ -298,11 +318,14 @@ body.overspeed :is(#speed,#cabRead,#goal){color:#ff8367}
 <button id="nitro" data-k="ShiftLeft">N₂O　100%</button><footer><strong id="gear">D</strong><div><span id="rpm"></span><div id="track"><div id="tach"></div></div></div><b id="speed">0</b> km/h</footer>
 <div id="hint">矢印 / WASD  運転　Space ドリフト　M 変速切替　H 復帰</div>
 <div id="pad">
-<button data-k="ArrowLeft" aria-label="左に曲がる">◀</button>
-<button data-k="ArrowRight" aria-label="右に曲がる">▶</button>
-<button data-k="Space">ドリフト</button>
-<button data-k="ArrowDown">ブレーキ<br>後退</button>
-<button data-k="ArrowUp">アクセル</button>
+<button id="stick" aria-label="ジョイスティック"><span></span></button>
+<div id="footControls">
+<div id="aux"><button id="transmission">AT</button><button data-step="-1">−</button><button data-step="1">＋</button><button data-k="Space">ドリフト</button></div>
+<div id="pedals"><button data-k="KeyR">クラッチ</button><button data-k="ArrowDown">ブレーキ<small>後退</small></button><button data-k="ArrowUp">アクセル</button></div>
+</div>
+<div id="master" role="slider" aria-label="マスコン" aria-valuemin="-4" aria-valuemax="3" aria-orientation="vertical">
+<span>非常</span><span>B3</span><span>B2</span><span>B1</span><span>切</span><span>P1</span><span>P2</span><span>P3</span><em></em>
+</div>
 </div>
 <div id="railPanel" hidden>
 <strong>車両工場　/　環都線</strong>
@@ -2402,7 +2425,7 @@ const wheelRPM=(speed,n)=>speed*ratioOf(n)*60/(2*PI*.335);
 function message(t){notice=t;noticeTime=1.7}
 function toggleMT(){
  manual=!manual;gear=0;clutch=0;running=true;rpm=850;cut=false;
- clearInputs();message(manual?'R を押しながら Q で1速':'オートマチック');
+ clearInputs();syncPad();message(manual?(document.body.classList.contains('touch')?'クラッチ＋で1速':'R を押しながら Q で1速'):'オートマチック');
  $('mode').textContent=manual?'MT':'AT';
  $('hint').textContent=manual?'↑ 加速  ← → 操舵  V 制動 ｜ R クラッチ  F 半クラ ｜ N 中立  B 後退':'矢印 / WASD  運転　Space ドリフト　M 変速切替　H 復帰'
 }
@@ -2447,6 +2470,7 @@ $('mode').onclick=toggleMT;
 const toolsMenu=$('toolsMenu');
 $('garage').append($('party'));
 function selectDevice(touch){
+ syncPad();
  document.body.classList.toggle('touch',touch);
  $('deviceSwitch').textContent=touch?'PC操作に変更':'スマホ操作に変更';
  $('intro').hidden=true;g.uniform1f(aerialLoc,0);
@@ -2483,37 +2507,81 @@ onkeydown=e=>{
  e.preventDefault();if(!e.repeat)controls(e.code)
 };
 onkeyup=e=>keys[e.code]=false;
-const heldButtons=new Map();
+const heldButtons=new Map(),stick=$('stick'),master=$('master'),pad=$('pad');
+let stickX=0,stickY=0,notch=0;
+function centerStick(){
+ stickX=stickY=0;stick.firstElementChild.style.transform=''
+}
+function setNotch(n){
+ notch=n;
+ master.lastElementChild.style.top=(4.5+n)*12.5+'%';
+ master.setAttribute('aria-valuenow',n);
+ master.setAttribute('aria-valuetext',master.children[n+4].textContent)
+}
+function railInput(){
+ return {power:keys.ArrowUp||keys.KeyW?1:max(0,notch/3),
+ brake:keys.ArrowDown||keys.KeyS?1:max(0,-notch/3),emergency:keys.Space||notch===-4}
+}
 function clearInputs(){
  keys={};
  for(const button of heldButtons.values())button.classList.remove('held');
- heldButtons.clear()
+ heldButtons.clear();centerStick();setNotch(0)
+}
+function syncPad(){
+ const kind=mobility==='train'?(cabRun&&!cabRun.manual?'auto':'train'):mobility==='car'?'car':'walk';
+ if(pad.dataset.kind!==kind){
+  pad.dataset.kind=kind;
+  pad.querySelector('[data-k=Space]').textContent=kind==='walk'?'走る':'ドリフト'
+ }
+ pad.classList.toggle('mt',manual);
+ $('transmission').textContent=manual?'MT':'AT'
+}
+function moveControl(e){
+ const b=heldButtons.get(e.pointerId);
+ if(b!==stick&&b!==master)return;
+ const r=b.getBoundingClientRect();
+ if(b===master){
+  setNotch(clamp(Math.floor((e.clientY-r.top)*8/r.height)-4,-4,3));return
+ }
+ const dx=e.clientX-r.left-r.width/2,dy=mobility==='car'?0:e.clientY-r.top-r.height/2;
+ const radius=.31*r.width,scale=max(radius,hypot(dx,dy));
+ const axis=t=>Math.sign(t)*max(0,(abs(t)-.1)/.9);
+ stickX=axis(dx/scale);stickY=axis(-dy/scale);
+ stick.firstElementChild.style.transform='translate('+dx*radius/scale+'px,'+dy*radius/scale+'px)'
 }
 function releaseButton(e){
- const button=heldButtons.get(e.pointerId);
- if(!button)return;
+ const b=heldButtons.get(e.pointerId);
+ if(!b)return;
  heldButtons.delete(e.pointerId);
- if(![...heldButtons.values()].includes(button)){
-  button.classList.remove('held');
-  keys[button.dataset.k]=false
- }
+ if([...heldButtons.values()].includes(b))return;
+ b.classList.remove('held');
+ if(b===stick)centerStick();
+ else if(b===master){if(e.type!=='pointerup')setNotch(0)}
+ else keys[b.dataset.k]=false
 }
 document.addEventListener('contextmenu',e=>{
- if(e.pointerType==='touch'||e.target.closest('#pad')||matchMedia('(pointer:coarse)').matches)e.preventDefault()
+ if(e.pointerType==='touch'||e.target.closest('#pad,#nitro')||matchMedia('(pointer:coarse)').matches)e.preventDefault()
 });
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&!garage&&!paused)pause()
 });
-for(const b of document.querySelectorAll('[data-k]')){
+window.addEventListener('pagehide',clearInputs);
+for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,releaseButton,true);
+window.addEventListener('pointermove',moveControl,true);
+$('transmission').onclick=()=>{if(!paused&&!garage)toggleMT()};
+for(const b of document.querySelectorAll('[data-k],#stick,#master,[data-step]')){
  b.onpointerdown=e=>{
   if(paused||garage||railCrash||e.button!==0)return;
   e.preventDefault();
+  if(b.dataset.step){shift(clamp(gear+Number(b.dataset.step),-1,6));return}
+  if((b===stick||b===master)&&[...heldButtons.values()].includes(b))return;
   b.setPointerCapture(e.pointerId);
   heldButtons.set(e.pointerId,b);
   b.classList.add('held');
-  keys[b.dataset.k]=true
- };
- b.onpointerup=b.onpointercancel=b.onlostpointercapture=releaseButton
+  if(b===stick||b===master)moveControl(e);
+  else if(b.dataset.k==='KeyR'&&manual)controls('KeyR');
+  else keys[b.dataset.k]=true
+ }
 }
 function blocked(X,Z){
  if(abs(X)>330&&!harborLand(X,Z))return !onRoute(X,Z);if(abs(Z)>650)return true;
@@ -2733,8 +2801,8 @@ function tick(dt){
  if(mobility!=='car'){walkStep(dt);return}
  if(party.gridLocked())return;
  fly(air,dt);
- const gas=(!manual&&keys.KeyW)||keys.ArrowUp,brake=(!manual&&keys.KeyS)||keys.ArrowDown||keys.KeyV,slide=keys.Space;
- const steer=Number(!!((!manual&&keys.KeyD)||keys.ArrowRight))-Number(!!((!manual&&keys.KeyA)||keys.ArrowLeft));
+ const gas=(manual||!keys.KeyR)&&((!manual&&keys.KeyW)||keys.ArrowUp),brake=(!manual&&keys.KeyS)||keys.ArrowDown||keys.KeyV,slide=keys.Space;
+ const steer=stickX||Number(!!((!manual&&keys.KeyD)||keys.ArrowRight))-Number(!!((!manual&&keys.KeyA)||keys.ArrowLeft));
  if(!done&&(time||gas||brake))time+=dt;
  moveTraffic(dt);
  const s=sin(a),c=cos(a);
@@ -2752,7 +2820,7 @@ function tick(dt){
  const resistance=.19+forward*forward*.00038/(tune.speed*tune.speed)+(brake?13:0)+(slide?2.3:0);
  forward=Math.sign(forward)*max(0,abs(forward)-dt*resistance)
  }else{
- forward+=dt*(gas?(forward<0?19:10*fleet[selected][5]*tune.accel):brake?(forward>0?-18:-6):0);
+ forward+=dt*(gas?(forward<0?19:10*fleet[selected][5]*tune.accel):brake?(forward>0?-18:keys.KeyR?0:-6):0);
  const limit=42*fleet[selected][5]*tune.speed;
  forward=Math.sign(forward)*clamp(abs(forward)-dt*((slide?3.25:1.05)+forward*forward*.004/tune.speed),0,forward<0?11:boosting?limit+17:max(limit,forward-dt*4));
  rpm=850+abs(forward)*118;
@@ -3599,7 +3667,7 @@ function setMobility(m){
  $('exitStation').textContent='改札へ';$('exitStation').hidden=m!=='platform';
  $('camera').hidden=m==='platform';$('reset').hidden=m==='walk'||m==='loop';
  $('hint').textContent=m==='car'?'WASD 運転　X 降車　C 視点　H 復帰':'WASD 移動　Space 走る　X 乗車・駅に入る';
- document.querySelector('[data-k=Space]').textContent=m==='walk'||m==='platform'?'走る':rail?'非常制動':'ドリフト';
+ syncPad();
  hudTime=-100
 }
 function returnToCar(){
@@ -3655,8 +3723,8 @@ function walkClear(u,w){
 }
 function walkStep(dt){
  if(!$('railPanel').hidden)return;
- const axis=Number(!!(keys.ArrowUp||keys.KeyW))-Number(!!(keys.ArrowDown||keys.KeyS));
- const turn=Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA));
+ const axis=stickY||Number(!!(keys.ArrowUp||keys.KeyW))-Number(!!(keys.ArrowDown||keys.KeyS));
+ const turn=stickX||Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA));
  a+=turn*dt*2.48;cam+=(a-cam)*min(1,13*dt);
  const ox=x,oz=z;
  const target=axis*(keys.Space?5.15:1.68);
@@ -3682,17 +3750,17 @@ function leaveMetroCab(){
 }
 function railStep(dt){
  if(!$('railPanel').hidden)return;
- const power=keys.ArrowUp||keys.KeyW,brake=keys.ArrowDown||keys.KeyS;
+ const {power,brake,emergency}=railInput();
  if(train.docked){
  if(!power)train.lock=false;
- if(power&&!brake&&!keys.Space&&!train.lock&&!train.departing)train.departing=true;
+ if(power&&!brake&&!emergency&&!train.lock&&!train.departing)train.departing=true;
  if(!train.departing){train.door=min(1,train.door+dt);return}
  train.door=max(0,train.door-dt*1.2);
  if(train.door>0)return;
  train.docked=false;train.departing=false
  }
  const next=station+train.dir,target=metroStops[next].km;
- const accel=keys.Space?-2.35:brake?-1.34:power?1.08-.022*train.speed:-.063;
+ const accel=emergency?-2.35:brake?-1.34*brake:power?(1.08-.022*train.speed)*power:-.063;
  train.speed=max(0,train.speed+accel*dt);
  train.pos+=train.dir*train.speed*dt;
  if(checkRailSpeed(train,85,dt))return;
@@ -3736,7 +3804,7 @@ function metroFrame(){
  if(platform&&!preview)person(x,z,a,false);
  $('cab').hidden=!cab;
  const target=metroStops[station+dir];
- const state=train.docked?(train.departing?'閉扉中':train.lock?'加速解除':'停車中'):keys.Space?'非常制動':keys.ArrowDown||keys.KeyS?'制動':keys.ArrowUp||keys.KeyW?'力行':'惰行';
+ const state=train.docked?(train.departing?'閉扉中':train.lock?'加速解除':'停車中'):railInput().emergency?'非常制動':railInput().brake?'制動':railInput().power?'力行':'惰行';
  $('goal').textContent=platform?metroStops[station].name+'駅　左へ乗車 ／ 右へ出口':railNotice(train,85,'次は '+target.name,(target.km-train.pos)*dir);
  $('needle').style.transform='rotate('+(-116+train.speed*8.6)+'deg)';
  $('cabRead').textContent=state+'　'+Math.round(train.speed*3.6)+' km/h　制限 85';
@@ -5565,7 +5633,7 @@ function dispatchMenu(){
  if(!licensed){
   showGuide('鉄道ライセンスセンター','3問に全問正解すると、路面電車・環状線・新幹線・地下鉄の運転免許を発行します。\n乗客としての利用は免許不要です。',[['試験を受ける',()=>testPermit()]]);return
  }
- showGuide('乗務受付　免許取得済み','始発地点に移動して運転します。\n↑ 加速　↓ ブレーキ　Space 非常制動\n停止位置の前後3 m以内に手動で停車。ドアが開いたら X で乗務終了。制限速度を10％以上超過するか、超過が3秒続くと脱線します。',[
+ showGuide('乗務受付　免許取得済み','始発地点に移動して運転します。\n'+(document.body.classList.contains('touch')?'マスコンを下へ引くと加速、切で惰行、上へ押すと制動。最上段は非常制動。指を離しても段は変わりません。':'↑ 加速　↓ ブレーキ　Space 非常制動')+'\n停止位置の前後3 m以内に手動で停車。ドアが開いたら X で乗務終了。制限速度を10％以上超過するか、超過が3秒続くと脱線します。',[
   ['T1　潮風市電 ｜ 免許センター発',()=>beginRun(null,2,true)],
   ...railLines.map(l=>[l.name+' ｜ '+(l.metro?stations[l.stops[0]].name:'潮風中央')+'発',()=>beginRun(l,l.stops?.[0]??0,true)])
  ])
@@ -5712,7 +5780,7 @@ function beginRun(line,index,manualRun,dir=1){
  }
  if(!line&&manualRun)Object.assign(tram,{pos:stops[index],index,dir:index===stops.length-1?-1:index===0?1:tram.dir,speed:0,door:1,docked:true,wait:10,lock:false});
  cabRun=line?{line,index,pos:index*loopLength/8,dir:line.dir,door:1,docked:true,speed:0,lock:false,manual:true,remaining:0}:tram;
- cabRun.overTime=0;cabRun.manual=manualRun;cabRun.departing=false;
+ cabRun.overTime=0;cabRun.manual=manualRun;syncPad();cabRun.departing=false;
  $('railStyle').hidden=true;
  if(!line&&!manualRun)tram.wait=5
 }
@@ -5724,7 +5792,7 @@ function endRun(){
  goOnFoot(r.pos+4.8,tramZ+2.35,PI)
 }
 function driveService(r,dt){
- const auto=!r.manual,power=keys.ArrowUp||keys.KeyW,brake=keys.ArrowDown||keys.KeyS;
+ const auto=!r.manual,{power,brake,emergency}=railInput();
  const line=r.line,bullet=line?.bullet;
  if(r.docked){
   if(!power)r.lock=false;
@@ -5732,7 +5800,7 @@ function driveService(r,dt){
    r.door=min(1,r.door+dt*.95);
    if(r.door<1)return;
    if(auto){if((r.wait-=dt)>0)return}
-   else if(!power||r.lock||brake||keys.Space)return;
+   else if(!power||r.lock||brake||emergency)return;
    r.departing=true
   }
   r.door=max(0,r.door-dt*.9);
@@ -5744,7 +5812,7 @@ function driveService(r,dt){
  }
  const accel=bullet?1.28:line?1.07:1.32,decel=bullet?1.42:1.21;
  const limit=bullet?66.67:line?26.39:11.11;
- const force=auto?accel:keys.Space?-2.6:brake?-decel:power?accel:-.047;
+ const force=auto?accel:emergency?-2.6:brake?-decel*brake:power?accel*power:-.047;
  if(!auto){
   r.speed=max(0,r.speed+force*dt);
   if(checkRailSpeed(r,bullet?240:line?95:40,dt))return;
@@ -5829,7 +5897,7 @@ function renderRun(){
  }
  const name=i=>l?loopNames[i].split(' ')[0]:stopNames[i];
  const state=r.docked?(r.departing?'閉扉中':r.door<.94?'開扉中':r.lock&&r.manual?'加速解除':'停車中'):
-  r.manual&&keys.Space?'非常制動':!r.manual?'自動運転':keys.ArrowDown||keys.KeyS?'制動':keys.ArrowUp||keys.KeyW?'力行':'惰行';
+  r.manual&&railInput().emergency?'非常制動':!r.manual?'自動運転':railInput().brake?'制動':railInput().power?'力行':'惰行';
  const kmh=Math.round(r.speed*3.6),limit=l?(l.bullet?240:95):40;
  $('goal').textContent=r.manual&&!r.docked?railNotice(r,limit,'次は '+name(r.next),r.remaining):(l?l.name:'T1 潮風市電')+'　'+(r.docked?name(r.index):'次は '+name(r.next)+'　'+Math.ceil(r.remaining)+' m');
  $('gear').textContent=state;$('speed').textContent=kmh;$('rpm').textContent='制限 '+limit+' km/h';
@@ -5839,7 +5907,7 @@ function renderRun(){
  $('action').textContent=$('action').disabled?'停車後に降車':r.manual?'乗務終了 X':'降車 X';
  $('camera').textContent=external?(r.manual?'運転台 C':'客室 C'):'車外 C';
  $('cab').hidden=external||!r.manual;
- $('cabRead').textContent=state+'　'+kmh+' km/h　↑ 力行　↓ 制動　Space 非常';
+ $('cabRead').textContent=state+'　'+kmh+' km/h'+(document.body.classList.contains('touch')?'':'　↑ 力行　↓ 制動　Space 非常');
  $('needle').style.transform='rotate('+(-116+kmh/limit*232)+'deg)';
  map.fillStyle='#122a3b';map.fillRect(0,0,200,200);
  const px=u=>100+u*.12,pz=w=>100-w*.12;

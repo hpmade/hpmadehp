@@ -1940,7 +1940,7 @@ const wheelRPM=(speed,n)=>speed*ratioOf(n)*60/(2*PI*.335);
 function message(t){notice=t;noticeTime=1.7}
 function toggleMT(){
  manual=!manual;gear=0;clutch=0;running=true;rpm=850;cut=false;
- clearInputs();message(manual?'R を押しながら Q で1速':'オートマチック');
+ clearInputs();syncPad();message(manual?(document.body.classList.contains('touch')?'クラッチ＋で1速':'R を押しながら Q で1速'):'オートマチック');
  $('mode').textContent=manual?'MT':'AT';
  $('hint').textContent=manual?'↑ 加速  ← → 操舵  V 制動 ｜ R クラッチ  F 半クラ ｜ N 中立  B 後退':'矢印 / WASD  運転　Space ドリフト　M 変速切替　H 復帰'
 }
@@ -1985,6 +1985,7 @@ $('mode').onclick=toggleMT;
 const toolsMenu=$('toolsMenu');
 $('garage').append($('party'));
 function selectDevice(touch){
+ syncPad();
  document.body.classList.toggle('touch',touch);
  $('deviceSwitch').textContent=touch?'PC操作に変更':'スマホ操作に変更';
  $('intro').hidden=true;g.uniform1f(aerialLoc,0);
@@ -2021,37 +2022,81 @@ onkeydown=e=>{
  e.preventDefault();if(!e.repeat)controls(e.code)
 };
 onkeyup=e=>keys[e.code]=false;
-const heldButtons=new Map();
+const heldButtons=new Map(),stick=$('stick'),master=$('master'),pad=$('pad');
+let stickX=0,stickY=0,notch=0;
+function centerStick(){
+ stickX=stickY=0;stick.firstElementChild.style.transform=''
+}
+function setNotch(n){
+ notch=n;
+ master.lastElementChild.style.top=(4.5+n)*12.5+'%';
+ master.setAttribute('aria-valuenow',n);
+ master.setAttribute('aria-valuetext',master.children[n+4].textContent)
+}
+function railInput(){
+ return {power:keys.ArrowUp||keys.KeyW?1:max(0,notch/3),
+ brake:keys.ArrowDown||keys.KeyS?1:max(0,-notch/3),emergency:keys.Space||notch===-4}
+}
 function clearInputs(){
  keys={};
  for(const button of heldButtons.values())button.classList.remove('held');
- heldButtons.clear()
+ heldButtons.clear();centerStick();setNotch(0)
+}
+function syncPad(){
+ const kind=mobility==='train'?(cabRun&&!cabRun.manual?'auto':'train'):mobility==='car'?'car':'walk';
+ if(pad.dataset.kind!==kind){
+  pad.dataset.kind=kind;
+  pad.querySelector('[data-k=Space]').textContent=kind==='walk'?'走る':'ドリフト'
+ }
+ pad.classList.toggle('mt',manual);
+ $('transmission').textContent=manual?'MT':'AT'
+}
+function moveControl(e){
+ const b=heldButtons.get(e.pointerId);
+ if(b!==stick&&b!==master)return;
+ const r=b.getBoundingClientRect();
+ if(b===master){
+  setNotch(clamp(Math.floor((e.clientY-r.top)*8/r.height)-4,-4,3));return
+ }
+ const dx=e.clientX-r.left-r.width/2,dy=mobility==='car'?0:e.clientY-r.top-r.height/2;
+ const radius=.31*r.width,scale=max(radius,hypot(dx,dy));
+ const axis=t=>Math.sign(t)*max(0,(abs(t)-.1)/.9);
+ stickX=axis(dx/scale);stickY=axis(-dy/scale);
+ stick.firstElementChild.style.transform='translate('+dx*radius/scale+'px,'+dy*radius/scale+'px)'
 }
 function releaseButton(e){
- const button=heldButtons.get(e.pointerId);
- if(!button)return;
+ const b=heldButtons.get(e.pointerId);
+ if(!b)return;
  heldButtons.delete(e.pointerId);
- if(![...heldButtons.values()].includes(button)){
-  button.classList.remove('held');
-  keys[button.dataset.k]=false
- }
+ if([...heldButtons.values()].includes(b))return;
+ b.classList.remove('held');
+ if(b===stick)centerStick();
+ else if(b===master){if(e.type!=='pointerup')setNotch(0)}
+ else keys[b.dataset.k]=false
 }
 document.addEventListener('contextmenu',e=>{
- if(e.pointerType==='touch'||e.target.closest('#pad')||matchMedia('(pointer:coarse)').matches)e.preventDefault()
+ if(e.pointerType==='touch'||e.target.closest('#pad,#nitro')||matchMedia('(pointer:coarse)').matches)e.preventDefault()
 });
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&!garage&&!paused)pause()
 });
-for(const b of document.querySelectorAll('[data-k]')){
+window.addEventListener('pagehide',clearInputs);
+for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,releaseButton,true);
+window.addEventListener('pointermove',moveControl,true);
+$('transmission').onclick=()=>{if(!paused&&!garage)toggleMT()};
+for(const b of document.querySelectorAll('[data-k],#stick,#master,[data-step]')){
  b.onpointerdown=e=>{
   if(paused||garage||railCrash||e.button!==0)return;
   e.preventDefault();
+  if(b.dataset.step){shift(clamp(gear+Number(b.dataset.step),-1,6));return}
+  if((b===stick||b===master)&&[...heldButtons.values()].includes(b))return;
   b.setPointerCapture(e.pointerId);
   heldButtons.set(e.pointerId,b);
   b.classList.add('held');
-  keys[b.dataset.k]=true
- };
- b.onpointerup=b.onpointercancel=b.onlostpointercapture=releaseButton
+  if(b===stick||b===master)moveControl(e);
+  else if(b.dataset.k==='KeyR'&&manual)controls('KeyR');
+  else keys[b.dataset.k]=true
+ }
 }
 function blocked(X,Z){
  if(abs(X)>330&&!harborLand(X,Z))return !onRoute(X,Z);if(abs(Z)>650)return true;
@@ -2271,8 +2316,8 @@ function tick(dt){
  if(mobility!=='car'){walkStep(dt);return}
  if(party.gridLocked())return;
  fly(air,dt);
- const gas=(!manual&&keys.KeyW)||keys.ArrowUp,brake=(!manual&&keys.KeyS)||keys.ArrowDown||keys.KeyV,slide=keys.Space;
- const steer=Number(!!((!manual&&keys.KeyD)||keys.ArrowRight))-Number(!!((!manual&&keys.KeyA)||keys.ArrowLeft));
+ const gas=(manual||!keys.KeyR)&&((!manual&&keys.KeyW)||keys.ArrowUp),brake=(!manual&&keys.KeyS)||keys.ArrowDown||keys.KeyV,slide=keys.Space;
+ const steer=stickX||Number(!!((!manual&&keys.KeyD)||keys.ArrowRight))-Number(!!((!manual&&keys.KeyA)||keys.ArrowLeft));
  if(!done&&(time||gas||brake))time+=dt;
  moveTraffic(dt);
  const s=sin(a),c=cos(a);
@@ -2290,7 +2335,7 @@ function tick(dt){
  const resistance=.19+forward*forward*.00038/(tune.speed*tune.speed)+(brake?13:0)+(slide?2.3:0);
  forward=Math.sign(forward)*max(0,abs(forward)-dt*resistance)
  }else{
- forward+=dt*(gas?(forward<0?19:10*fleet[selected][5]*tune.accel):brake?(forward>0?-18:-6):0);
+ forward+=dt*(gas?(forward<0?19:10*fleet[selected][5]*tune.accel):brake?(forward>0?-18:keys.KeyR?0:-6):0);
  const limit=42*fleet[selected][5]*tune.speed;
  forward=Math.sign(forward)*clamp(abs(forward)-dt*((slide?3.25:1.05)+forward*forward*.004/tune.speed),0,forward<0?11:boosting?limit+17:max(limit,forward-dt*4));
  rpm=850+abs(forward)*118;

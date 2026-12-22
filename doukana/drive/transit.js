@@ -194,7 +194,7 @@ function dispatchMenu(){
  if(!licensed){
   showGuide('鉄道ライセンスセンター','3問に全問正解すると、路面電車・環状線・新幹線・地下鉄の運転免許を発行します。\n乗客としての利用は免許不要です。',[['試験を受ける',()=>testPermit()]]);return
  }
- showGuide('乗務受付　免許取得済み','始発地点に移動して運転します。\n↑ 加速　↓ ブレーキ　Space 非常制動\n停止位置の前後3 m以内に手動で停車。ドアが開いたら X で乗務終了。制限速度を10％以上超過するか、超過が3秒続くと脱線します。',[
+ showGuide('乗務受付　免許取得済み','始発地点に移動して運転します。\n'+(document.body.classList.contains('touch')?'マスコンを下へ引くと加速、切で惰行、上へ押すと制動。最上段は非常制動。指を離しても段は変わりません。':'↑ 加速　↓ ブレーキ　Space 非常制動')+'\n停止位置の前後3 m以内に手動で停車。ドアが開いたら X で乗務終了。制限速度を10％以上超過するか、超過が3秒続くと脱線します。',[
   ['T1　潮風市電 ｜ 免許センター発',()=>beginRun(null,2,true)],
   ...railLines.map(l=>[l.name+' ｜ '+(l.metro?stations[l.stops[0]].name:'潮風中央')+'発',()=>beginRun(l,l.stops?.[0]??0,true)])
  ])
@@ -341,7 +341,7 @@ function beginRun(line,index,manualRun,dir=1){
  }
  if(!line&&manualRun)Object.assign(tram,{pos:stops[index],index,dir:index===stops.length-1?-1:index===0?1:tram.dir,speed:0,door:1,docked:true,wait:10,lock:false});
  cabRun=line?{line,index,pos:index*loopLength/8,dir:line.dir,door:1,docked:true,speed:0,lock:false,manual:true,remaining:0}:tram;
- cabRun.overTime=0;cabRun.manual=manualRun;cabRun.departing=false;
+ cabRun.overTime=0;cabRun.manual=manualRun;syncPad();cabRun.departing=false;
  $('railStyle').hidden=true;
  if(!line&&!manualRun)tram.wait=5
 }
@@ -353,7 +353,7 @@ function endRun(){
  goOnFoot(r.pos+4.8,tramZ+2.35,PI)
 }
 function driveService(r,dt){
- const auto=!r.manual,power=keys.ArrowUp||keys.KeyW,brake=keys.ArrowDown||keys.KeyS;
+ const auto=!r.manual,{power,brake,emergency}=railInput();
  const line=r.line,bullet=line?.bullet;
  if(r.docked){
   if(!power)r.lock=false;
@@ -361,7 +361,7 @@ function driveService(r,dt){
    r.door=min(1,r.door+dt*.95);
    if(r.door<1)return;
    if(auto){if((r.wait-=dt)>0)return}
-   else if(!power||r.lock||brake||keys.Space)return;
+   else if(!power||r.lock||brake||emergency)return;
    r.departing=true
   }
   r.door=max(0,r.door-dt*.9);
@@ -373,7 +373,7 @@ function driveService(r,dt){
  }
  const accel=bullet?1.28:line?1.07:1.32,decel=bullet?1.42:1.21;
  const limit=bullet?66.67:line?26.39:11.11;
- const force=auto?accel:keys.Space?-2.6:brake?-decel:power?accel:-.047;
+ const force=auto?accel:emergency?-2.6:brake?-decel*brake:power?accel*power:-.047;
  if(!auto){
   r.speed=max(0,r.speed+force*dt);
   if(checkRailSpeed(r,bullet?240:line?95:40,dt))return;
@@ -458,7 +458,7 @@ function renderRun(){
  }
  const name=i=>l?loopNames[i].split(' ')[0]:stopNames[i];
  const state=r.docked?(r.departing?'閉扉中':r.door<.94?'開扉中':r.lock&&r.manual?'加速解除':'停車中'):
-  r.manual&&keys.Space?'非常制動':!r.manual?'自動運転':keys.ArrowDown||keys.KeyS?'制動':keys.ArrowUp||keys.KeyW?'力行':'惰行';
+  r.manual&&railInput().emergency?'非常制動':!r.manual?'自動運転':railInput().brake?'制動':railInput().power?'力行':'惰行';
  const kmh=Math.round(r.speed*3.6),limit=l?(l.bullet?240:95):40;
  $('goal').textContent=r.manual&&!r.docked?railNotice(r,limit,'次は '+name(r.next),r.remaining):(l?l.name:'T1 潮風市電')+'　'+(r.docked?name(r.index):'次は '+name(r.next)+'　'+Math.ceil(r.remaining)+' m');
  $('gear').textContent=state;$('speed').textContent=kmh;$('rpm').textContent='制限 '+limit+' km/h';
@@ -468,7 +468,7 @@ function renderRun(){
  $('action').textContent=$('action').disabled?'停車後に降車':r.manual?'乗務終了 X':'降車 X';
  $('camera').textContent=external?(r.manual?'運転台 C':'客室 C'):'車外 C';
  $('cab').hidden=external||!r.manual;
- $('cabRead').textContent=state+'　'+kmh+' km/h　↑ 力行　↓ 制動　Space 非常';
+ $('cabRead').textContent=state+'　'+kmh+' km/h'+(document.body.classList.contains('touch')?'':'　↑ 力行　↓ 制動　Space 非常');
  $('needle').style.transform='rotate('+(-116+kmh/limit*232)+'deg)';
  map.fillStyle='#122a3b';map.fillRect(0,0,200,200);
  const px=u=>100+u*.12,pz=w=>100-w*.12;
