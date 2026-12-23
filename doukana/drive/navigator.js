@@ -1,7 +1,7 @@
 'use strict';
 const cityGuide=(()=>{
  const panel=$('atlas'),sheet=$('chart'),q=sheet.getContext('2d');
- const places=[
+ const places=[{name:"潮風警察署",x:160,z:-320},{name:"潮風刑務所",x:224,z:-320},{name:"潮風オフロードパーク",x:395,z:-384},
   {name:'灯波アーケード',x:504,z:448},{name:'凪の丘住宅街',x:584,z:528},
   {name:'灯波大橋',x:390,z:448},
   {x:64,z:448,name:'宵凪スクランブル'},...cityIC.map(l=>({name:l.name,x:l.X,z:l.Z})),
@@ -42,6 +42,7 @@ const cityGuide=(()=>{
    }
   }
  }
+ segment(node(320,-384),node(395,-384));
  segment(node(320,448),node(464,448));
  for(const u of [464,544,624])for(const v of [368,448,528]){
   if(u<624)segment(node(u,v),node(u+80,v));
@@ -116,6 +117,8 @@ const cityGuide=(()=>{
   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
  }
  function harbor(ctx,X,Z){
+  ctx.fillStyle="#ae7849";ctx.fillRect(X(384),Z(-312),X(528)-X(384),Z(-456)-Z(-312));
+  line(ctx,[{x:320,z:-384},{x:456,z:-384}],X,Z,"#efca83",3);
   ctx.fillStyle='#30594e';ctx.fillRect(X(448),Z(544),X(640)-X(448),Z(352)-Z(544));
   for(const v of [368,448,528]){
    line(ctx,[{x:v===448?320:464,z:v},{x:624,z:v}],X,Z,'#c9d7cd',3);

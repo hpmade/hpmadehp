@@ -295,13 +295,13 @@ const party=(()=>{
  function contact(X,Z,off){
   for(const p of peers.values()){
    if(p.scene!=='street'||p.walk||p.under!==under||p.deck!==elevated||abs(p.lift-air.lift)>1.6||abs(p.X-X)>5||abs(p.Z-Z)>5)continue;
-   const s=sin(p.A),c=cos(p.A),half=2.2*fleet[p.car][3]-.99;
+   const s=sin(p.A),c=cos(p.A),half=bodyHalf(p.car),gap=bodyRadius(p.car)+bodyRadius(selected);
    const t=clamp((X-p.X)*s+(Z-p.Z)*c,-half,half);
    const dx=X-p.X-s*t,dz=Z-p.Z-c*t,d=hypot(dx,dz);
    if(off===undefined){
-    if(d<1.32&&d<=carDistance(x,z,p.X,p.Z,p.A,half))return true
-   }else if(d<1.98){
-    hit(d?dx/d:c,d?dz/d:-s,1.98-d,off);return true
+    if(d<bodyRadius(p.car)+.33&&d<=carDistance(x,z,p.X,p.Z,p.A,half))return true
+   }else if(d<gap){
+    hit(d?dx/d:c,d?dz/d:-s,gap-d,off);return true
    }
   }
   return false
@@ -311,7 +311,7 @@ const party=(()=>{
  const gridLocked=()=>race&&clock()<race.start;
  function cancelRace(){race=null;$('raceInfo').textContent='';$('raceButton').textContent='レース'}
  function startRace(course,start){
-  if(garage||paused||mobility!=='car'||start<=clock())return;
+  if(police.busy()||garage||paused||mobility!=='car'||start<=clock())return;
   const road=courses[course],slot=session?.slot||0;
   const P=road.points[(road===express?40:14)-2*Math.floor(slot/2)],lane=slot%2?2:-2;
   x=P.x+lane*cos(P.a);z=P.z-lane*sin(P.a);cam=a=P.a;under=elevated=false;

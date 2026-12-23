@@ -1,4 +1,8 @@
-"""Small in-memory room relay. Serves only the packaged game and its sync endpoint."""
+"""Game relay with temporary rooms and persistent private garages."""
+from contextlib import closing
+import hashlib
+import secrets
+import sqlite3
 import argparse
 import json
 import ipaddress
@@ -18,6 +22,60 @@ rooms = {}
 lock = threading.Lock()
 start = time.monotonic()
 ttl = 15
+registrations = {}
+garage_db = Path(os.environ.get('SHIOKAZE_GARAGE_DB', Path.home() / '.shiokaze' / 'garage.sqlite3'))
+
+# One random access key per garage. Only its digest is kept on disk.
+def garage_request(data, address):
+    action = data['action']
+    if action == 'create':
+        with lock:
+            now = time.monotonic()
+            if len(registrations) >= 1024:
+                for ip in list(registrations):
+                    if now - registrations[ip] > 10:
+                        del registrations[ip]
+            if len(registrations) >= 1024 or now - registrations.get(address, -100) < 10:
+                return 429, {}
+            registrations[address] = now
+        key = secrets.token_urlsafe(24)
+    else:
+        key = data['key']
+        if not re.fullmatch('[a-zA-Z0-9_-]{32}', key):
+            return 401, {}
+    owner = hashlib.sha256(key.encode()).digest()
+    garage_db.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with closing(sqlite3.connect(garage_db, timeout=4)) as db, db:
+        db.execute('CREATE TABLE IF NOT EXISTS owners (owner BLOB PRIMARY KEY)')
+        db.execute('''CREATE TABLE IF NOT EXISTS vehicles (
+            owner BLOB, car INTEGER, revision INTEGER, design TEXT, modified INTEGER,
+            PRIMARY KEY(owner,car))''')
+        if action == 'create':
+            db.execute('INSERT INTO owners VALUES (?)', (owner,))
+            return 201, dict(key=key, vehicles=[])
+        if not db.execute('SELECT 1 FROM owners WHERE owner=?', (owner,)).fetchone():
+            return 401, {}
+        if action == 'save':
+            car, rev, design = data['car'], data['revision'], data['design']
+            if (type(car) is not int or not 0 <= car <= 80 or type(rev) is not int
+                    or not 0 <= rev < 2**31 or not isinstance(design, dict)
+                    or not 1 <= len(design) <= 96 or any(
+                        not re.fullmatch('[a-zA-Z0-9]{1,30}', k)
+                        or not isinstance(v, str) or len(v) > 32 for k,v in design.items())):
+                raise ValueError
+            args = (json.dumps(design), int(time.time()), owner, car)
+            if rev == 0:
+                changed = db.execute('INSERT OR IGNORE INTO vehicles(design,modified,owner,car,revision) VALUES (?,?,?,?,1)', args)
+            else:
+                changed = db.execute('UPDATE vehicles SET design=?,modified=?,revision=revision+1 WHERE owner=? AND car=? AND revision=?', args+(rev,))
+            if not changed.rowcount:
+                return 409, {}
+        elif action != 'list':
+            raise ValueError
+        rows = db.execute('SELECT car,revision,design,modified FROM vehicles WHERE owner=? ORDER BY modified DESC', (owner,))
+        return 200, dict(vehicles=[dict(car=i,revision=r,design=json.loads(d),modified=t) for i,r,d,t in rows])
+
+
 
 
 def validate(state):
@@ -29,7 +87,7 @@ def validate(state):
         if type(value) not in (int, float) or not -limit <= value <= limit:
             raise ValueError
         clean[key] = value
-    if type(state['car']) is not int or not 0 <= state['car'] <= 50:
+    if type(state['car']) is not int or not 0 <= state['car'] <= 80:
         raise ValueError
     for key, pattern in dict(scene=r'street|garage|cab|(?:shop|loop|metro)[0-7](?:/[1-3])?',
                              paint=r'#[0-9a-fA-F]{6}', name=r'[^\x00-\x1f\x7f]{1,12}').items():
@@ -124,9 +182,18 @@ class Relay(BaseHTTPRequestHandler):
     def do_POST(self):
         try:
             size = int(self.headers['Content-Length'])
+            if self.path == '/garage':
+                if not 0 < size <= 8192 or self.headers.get_content_type() != 'application/json':
+                    raise ValueError
+                data = json.loads(self.rfile.read(size))
+                status, result = garage_request(data, self.client_address[0])
+                return self.reply(status, json.dumps(result).encode())
             if self.path != '/sync' or not 0 < size <= 4096 or self.headers.get_content_type() != 'application/json':
                 raise ValueError
             status, result = sync(json.loads(self.rfile.read(size)))
+        except (OSError, sqlite3.Error):
+            self.close_connection = True
+            return self.reply(503)
         except (ValueError, TypeError, KeyError, RecursionError):
             self.close_connection = True
             return self.reply(400)

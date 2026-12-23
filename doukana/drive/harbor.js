@@ -93,3 +93,50 @@ function harborLand(X,Z){
  }
  surface=old
 })();
+
+// The bridge meets the east end of the street at Z=-384.
+function dirtPark(X,Z){
+ return X>=382&&X<=530&&abs(Z+384)<=74||X>=330&&X<382&&abs(Z+384)<=8
+}
+function dirtHeight(X,Z){
+ const u=X-456,v=Z+384;
+ const fade=clamp((72-max(abs(u),abs(v)))/12,0,1);
+ return fade*(3.4*Math.exp(-((u-18)**2/140+v*v/360))+
+  1.15*(1+cos(u*.41))*Math.exp(-((v-46)**2)/116)+
+  4.8*Math.exp(-((u+14)**2/490+(v+43)**2/230))+
+  .42*(1+sin(.19*u)*cos(.21*v)))
+}
+(()=>{
+ const old=surface;
+ surface=-1;
+ function rail(X,Z,w,d){
+  box(X,0,Z,w,1,d,0x543d31);box(X,.69,Z,w+.02,.19,d+.02,0xffbf45);
+  walls.push([X,Z,w/2,d/2])
+ }
+ box(357,-1,-384,50,1,16,0x67696a);
+ box(456,-5.1,-384,144,5,144,0x846248);
+ for(const s of [-1,1]){
+  rail(358,-384+s*7.7,52,.6);rail(456,-384+s*71.7,144,.6);
+  rail(384,-384+s*40,.6,64)
+ }
+ rail(528,-384,.6,144);
+ for(let j=0;j<12;j++)box(384,4,-389.5+j,1,.9,1,j%2?0xffffff:0x22232a);
+ for(const s of [-1,1])box(384,0,-384+s*6,.45,4.9,.45,0xff9221);
+ blocks.push({always:true,m:mesh()});
+ for(let X=384;X<528;X+=36)for(let Z=-456;Z< -312;Z+=36){
+  for(let u=X;u<X+36;u+=2)for(let v=Z;v<Z+36;v+=2){
+   const p=(a,b)=>[a,dirtHeight(a,b),b],r=hypot(u+1-456,v+385);
+   const lane=abs(r-47)<8||abs(v+385)<7;
+   quad(p(u,v),p(u+2,v),p(u+2,v+2),p(u,v+2),lane?0xc59059:0x947149,
+    .88+.065*sin(u*49+v*17)+.16*(dirtHeight(u,v)-dirtHeight(u+2,v+2)))
+  }
+  blocks.push({x:X+18,z:Z+18,m:mesh()})
+ }
+ for(let j=0;j<48;j++)for(const r of [38,56]){
+  const X=456+r*cos(j*PI/24),Z=-384+r*sin(j*PI/24);
+  if(abs(Z+384)<8)continue;
+  const y=dirtHeight(X,Z);
+  box(X,y-.21,Z,.38,1,.38,0xff6721);box(X,y+.52,Z,.4,.13,.4,0xfff7e4)
+ }
+ blocks.push({always:true,m:mesh()});surface=old
+})();

@@ -300,6 +300,15 @@ body.touch:has(#pad[data-kind=train]) footer{right:auto;left:var(--left);bottom:
  body.touch #footControls{width:min(53vw,282px)}
  body.touch #nitro{bottom:calc(var(--base) + var(--joy) + 10px)}
 }
+#vault{width:min(94vw,450px);max-height:90dvh;overflow:auto;touch-action:pan-y;color:#eef9ff;background:#092133;border:1px solid #568393;border-radius:20px;padding:18px;font-size:14px;line-height:1.55}
+#vault::backdrop{background:#04101fc9}#vault *{touch-action:pan-y}#vault h2{margin:0;font-size:21px}
+#vault section{border-top:1px solid #356075;padding:13px 0}#vault p{margin:7px 0 12px;color:#bdd1df;font-weight:400}
+#vault .vaultRow{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#vault button{padding:11px 9px;background:#20506a;border-radius:9px;font-size:13px}#vault button:disabled{opacity:.5}
+#vault #vaultSave{width:100%;background:#7bedd5;color:#072130;margin:12px 0}
+#vaultKey{display:block;width:100%;box-sizing:border-box;margin:6px 0 10px;font:16px monospace;padding:10px;border-radius:8px;user-select:text;-webkit-user-select:text;touch-action:auto;-webkit-touch-callout:default}
+#vault #vaultStatus,#vault #vaultCar{color:#82f1d6;font-weight:700}#vaultList button{width:100%;margin-top:5px;text-align:left}
+#studio #vaultOpen{white-space:nowrap;background:#17576b}#studio #tuneStats{min-width:0}
 </style>
 <body class="choosing opening">
 <section id="intro" aria-label="タイトル">
@@ -354,7 +363,7 @@ body.touch:has(#pad[data-kind=train]) footer{right:auto;left:var(--left);bottom:
 <div id="garagebar"><div><small>← → 車を選択　／　ドラッグで回転</small><button id="patrol" onclick="choose(50)">パトカー P</button><button id="customize">カスタム</button><button id="go">この車で走る　→</button></div>
 <div style="display:flex;gap:5px"><button id="prevPage">−10</button><div style="flex:1" id="lineup"></div><button id="nextPage">+10</button></div></div></section>
 <section id="studio">
-<div class="row"><strong id="editing"></strong><span id="tuneStats"></span><button id="finish">完了 ✓</button></div>
+<div class="row"><strong id="editing"></strong><span id="tuneStats"></span><button id="vaultOpen">引き継ぎ</button><button id="finish">完了 ✓</button></div>
 <div class="row"><button id="frontView">前</button><button id="sideView">横</button><button id="backView">後</button><button id="testBrake" aria-pressed="false">制動灯</button></div>
 <div id="partTabs"></div><div class="options" id="editFields">
 <label>ボディ<input type="color" id="paint"></label><label>柄の色<input type="color" id="accent"></label>
@@ -388,5 +397,23 @@ body.touch:has(#pad[data-kind=train]) footer{right:auto;left:var(--left);bottom:
 <p id="invite"></p><p id="members"></p><form id="chatForm" hidden><div id="chatLog" role="log"></div><input id="chatText" maxlength="90" placeholder="部屋にメッセージを送る" required><button>送信</button></form>
 <button id="leaveRoom" hidden>退出する</button><button id="closeLobby">閉じる</button>
 </dialog>
+<dialog id="vault" aria-labelledby="vaultTitle">
+<div class="vaultRow"><h2 id="vaultTitle">マイガレージ</h2><button id="vaultClose">閉じる</button></div>
+<p id="vaultCar"></p>
+<section id="vaultOnline">
+<p>同じサーバーで専用キーを入力すると、別の端末からも保存車を呼び出せます。キーはパスワードと同じ扱いです。紛失すると復旧できません。</p>
+<label>専用キー<input id="vaultKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="32文字の専用キー"></label>
+<div class="vaultRow"><button id="vaultCreate">新規登録</button><button id="vaultLogin">開く・更新</button><button id="vaultCopy">キーをコピー</button><button id="vaultLogout">ログアウト</button></div>
+<button id="vaultSave">この車をサーバーに保存</button>
+<div id="vaultList"></div>
+</section>
+<p id="vaultOffline">単体HTMLではファイルで引き継げます。専用キーでの保存には、同じサーバーのHTTPS版を両端末で開いてください。</p>
+<section><strong>ファイルで引き継ぐ</strong>
+<p>この車の設定を保存し、別端末でそのファイルを選びます。ナンバーの文字も含まれます。</p>
+<div class="vaultRow"><button id="vaultExport">この車を書き出す</button><button id="vaultImport">ファイルを選ぶ</button></div>
+<input id="vaultFile" type="file" accept=".json,application/json" hidden>
+</section>
+<p id="vaultStatus" role="status"></p>
+</dialog>
 <div id="loading" style="position:absolute;inset:0;display:grid;place-items:center;background:#122335;color:#8ae5d9;letter-spacing:2px">街を準備中…</div>
-<script src="civilian.js?v=20261222f"></script><script src="models.js?v=20261222f"></script><script src="gt.js?v=20261222f"></script><script src="signs.js?v=20261222f"></script><script src="game.js?v=20261223b"></script><script src="people.js?v=20261222f"></script><script src="metro.js?v=20261223a"></script><script src="island.js?v=20261222f"></script><script src="interiors.js?v=20261222f"></script><script src="railhall.js?v=20261222f"></script><script src="transit.js?v=20261223a"></script><script src="harbor.js?v=20261222f"></script><script src="navigator.js?v=20261222f"></script><script src="peer.min.js?v=20261222f"></script><script src="online.js?v=20261222f"></script></body></html>
+<script src="civilian.js?v=20261222f"></script><script src="models.js?v=20261222f"></script><script src="gt.js?v=20261222f"></script><script src="signs.js?v=20261223race"></script><script src="game.js?v=20261223vault"></script><script src="people.js?v=20261223race"></script><script src="metro.js?v=20261223race"></script><script src="island.js?v=20261222f"></script><script src="interiors.js?v=20261223race"></script><script src="railhall.js?v=20261222f"></script><script src="transit.js?v=20261223race"></script><script src="harbor.js?v=20261223park"></script><script src="navigator.js?v=20261223law"></script><script src="garage.js?v=1"></script><script src="peer.min.js?v=20261222f"></script><script src="online.js?v=20261223race"></script></body></html>

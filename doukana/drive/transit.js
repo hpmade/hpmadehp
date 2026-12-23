@@ -126,7 +126,7 @@ function tramContact(X,Z,off){
  if(under||air.lift>3||abs(X-tram.pos)>8.6||abs(Z-tramZ)>2.45)return false;
  const u=X-tram.pos,w=Z-tramZ;
  if(off===undefined)return abs(u)<7.8&&abs(w)<1.65;
- const dx=8.48-abs(u),dz=2.29-abs(w);
+ const dx=7.49+bodyRadius(selected)-abs(u),dz=1.30+bodyRadius(selected)-abs(w);
  if(min(dx,dz)<=0)return false;
  if(dx<dz)hit(Math.sign(u)||1,0,dx,off);else hit(0,Math.sign(w)||1,dz,off);
  return true
@@ -139,7 +139,7 @@ function drawStreetTraffic(X,Z,far){
   const d=hypot(t.x-X,t.z-Z);
   if(d>far)continue;
   under=t.stationary?t.under:abs(t.x-64)<8&&abs(t.z)<56;
-  if(d>105){draw(t.model===50?patrolTraffic:cars[t.model%4],t.x,t.z,t.angle,true,t);continue}
+  if(d>105&&t.model<bikeStart){draw(t.model===50?patrolTraffic:cars[t.model%4],t.x,t.z,t.angle,true,t);continue}
   if(!streetModels.has(t.model))streetModels.set(t.model,fastback(t.model));
   rgb(baseLoc,designs[t.model].paint);g.uniform1f(lightLoc,t.wait>0?1:0);
   draw(streetModels.get(t.model),t.x,t.z,t.angle,true,t)

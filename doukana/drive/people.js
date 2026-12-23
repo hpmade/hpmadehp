@@ -5,12 +5,14 @@ function human(style,close){
  [0xede5d3,0x383931,0x915d41,0x251c1c,0x324455],[0x303943,0x262a33,0xf1bc96,0x2f2220,0xe6f2fa],
  [0xb88b50,0x354356,0xcf926a,0x282220,0x363636],[0x526859,0x8d8375,0xecba92,0x553628,0xf2ebd8]
  ][style];
- const slim=style===1||style===4,body=slim?.85:.94,detail=close?16:8;
+ const slim=style===1||style===4,body=slim?.85:.94,detail=close?20:10;
  let bone=23;
  function shell(color,rows,n=detail){
   const rings=rows.map(([y,x,z,w,d])=>Array.from({length:n+1},(_,j)=>{
    const t=j*2*PI/n;
-   return [x+w*sin(t),y,z+d*cos(t),.77+.18*sin(t)+.13*cos(t)]
+   const fabric=close&&(color===coat||color===pants)&&w>.048;
+   const fold=fabric?.0035*sin(y*94+t*3+style)*cos(2*t+y*13):0;
+   return [x+(w+fold)*sin(t),y,z+(d+fold)*cos(t),.79+.14*sin(t)+.12*cos(t)+fold*17]
   }));
   for(let j=1;j<rings.length;j++){
    const top=rings[j],bottom=rings[j-1];
@@ -38,7 +40,11 @@ function human(style,close){
    const lips=tag===1&&abs(Y-1.553)<.006;
    const beard=style===5&&bone===26&&Y<1.564+abs(X)*.64&&Y>1.512&&Z>.054&&abs(X)>.009;
    const color=brow?hair:lips?(slim?0xa25149:0x98594d):beard?0x684837:skin;
-   vertex(X*mirror*width,Y,Z,color,bytes.getUint8(p+6)/215,bone)
+   const cheek=bone===26?Math.exp(-(((abs(X)-.044)/.027)**2+((Y-1.601)/.025)**2))*max(0,Z*10):0;
+   const eyeShadow=bone===26&&Z>.07?.1*Math.exp(-(((Y-1.64)/.012)**2)):0;
+   const shade=bytes.getUint8(p+6)/215;
+   vertex(X*mirror*width,Y,Z+(bone===26?(style-2)*.0015*max(0,1-abs(X)*18):0),color,shade*(1-eyeShadow),bone);
+   data[data.length-4]*=1-.14*cheek;data[data.length-3]*=1-.1*cheek
   }
  }
  // Rim and temples follow the head, with lighter highlights at the bridge.
@@ -100,6 +106,14 @@ function human(style,close){
  if(close){
   anatomy(faceData,1);
   for(const s of [-1,1]){
+   oval(skin,s*.08,1.606,.018,.014,.032,.019,10);
+   oval(0xb97862,s*.091,1.609,.022,.004,.019,.012,8);
+   for(let j=0;j<9;j++){
+    const u=(j-4)/4;
+    oval(hair,s*(.032+u*.019),1.648+.004*(1-u*u),.106-.005*u*u,.004,.002,.002,6)
+   }
+  }
+  for(const s of [-1,1]){
    const u=s*(slim?.0307:.0326);
    oval(0xddd4bc,u,1.632,.091,.017,.014,.017,12);
    oval(0x4e3930,u,1.632,.108,.006,.0055,.0016,10);
@@ -113,7 +127,15 @@ function human(style,close){
     oval(0x352d2b,0,1.635,.121,.012,.0015,.002,8)
    }
   }
- }else oval(skin,0,1.64,.026,.082,.119,.101);
+ }else{
+  oval(skin,0,1.631,.023,.082,.117,.094);
+  oval(skin,0,1.603,.112,.014,.024,.019,6);
+  for(const s of [-1,1]){
+   oval(hair,s*.031,1.635,.11,.015,.0045,.004,6);
+   oval(hair,s*.031,1.648,.108,.02,.003,.004,6)
+  }
+  oval(0x864940,0,1.574,.106,.021,.003,.004,6)
+ }
  oval(hair,0,1.68,.001,.087,.098,.094);
  oval(hair,0,1.72,.043,.084,.059,.076);
  for(const s of [-1,1])oval(hair,.073*s,1.675,.027,.015,.058,.056,8);
@@ -130,6 +152,10 @@ function human(style,close){
  if(close)for(let t=-6;t<=6;t++){
   const tx=t*.011;
   oval(hair+(t*t%5)*0x030202,tx,1.722-.015*abs(t)/6,.086-.001*t*t,.015,.028+.004*cos(t),.032,8)
+ }
+ if(close)for(let j=0;j<46;j++){
+  const a=j*2.4,r=.083*Math.sqrt((j+.5)/46);
+  oval(hair+(j%4)*0x050403,r*cos(a),1.749+.02*cos(r*17),.028+r*sin(a),.012,.014+.009*sin(j),.021,6)
  }
  const scale=[1,.946,1.035,.989,.924,1.016][style];
  for(let i=0;i<data.length;i+=8){data[i+1]*=scale;data[i+7]=scale}

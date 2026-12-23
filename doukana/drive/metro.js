@@ -220,6 +220,8 @@ function returnToCar(){
  elevated=!!parked.elevated;({x,z,a,under,driver}=parked);cam=a;parked=null;setMobility('car')
 }
 function action(){
+ if(lapRun)return;
+ if(police.busy())return;
  if(paused||garage||!$('railPanel').hidden)return;
  if(cabRun){endRun();return}
  if(room){roomAction();return}
@@ -256,12 +258,12 @@ function walkClear(u,w){
  if(under?abs(u-64)>7.7:abs(u-64)<8&&abs(w)>7.8&&abs(w)<55)return false;
  if(tramContact(u,w)||blocked(u,w)||blocked(u+.31,w)||blocked(u-.31,w)||blocked(u,w+.31)||blocked(u,w-.31))return false;
  if(premises.some(b=>abs(u-b.x)<2.45&&w<b.z-.54&&w>b.z-2.4))return false;
- if(parked&&parked.under===under&&carDistance(u,w,parked.x,parked.z,parked.a,2.2*fleet[selected][3]-.99)<1.31)return false;
+ if(parked&&parked.under===under&&carDistance(u,w,parked.x,parked.z,parked.a,bodyHalf(selected))<bodyRadius(selected)+.32)return false;
  if(pedestrians.some(p=>!under&&!p.wait&&!p.lift&&hypot(p.x-u,p.z-w)<.53&&hypot(p.x-u,p.z-w)<hypot(p.x-x,p.z-z)))return false;
  for(const t of traffic){
   if(t.stationary&&t.under!==under||t.lift>1.6||abs(t.x-u)>4||abs(t.z-w)>4||(!under&&abs(t.x-64)<8&&abs(t.z)<50))continue;
-  const d=carDistance(u,w,t.x,t.z,t.angle);
-  if(d<1.32&&d<=carDistance(x,z,t.x,t.z,t.angle))return false
+  const d=carDistance(u,w,t.x,t.z,t.angle,bodyHalf(t.model));
+  if(d<bodyRadius(t.model)+.33&&d<=carDistance(x,z,t.x,t.z,t.angle,bodyHalf(t.model)))return false
  }
  return !party.contact(u,w)
 }
@@ -472,10 +474,11 @@ function streetFrame(dt){
    }
   }else{
    const dx=p.x-x,dz=p.z-z;
-   if(p.cross!=null)crossStreet(p,dt);else advancePedestrian(p,dt);
+   if(!police.pursue(p,dt)){if(p.cross!=null)crossStreet(p,dt);else advancePedestrian(p,dt)}
    if(mobility==='car'&&!under&&!elevated&&air.lift<1&&hypot(vx,vz)>3&&
-    abs(dx*cos(a)-dz*sin(a))<1.27&&abs(dx*sin(a)+dz*cos(a))<2.55)
-    launch(p,vx*.49,vz*.49)
+    abs(dx*cos(a)-dz*sin(a))<(bodyRadius(selected)+.28)&&abs(dx*sin(a)+dz*cos(a))<(bodyHalf(selected)+bodyRadius(selected)+.28)){
+    police.record(p);launch(p,vx*.49,vz*.49)
+   }
   }
   if(hypot(p.x-x,p.z-z)>[55,32,98][mode])continue;
   const curb=abs(p.z-64*Math.round(p.z/64))>8&&abs(p.x-64*Math.round(p.x/64))>8;
@@ -483,9 +486,9 @@ function streetFrame(dt){
   if(!p.lift)draw(footShadow,p.x,p.z,0,true,{lift:base});
   const gait=p.motion??1;
   g.uniform2f(strideLoc,sin(p.phase)*gait,cos(p.phase)*gait);
-  const detailed=hypot(p.x-x,p.z-z)<(mode===2?23:11);
+  const detailed=hypot(p.x-x,p.z-z)<(mode===2?29:mode===1?12:18);
   if(detailed&&!closeOutfits[p.style])closeOutfits[p.style]=human(p.style,true);
-  const facing=p.cross!=null?p.heading:p.avenue?Math.atan2(bend(0,p.z+1)-bend(0,p.z),1)+(p.dir<0?PI:0):p.dir*PI/2;
+  const facing=police.chasing(p)||p.cross!=null?p.heading:p.avenue?Math.atan2(bend(0,p.z+1)-bend(0,p.z),1)+(p.dir<0?PI:0):p.dir*PI/2;
   p.heading??=facing;
   p.heading+=Math.atan2(sin(facing-p.heading),cos(facing-p.heading))*min(1,dt*7);
   const relative=Math.atan2(x-p.x,z-p.z)-p.heading;
@@ -507,3 +510,147 @@ function drawLandmarks(px,pz){
  label('地下道',px(64)+4,pz(0)+3,'#ffbd75');
  map.restore()
 }
+
+// Follow recorded positions so pursuit respects turns, tunnels and ramps.
+const police=(()=>{
+ const people=new Set(),trail=[];
+ const badge=document.createElement('div'),lock=document.createElement('dialog');
+ badge.style.cssText='position:fixed;top:16%;left:50%;transform:translateX(-50%);z-index:12;color:white;font:bold 14px system-ui;padding:7px 14px;border-radius:16px;white-space:nowrap;pointer-events:none';
+ lock.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:linear-gradient(transparent 60%,#08152cec);color:white;text-align:center';
+ lock.innerHTML='<div style="position:absolute;bottom:13%;width:100%;font:bold 22px system-ui"></div>';
+ lock.oncancel=e=>e.preventDefault();
+ badge.hidden=true;document.body.append(badge,lock);
+ let unit=null,remaining=0,savedDriver=false,wanted=false,away=0;
+ const runners=new Map();
+ function dismiss(p){
+  const home=runners.get(p);
+  if(!home)return;
+  if(!p.lift&&!p.wait)Object.assign(p,home.pose);
+  runners.delete(p)
+ }
+ function clearRunners(){
+  for(const p of runners.keys())dismiss(p)
+ }
+ function pursue(p,dt){
+  if(!wanted||under||elevated||air.lift>1)return false;
+  const dx=x-p.x,dz=z-p.z,d=hypot(dx,dz);
+  if(!runners.has(p)){
+   if(d>35||runners.size>=6)return false;
+   for(let j=1;j<d;j+=1.5)if(blocked(p.x+dx*j/d,p.z+dz*j/d))return false;
+   runners.set(p,{pose:{x:p.x,z:p.z,heading:p.heading,motion:p.motion},report:0})
+  }
+  const r=runners.get(p),angle=Math.atan2(dx,dz);
+  const step=min(max(0,d-2.8),dt*(4.6+p.style*.23));
+  p.motion=0;p.heading=angle;
+  for(const turn of [0,.68,-.68,1.32,-1.32]){
+   const X=p.x+sin(angle+turn)*step,Z=p.z+cos(angle+turn)*step;
+   if(blocked(X,Z))continue;
+   p.x=X;p.z=Z;p.phase+=step*3;p.motion=step>0?1:0;p.heading+=turn;break
+  }
+  r.report=d<4?r.report+dt:0;
+  if(!unit&&r.report>=1){dispatch();message('住民が通報！ パトカーが再出動')}
+  return true
+ }
+ function statusText(){
+  if(unit)return (wanted?'指名手配　':'')+'警察追跡中 '+Math.ceil(hypot(unit.x-x,unit.z-z))+' m　'+(away?'逃走まで '+Math.ceil(3-away)+' 秒':'65 m 離れて3秒');
+  return wanted?'指名手配　住民 '+runners.size+' 人が追跡中':'歩行者との衝突　'+people.size+' / 10'
+ }
+ function status(){
+  badge.hidden=!people.size||garage||!!remaining;
+  if(badge.hidden)return;
+  badge.style.background=unit||wanted?'#ae2032':'#182637dc';
+  badge.textContent=statusText()
+ }
+ function record(p){
+  runners.delete(p);
+  if(unit||remaining)return;
+  if(wanted){dispatch();return}
+  if(people.has(p))return;
+  people.add(p);
+  if(people.size===10)dispatch();
+  status()
+ }
+ function dispatch(){
+   away=0;
+   party.cancelRace();
+   unit=trail.shift()||{x,z,a};
+   if(hypot(unit.x-x,unit.z-z)<12){
+    const angle=abs(x-64*Math.round(x/64))<abs(z-64*Math.round(z/64))?0:PI/2;
+    const dir=cos(a-angle)<0?-1:1;
+    trail.length=0;
+    unit={x:x-32*dir*sin(angle),z:z-32*dir*cos(angle),a:angle+(dir<0?PI:0)}
+   }
+   unit.speed=12
+  status()
+ }
+ function place(X){
+  x=X;z=-321;a=cam=PI;orbit=pitchOffset=0;boom=8;zoom=1;under=elevated=false;
+  v=vx=vz=wheel=yaw=impact=air.lift=air.tilt=air.up=0;
+  previousTires=null;boosting=false;clearInputs()
+ }
+ function arrest(){
+  wanted=false;away=0;clearRunners();unit=null;remaining=19;trail.length=0;savedDriver=driver;driver=false;
+  document.body.classList.remove('driver');
+  for(const d of document.querySelectorAll('dialog[open]'))d.close();
+  place(160);status();lock.showModal()
+ }
+ function step(dt){
+  if(remaining){
+   const before=remaining;
+   remaining=max(0,remaining-dt);
+   if(before>15&&remaining<=15)place(224);
+   lock.firstChild.textContent=remaining>15?'逮捕　｜　潮風警察署で手続き中':'潮風刑務所　｜　釈放まで '+Math.ceil(remaining)+' 秒';
+   if(!remaining){
+    people.clear();lock.close();place(224);a=cam=PI/2;driver=savedDriver;
+    document.body.classList.toggle('driver',driver);message('釈放されました');status()
+   }
+   return true
+  }
+  if(mobility!=='car')return false;
+  const prev=trail.at(-1);
+  const dist=prev?hypot(x-prev.x,z-prev.z):Infinity;
+  if(!unit&&dist>8)trail.length=0;
+  if(dist>=.8)trail.push({x,z,a,deck:elevated,under});
+  if(!unit){
+   if(trail.length>52)trail.shift();
+   return false
+  }
+  away=hypot(unit.x-x,unit.z-z)>=65?away+dt:0;
+  if(away>=3){
+   unit=null;wanted=true;away=0;trail.splice(0,max(0,trail.length-52));
+   message('警察を振り切った！ 住民の通報に注意');status();return false
+  }
+  unit.speed=min(32,unit.speed+dt*5);
+  let budget=unit.speed*dt;
+  while(budget>0){
+   const target=trail[0]||{x,z},dx=target.x-unit.x,dz=target.z-unit.z,d=hypot(dx,dz);
+   if(d>.01)unit.a=Math.atan2(dx,dz);
+   if(d>budget){unit.x+=budget*dx/d;unit.z+=budget*dz/d;break}
+   unit.x=target.x;unit.z=target.z;budget-=d;
+   if(!trail.length)break;
+   unit.deck=target.deck;unit.under=target.under;trail.shift()
+  }
+  if(hypot(unit.x-x,unit.z-z)<3.6&&!!unit.deck===!!elevated&&!!unit.under===!!under&&air.lift<1){
+   arrest();return true
+  }
+  return false
+ }
+ function render(){
+  for(const p of runners.keys()){
+   if(under||elevated||p.lift||p.wait||hypot(p.x-x,p.z-z)>48)dismiss(p)
+  }
+  if(unit)draw(patrolTraffic,unit.x,unit.z,unit.a,true,{remote:!unit.under,deck:unit.deck});
+  if(hypot(x-160,z+352)<160)draw(patrolTraffic,151.5,-338,0,true);
+  status()
+ }
+ function marker(px,pz){
+  map.save();map.fillStyle='#ffc047';
+  for(const p of runners.keys())map.fillRect(px(p.x)-2.5,pz(p.z)-2.5,5,5);
+  map.restore();
+  if(!unit)return;
+  map.save();map.beginPath();map.arc(px(unit.x),pz(unit.z),5,0,2*PI);
+  map.fillStyle=sin(railwayClock*12)>0?'#ff284a':'#236bff';
+  map.strokeStyle='white';map.lineWidth=1.6;map.fill();map.stroke();map.restore()
+ }
+ return {record,step,render,marker,status,pursue,chasing:p=>runners.has(p),busy:()=>wanted||!!unit||!!remaining,held:()=>!!remaining}
+})();
