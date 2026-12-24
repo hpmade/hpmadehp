@@ -10,7 +10,7 @@ const party=(()=>{
  }
  function snapshot(){
   return {scene:scene(),x,z,a,walk:mobility==='walk',car:selected,paint:designs[selected].paint,
-   brake:brakeGlow,deck:elevated,under,lift:air.lift,steps,gait,name:session.name,chat:outbox,race:race&&{course:race.course,start:race.start,progress:race.progress,finish:race.finish}}
+   brake:brakeGlow,deck:elevated,under,lift:air.lift,steps,gait,run:runBlend,name:session.name,chat:outbox,race:race&&{course:race.course,start:race.start,progress:race.progress,finish:race.finish}}
  }
  function updateUI(){
   const active=!!session;
@@ -227,7 +227,8 @@ const party=(()=>{
     g.uniform1f(floorLoc,room?.rail?stationHeight(p.Z,p.X)+.038:room?roomLevel(p.Z):0);
     draw(footShadow,p.X,p.Z,p.A,!room);
     g.uniform2f(strideLoc,sin(p.phase)*p.gait,cos(p.phase)*p.gait);
-    draw(walkerMesh,p.X,p.Z,p.A,!room);
+    expression(p.slot,0,Number.isFinite(p.run)?clamp(p.run,0,1):0);
+    draw(walkerMesh,p.X,p.Z,p.A,!room);neutralPose();
     g.uniform2f(strideLoc,0,0);g.uniform1f(floorLoc,0)
    }else if(!room){
     if(!models.has(p.car)){

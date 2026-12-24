@@ -19,7 +19,7 @@ function enterRoom(type,id,returning=false){
  setMobility('walk');driver=true;under=false;
  x=0;z=returning?room.end-4:2;a=cam=returning?PI:0;
  $('camera').textContent='追従 C';pitchOffset=.035;noticeTime=0;
- $('exitStation').hidden=false;$('exitStation').textContent=shop?'退店':'駅を出る';
+ $('exitStation').hidden=false;$('exitStation').textContent=shop?id===3?'外に出る':'退店':'駅を出る';
  roomHud()
 }
 function exitRoom(){
@@ -34,6 +34,7 @@ function exitRoom(){
 function roomAction(){
  if(room.rail){railAdvice();return}
  if(z<3.1&&abs(x)<2.6){exitRoom();return}
+ if(room.id===3){cityLife.apartment();return}
  message('入口の緑色のマットから退店できます')
 }
 function buildInterior(type,id,central){
@@ -119,8 +120,20 @@ function buildInterior(type,id,central){
   for(const side of [-1,1]){plant(side*5.8,1.4);plant(side*5.8,14.4)}
   for(const X of [-4,-1.65,1.65,4])for(const Z of [4,8,12])lamp(X,hotel?4.4:3.11,Z);
   box(0,0,15.78,11,H,.22,hotel?ink:walnut);
-  panel(0,2.86,15.62,7.6,.85,26+id);
-  if(cafe){
+  if(id!==3)panel(0,2.86,15.62,7.6,.85,26+id);
+  if(id===3){
+   box(0,.018,6,7.6,.014,5.9,0x41636a);
+   for(let n=-3;n<=3;n++)box(n,.034,6,.042,.006,5.9,0xb3c6b9);
+   seat(0,7.8,4.9,0x27525c);
+   solid(0,0,5.95,2.8,.41,1.12,oak);box(.64,.42,6,.46,.05,.41,cream);
+   solid(0,0,.72,4.4,.48,.55,walnut);box(0,.63,.58,3.5,1.94,.12,ink);
+   box(0,.69,.65,3.34,1.81,.02,0x1c4359);
+   solid(3.65,0,12.7,3.62,.45,4.1,oak);
+   box(3.65,.46,12.7,3.54,.26,4.04,cream);box(3.65,.73,12.12,3.56,.21,2.91,0x547481);
+   for(const s of [-1,1])box(3.65+s*.84,.73,14.16,1.43,.19,.72,white);
+   books(-4,14.82,4,7);counter(-4.2,10.2,3.7);
+   for(let j=-2;j<=2;j++)box(j*.47,1.43,15.57,.42,1.22+.29*cos(j),.07,j%2?brass:teal)
+  }else if(cafe){
    counter(0,12.6,8);guests.push([1.8,13.5,PI,5]);
    for(const s of [-1,1]){
     panel(s*2.45,2.03,15.6,3.85,.61,s>0?35:36);
@@ -180,7 +193,7 @@ function roomHud(){
  $('goal').textContent=noticeTime>0?notice:room.name+(station?(z<room.stepsAt?'　改札階':z<room.stepsAt+7?'　階段':'　ホーム'):'');
  $('gear').textContent='歩';$('speed').textContent=Math.round(v*3.6);$('rpm').textContent='徒歩';
  $('hint').textContent=boarding?'X 乗車　引き返すと改札へ':station?'黄色い床に沿ってホームへ　C 視点切替':'WASD 移動　ドラッグ 見回す　C 視点切替';
- $('action').textContent=exit?'出口 X':boarding?'乗車 X':'案内 X';
+ $('action').textContent=exit?'出口 X':room.type==='shop'&&room.id===3?'自宅メニュー X':boarding?'乗車 X':'案内 X';
  $('travel').textContent='車に戻る';
  const s=175/room.end,X=u=>100+u*s,Z=w=>188-w*s;
  map.fillStyle='#132838';map.fillRect(0,0,200,200);map.fillStyle='#456072';map.fillRect(X(-room.W),13,room.W*2*s,175);

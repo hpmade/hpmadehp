@@ -46,7 +46,7 @@ body.choosing #scene{background:radial-gradient(ellipse at 50% 38%,#426179 0,#16
   --key:min(21vw,clamp(56px,17vh,86px))
  }
  body.touch header{left:var(--left);top:var(--top);font-size:18px}
- body.touch header,body.touch #hint,body.touch #mode{display:none}
+ body.touch header,body.touch #hint{display:none}
  body.touch aside{top:var(--top);right:var(--right);font-size:11px;padding:7px 10px}
  body.touch nav{top:calc(var(--top) + 36px);right:var(--right);gap:4px}
  body.touch nav button{font-size:12px;min-height:40px;min-width:40px;padding:6px}
@@ -309,8 +309,55 @@ body.touch:has(#pad[data-kind=train]) footer{right:auto;left:var(--left);bottom:
 #vaultKey{display:block;width:100%;box-sizing:border-box;margin:6px 0 10px;font:16px monospace;padding:10px;border-radius:8px;user-select:text;-webkit-user-select:text;touch-action:auto;-webkit-touch-callout:default}
 #vault #vaultStatus,#vault #vaultCar{color:#82f1d6;font-weight:700}#vaultList button{width:100%;margin-top:5px;text-align:left}
 #studio #vaultOpen{white-space:nowrap;background:#17576b}#studio #tuneStats{min-width:0}
+#rainLayer{position:fixed;inset:0;pointer-events:none}
+#cityStrip{position:absolute;left:var(--edge);top:calc(var(--roof) + var(--radar) + 7px);max-width:42vw;background:#071d30dc;border:1px solid #ffffff29;border-radius:10px;padding:7px 10px;pointer-events:none;font:600 12px/1.5 system-ui;color:#c8e8ec;font-variant-numeric:tabular-nums}
+#cityMoney{color:#8bffcb}#cityStrip span+span{margin-left:9px}
+#cityNote:not(:empty){margin-top:5px;color:#ffde84;max-width:240px;border-top:1px solid #ffffff26;padding-top:4px}
+body:not(.choosing) #chatFeed{top:calc(var(--roof) + var(--radar) + 100px)}
+#homeApp{--icon:"⌂"}#workApp{--icon:"▣"}#weatherApp{--icon:"☀"}
+#workshopInfo{grid-column:1/-1;line-height:1.65;background:#153d4c;color:#acffe6;font-size:12px;padding:9px;border-radius:8px;font-variant-numeric:tabular-nums}
+#studio #editFields{min-height:70px;overscroll-behavior:contain}
+#studio label.wide{grid-column:1/-1}
+#studio .row button{white-space:nowrap}
+#studio #editing{white-space:nowrap}
+#studio #partTabs button{padding:7px 2px}
+@media(max-width:740px),(max-height:530px){
+ #cityStrip{font-size:10px;padding:5px 6px}#cityStrip span+span{margin-left:5px}
+ #studio #partTabs{grid-template-columns:repeat(5,1fr);gap:3px}
+ #studio #partTabs button{padding:5px 0;font-size:10px}
+ #studio #tuneStats{font-size:10px}
+ body.choosing.styling #studio{overflow:auto}
+}
+@media(max-width:520px){#cityStrip{max-width:calc(var(--radar) + 10px)}#cityWeather{display:none}}
+@media(max-height:460px){#cityStrip{top:var(--roof);left:calc(var(--radar) + 2 * var(--edge));max-width:31vw}body #goal{max-width:42vw}#cityNote:not(:empty){line-height:1.3}}
+#studio .row:nth-child(2) button{font-size:11px;padding:8px 6px}
+#studio #timeTrial{color:#ffda79}
+#studio #setups{color:#80ffdf}
+#studio #tuneStats{white-space:pre-line}
+#studio #workshopInfo{word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:740px),(max-height:540px){#studio .row:nth-child(2) button{padding:6px 4px;font-size:10px}}
+
+[data-exit-player][hidden],#toolsMenu button[hidden],body:not(.opening):not(.choosing) #exitCity,.styling #exitCity{display:none!important}
+#exitCity{position:fixed;z-index:11;top:var(--roof);left:var(--edge);min-height:38px;background:#082333dc;font-size:12px}
+body.touch #pad:not(.mt) [data-k=KeyR]{display:none}
+body.touch #pad,body.touch #nitro{position:fixed;z-index:3}
+body.touch #pad button{min-width:0;touch-action:none}
+body.touch #aux button{min-height:44px}
+body.touch #pad:not(.mt) #aux button{max-width:53%}
+body.touch #pedals button{font-size:clamp(11px,3vw,14px);padding:0}
+body.touch #pedals,body.touch #aux{gap:8px}
+body.touch #pedals{margin-top:8px}
+body.touch #footControls{width:min(54vw,282px,calc(100vw - var(--left) - var(--right) - var(--joy) - 10px))}
+body.touch:has(#shift:not([hidden])) #nitro{bottom:calc(var(--base) + var(--joy) + 10px)}
+body.touch #pause{z-index:6}
+@media(max-height:420px){
+ body.touch{--joy:min(32dvh,135px)}
+ body.touch #pedals button{height:clamp(58px,21dvh,90px)}
+ body.touch #pedals [data-k=ArrowUp]{height:clamp(66px,24dvh,102px)}
+}
 </style>
 <body class="choosing opening">
+<button id="exitCity" data-exit-player hidden>← 作品一覧</button>
 <section id="intro" aria-label="タイトル">
 <p>SHIOKAZE / 潮風市</p>
 <h1>SIOKAZE<em>city</em></h1>
@@ -321,9 +368,10 @@ body.touch:has(#pad[data-kind=train]) footer{right:auto;left:var(--left);bottom:
 <dialog id="networkDialog"><header>運行案内<button id="scaleNetwork">拡大</button><button id="closeNetwork">閉じる</button></header><div><canvas id="networkSheet" width="1600" height="960"></canvas></div><section id="liveTrains"></section></dialog>
 <dialog id="railResult"><small id="incidentType"></small><h2 id="incidentTitle"></h2><p id="incidentDetail"></p><button id="retryRail">乗務をやり直す</button><button id="leaveRail">駅に戻る</button></dialog>
 <dialog id="tickets"><h2 id="ticketName"></h2><small>路線を選び、乗車券を受け取ってください</small><div id="routes"></div><button id="collect" hidden>乗車券を受け取る</button><button id="cancelTicket">取消</button></dialog>
-<canvas tabindex="-1" id="scene"></canvas><div id="dash"><div id="rim"></div></div><div id="departures" hidden></div><aside id="goal"></aside>
+<canvas tabindex="-1" id="scene"></canvas><canvas id="rainLayer" hidden aria-hidden="true"></canvas>
+<div id="cityStrip" hidden><span id="cityMoney"></span><span id="cityWeather"></span><div id="cityNote"></div></div><div id="dash"><div id="rim"></div></div><div id="departures" hidden></div><aside id="goal"></aside>
 <nav><button id="networkButton">鉄道路線図</button><button id="action">降車 X</button><button id="exitStation" hidden>地上へ</button><button id="railStyle" hidden>編成設定</button><button id="camera">視点 C</button><button id="toolsOpen">▣ スマホ</button></nav>
-<dialog id="toolsMenu" aria-label="スマホ"><header>潮風市 <span>SHIOKAZE</span></header><div><button id="mapApp">マップ</button><button id="travel">移動</button><button id="change">車種</button><button id="sound">音 OFF</button><button id="mode">AT</button><button id="night" aria-pressed="false" title="昼夜を切り替える（L）">夜にする L</button><button id="quality">高画質</button><button id="reset">復帰</button><button id="stop">一時停止</button><button id="guide">交通案内</button><button id="raceButton">レース</button><button id="party">オンライン</button><button id="deviceSwitch"></button><button id="toolsClose">閉じる</button></div></dialog>
+<dialog id="toolsMenu" aria-label="スマホ"><header>潮風市 <span>SHIOKAZE</span></header><div><button id="mapApp">マップ</button><button id="travel">移動</button><button id="workApp">仕事</button><button id="homeApp">自宅</button><button id="weatherApp">天気</button><button id="change">車種</button><button id="sound">音 OFF</button><button id="mode">変速：AT</button><button id="night" aria-pressed="false" title="昼夜を切り替える（L）">夜にする L</button><button id="quality">高画質</button><button id="reset">復帰</button><button id="stop">一時停止</button><button id="guide">交通案内</button><button id="raceButton">レース</button><button id="party">オンライン</button><button id="deviceSwitch"></button><button id="expandPlayer" hidden>全画面にする</button><button data-exit-player hidden>作品一覧に戻る</button><button id="toolsClose">閉じる</button></div></dialog>
 <div id="directions" hidden></div>
 <dialog id="atlas" aria-label="潮風マップ">
  <section>
@@ -339,7 +387,7 @@ body.touch:has(#pad[data-kind=train]) footer{right:auto;left:var(--left);bottom:
 <div id="pad">
 <button id="stick" aria-label="ジョイスティック"><span></span></button>
 <div id="footControls">
-<div id="aux"><button id="transmission">AT</button><button data-step="-1">−</button><button data-step="1">＋</button><button data-k="Space">ドリフト</button></div>
+<div id="aux"><button data-step="-1">−</button><button data-step="1">＋</button><button data-k="Space">ドリフト</button></div>
 <div id="pedals"><button data-k="KeyR">クラッチ</button><button data-k="ArrowDown">ブレーキ<small>後退</small></button><button data-k="ArrowUp">アクセル</button></div>
 </div>
 <div id="master" role="slider" aria-label="マスコン" aria-valuemin="-4" aria-valuemax="3" aria-orientation="vertical">
@@ -364,8 +412,8 @@ body.touch:has(#pad[data-kind=train]) footer{right:auto;left:var(--left);bottom:
 <div style="display:flex;gap:5px"><button id="prevPage">−10</button><div style="flex:1" id="lineup"></div><button id="nextPage">+10</button></div></div></section>
 <section id="studio">
 <div class="row"><strong id="editing"></strong><span id="tuneStats"></span><button id="vaultOpen">引き継ぎ</button><button id="finish">完了 ✓</button></div>
-<div class="row"><button id="frontView">前</button><button id="sideView">横</button><button id="backView">後</button><button id="testBrake" aria-pressed="false">制動灯</button></div>
-<div id="partTabs"></div><div class="options" id="editFields">
+<div class="row"><button id="frontView">前</button><button id="sideView">横</button><button id="backView">後</button><button id="setups">セット</button><button id="timeTrial">試走</button><button id="testBrake" aria-pressed="false">制動灯</button></div>
+<div id="partTabs"></div><div class="options" id="editFields"><div id="workshopInfo" hidden></div>
 <label>ボディ<input type="color" id="paint"></label><label>柄の色<input type="color" id="accent"></label>
 <label class="wide">柄<select id="pattern"><option value="0">無地</option><option value="1">センターライン</option><option value="2">ダブルライン</option><option value="3">チェッカー</option><option value="4">サイドストライプ</option><option value="5">斜めライン</option></select></label>
 <label>ライト形状<select id="lens"><option value="bar">横長</option><option value="ring">丸目</option><option value="fin">フィン</option></select></label>
@@ -416,4 +464,4 @@ body.touch:has(#pad[data-kind=train]) footer{right:auto;left:var(--left);bottom:
 <p id="vaultStatus" role="status"></p>
 </dialog>
 <div id="loading" style="position:absolute;inset:0;display:grid;place-items:center;background:#122335;color:#8ae5d9;letter-spacing:2px">街を準備中…</div>
-<script src="civilian.js?v=20261222f"></script><script src="models.js?v=20261222f"></script><script src="gt.js?v=20261222f"></script><script src="signs.js?v=20261223race"></script><script src="game.js?v=20261223vault"></script><script src="people.js?v=20261223race"></script><script src="metro.js?v=20261223race"></script><script src="island.js?v=20261222f"></script><script src="interiors.js?v=20261223race"></script><script src="railhall.js?v=20261222f"></script><script src="transit.js?v=20261223race"></script><script src="harbor.js?v=20261223park"></script><script src="navigator.js?v=20261223law"></script><script src="garage.js?v=1"></script><script src="peer.min.js?v=20261222f"></script><script src="online.js?v=20261223race"></script></body></html>
+<script src="civilian.js?v=20261224walk"></script><script src="models.js?v=20261222f"></script><script src="gt.js?v=20261222f"></script><script src="signs.js?v=20261224city"></script><script src="game.js?v=20261224city"></script><script src="people.js?v=20261224walk"></script><script src="metro.js?v=20261224city"></script><script src="island.js?v=20261224walk"></script><script src="interiors.js?v=20261224city"></script><script src="railhall.js?v=20261222f"></script><script src="transit.js?v=20261223race"></script><script src="harbor.js?v=20261224walk"></script><script src="life.js?v=20261224city"></script><script src="navigator.js?v=20261224city"></script><script src="garage.js?v=20261224city"></script><script src="peer.min.js?v=20261222f"></script><script src="online.js?v=20261224jog"></script></body></html>

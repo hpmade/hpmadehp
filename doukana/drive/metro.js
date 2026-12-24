@@ -1,6 +1,7 @@
 'use strict';
 // Surface walking, platform and rail driving share the same input and renderer.
-let footSpeed=0;
+const jogSpeed=3.85,jogStride=1.32;
+let footSpeed=0,runBlend=0;
 let mobility='car',parked=null,steps=0,gait=0,railView=false,station=0;
 const stations=[
  {name:'中央広場',x:9.5,z:12,km:0},
@@ -26,7 +27,7 @@ const footShadow=mesh();
 function person(X,Z,A,outside){
  draw(footShadow,X,Z,A,outside);
  g.uniform2f(strideLoc,sin(steps)*gait,cos(steps)*gait);
- expression(0,0,clamp((v-2)*.33,0,1));draw(walkerMesh,X,Z,A,outside);neutralPose();g.uniform2f(strideLoc,0,0)
+ expression(0,0,runBlend);draw(walkerMesh,X,Z,A,outside);neutralPose();g.uniform2f(strideLoc,0,0)
 }
 // Dedicated atlas for entrances, platform names and destination indicators.
 const loopNames=['潮風中央駅    SHIOKAZE CENTRAL','北東埠頭','海浜公園','東灯台','南浜','西ヶ丘','峠見台','北西岸'];
@@ -198,7 +199,7 @@ function nearestStation(){
 function setMobility(m){
  $('guide').hidden=!!room;
  $('action').disabled=false;$('action').classList.remove('ready');
- overview=false;$('map').classList.remove('expanded');mobility=m;footSpeed=0;clearInputs();v=vx=vz=yaw=wheel=0;gait=0;previousTires=null;roadPitch=0;
+ overview=false;$('map').classList.remove('expanded');mobility=m;footSpeed=runBlend=0;clearInputs();v=vx=vz=yaw=wheel=0;gait=0;previousTires=null;roadPitch=0;
  orbit=pitchOffset=0;zoom=1;
  const rail=m==='train'||m==='platform';
  document.body.classList.toggle('rail',rail);document.body.classList.remove('overspeed');
@@ -223,6 +224,7 @@ function action(){
  if(lapRun)return;
  if(police.busy())return;
  if(paused||garage||!$('railPanel').hidden)return;
+ if(cityLife.testing){cityLife.backToShop();return}
  if(cabRun){endRun();return}
  if(room){roomAction();return}
 
@@ -256,7 +258,14 @@ function carDistance(u,w,X,Z,A,half=1.21){
 }
 function walkClear(u,w){
  if(under?abs(u-64)>7.7:abs(u-64)<8&&abs(w)>7.8&&abs(w)<55)return false;
- if(tramContact(u,w)||blocked(u,w)||blocked(u+.31,w)||blocked(u-.31,w)||blocked(u,w+.31)||blocked(u,w-.31))return false;
+ if(tramContact(u,w))return false;
+ if(!under){
+  if(blocked(u,w))return false;
+  for(const [X,Z,rx,rz] of walls){
+   const dx=max(0,abs(u-X)-rx),dz=max(0,abs(w-Z)-rz);
+   if(dx*dx+dz*dz<.32*.32)return false
+  }
+ }
  if(premises.some(b=>abs(u-b.x)<2.45&&w<b.z-.54&&w>b.z-2.4))return false;
  if(parked&&parked.under===under&&carDistance(u,w,parked.x,parked.z,parked.a,bodyHalf(selected))<bodyRadius(selected)+.32)return false;
  if(pedestrians.some(p=>!under&&!p.wait&&!p.lift&&hypot(p.x-u,p.z-w)<.53&&hypot(p.x-u,p.z-w)<hypot(p.x-x,p.z-z)))return false;
@@ -273,8 +282,8 @@ function walkStep(dt){
  const turn=stickX||Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA));
  a+=turn*dt*2.48;cam+=(a-cam)*min(1,13*dt);
  const ox=x,oz=z;
- const target=axis*(keys.Space?5.15:1.68);
- footSpeed+=(target-footSpeed)*(1-Math.exp(-dt*(axis?10:17)));
+ const target=axis*(keys.Space&&axis>0?jogSpeed:1.68);
+ footSpeed+=(target-footSpeed)*(1-Math.exp(-dt*(axis?7:15)));
  const d=footSpeed*dt;
  let X=x+d*sin(a),Z=z+d*cos(a);
  if(room){roomMove(X,Z)}else if(mobility==='platform'){
@@ -288,7 +297,9 @@ function walkStep(dt){
  }
  const moved=min(abs(d),hypot(x-ox,z-oz));v=moved/dt||0;
  gait+=(min(1,v/1.18)-gait)*min(1,dt*13);
- steps+=Math.sign(d)*moved*(keys.Space?2.7:4.64)
+ const running=clamp((v-1.7)/(jogSpeed-1.8),0,1);
+ runBlend+=(running-runBlend)*(1-Math.exp(-dt*15));
+ steps+=Math.sign(d)*moved*PI/(.69+(jogStride-.69)*running)
 }
 function leaveMetroCab(){
  enterRailHall('metro',metroStops[station].id,true);
@@ -441,7 +452,7 @@ function advancePedestrian(p,dt){
  if(blocked(X,Z)||p.pause||abs(X-tram.pos)<8&&abs(Z-tramZ)<1.65)return;
  if(mobility==='walk'&&hypot(X-x,Z-z)<.54&&hypot(X-x,Z-z)<hypot(p.x-x,p.z-z))return;
  const actual=hypot(X-p.x,Z-p.z);
- p.offset=sidestep;p.phase+=actual*4.65;
+ p.offset=sidestep;p.phase+=actual*PI/.69;
  p.x=X;p.z=Z
 }
 
@@ -455,7 +466,7 @@ function crossStreet(p,dt){
  const progress=clamp((railwayClock%32-1.4-(i%4)*.42)/(11+i%3*.6),0,1);
  const t=dir*(progress*2-1)*10.6;
  p.x=64+t+offset;p.z=448+side*(t-offset);
- p.motion=progress>0&&progress<1?1:0;p.phase+=dt*8*p.motion;
+ p.motion=progress>0&&progress<1?1:0;p.phase+=dt*PI/.69*30/(11+i%3*.6)*p.motion;
  p.heading=Math.atan2(dir,side*dir)
 }
 function streetFrame(dt){
@@ -493,7 +504,7 @@ function streetFrame(dt){
   p.heading+=Math.atan2(sin(facing-p.heading),cos(facing-p.heading))*min(1,dt*7);
   const relative=Math.atan2(x-p.x,z-p.z)-p.heading;
   const look=mobility==='walk'&&hypot(x-p.x,z-p.z)<3&&cos(relative)>.1?.43*sin(relative):0;
-  expression(p.home*.13+p.lane,look);
+  expression(p.home*.13+p.lane,look,police.chasing(p)?gait:0);
   draw(detailed?closeOutfits[p.style]:outfits[p.style],p.x,p.z,p.heading,true,{lift:p.lift+base,tilt:p.tilt});neutralPose()
  }
  g.uniform2f(strideLoc,0,0)
@@ -540,12 +551,12 @@ const police=(()=>{
    runners.set(p,{pose:{x:p.x,z:p.z,heading:p.heading,motion:p.motion},report:0})
   }
   const r=runners.get(p),angle=Math.atan2(dx,dz);
-  const step=min(max(0,d-2.8),dt*(4.6+p.style*.23));
+  const step=min(max(0,d-2.8),dt*(3.65+p.style*.09));
   p.motion=0;p.heading=angle;
   for(const turn of [0,.68,-.68,1.32,-1.32]){
    const X=p.x+sin(angle+turn)*step,Z=p.z+cos(angle+turn)*step;
    if(blocked(X,Z))continue;
-   p.x=X;p.z=Z;p.phase+=step*3;p.motion=step>0?1:0;p.heading+=turn;break
+   p.x=X;p.z=Z;p.phase+=step*PI/jogStride;p.motion=step>0?1:0;p.heading+=turn;break
   }
   r.report=d<4?r.report+dt:0;
   if(!unit&&r.report>=1){dispatch();message('住民が通報！ パトカーが再出動')}

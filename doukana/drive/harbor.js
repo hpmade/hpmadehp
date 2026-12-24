@@ -23,7 +23,7 @@ function harborLand(X,Z){
   solid(448,448+side*52,.5,88,1,0xb8c9c7);
   for(let X=362;X<448;X+=16){
    box(X,-5,448+side*6,2,4,2,0xaabcbb);
-   box(X,0,448+side*7.8,.2,5,.2,0x294b62);
+   walls.push([X,448+side*7.8,.1,.1]);box(X,0,448+side*7.8,.2,5,.2,0x294b62);
    box(X,4.8,448+side*7.4,.5,.24,1.2,0xffedc1)
   }
  }
@@ -55,7 +55,7 @@ function harborLand(X,Z){
   roof(474,534,9.6,0x8fbec9);
   for(let u=474;u<=534;u+=5){
    roof(u-.09,u+.09,9.65,0x214857);
-   box(u,0,at(8.55),.22,7.65,.22,0x215568);
+   walls.push([u,at(8.55),.11,.11]);box(u,0,at(8.55),.22,7.65,.22,0x215568);
    box(u,7.25,at(7),.17,.17,3,0xffedc1)
   }
   box(504,6.9,at(8.25),60,.16,.2,0xffedc1)
@@ -121,7 +121,7 @@ function dirtHeight(X,Z){
  }
  rail(528,-384,.6,144);
  for(let j=0;j<12;j++)box(384,4,-389.5+j,1,.9,1,j%2?0xffffff:0x22232a);
- for(const s of [-1,1])box(384,0,-384+s*6,.45,4.9,.45,0xff9221);
+ for(const s of [-1,1]){walls.push([384,-384+s*6,.225,.225]);box(384,0,-384+s*6,.45,4.9,.45,0xff9221)}
  blocks.push({always:true,m:mesh()});
  for(let X=384;X<528;X+=36)for(let Z=-456;Z< -312;Z+=36){
   for(let u=X;u<X+36;u+=2)for(let v=Z;v<Z+36;v+=2){

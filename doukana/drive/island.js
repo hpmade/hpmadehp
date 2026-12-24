@@ -46,12 +46,12 @@ for(let i=0;i<sections;i++){
    box(p.x,9,p.z,.14,5.95,.14,0x5c646a)
   }
  }
- const crossing=abs(P.x)>330&&[0,192,-192,-64,448].some(z=>abs(P.z-z)<16);
+ const crossing=abs(P.x)>330&&[0,192,-192,-64,448,-384].some(z=>abs(P.z-z)<16);
  if(i%8===0){
   const vertical=abs(sin(P.a))<.7;
   box(P.x,14.9,P.z,vertical?10:.16,.16,vertical?.16:10,0x5c646a);
   if(!crossing){
-   box(P.x,-22,P.z,2.35,29.4,2.35,0x899597);
+   walls.push([P.x,P.z,1.175,1.175]);box(P.x,-22,P.z,2.35,29.4,2.35,0x899597);
    box(P.x,6.64,P.z,vertical?9:3,.94,vertical?3:9,0xaeb4b3);
    box(P.x,-4,P.z,4,1.7,4,0x646f72)
   }
@@ -149,7 +149,7 @@ for(let i=0;i<sections;i++){
   deck(3*s,3*s,16.8,0xa9b4b9,18.52);
   deck(.72*s-.08,.72*s+.08,18.12,0xe2e3dc)
  }
- if(i%8===0&&![0,192,-192,-64,448].some(v=>abs(P.z-v)<14))box(P.x,-22,P.z,2.16,39.5,2.16,0x909b9c);
+ if(i%8===0&&![0,192,-192,-64,448,-384].some(v=>abs(P.z-v)<14))box(P.x,-22,P.z,2.16,39.5,2.16,0x909b9c);
  if(i%12===11||i===sections-1)viaduct.push({...P,m:mesh(),angle:null})
 }
 for(const side of [-1,1]){

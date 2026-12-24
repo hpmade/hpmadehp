@@ -87,6 +87,10 @@ def validate(state):
         if type(value) not in (int, float) or not -limit <= value <= limit:
             raise ValueError
         clean[key] = value
+    run = state.get('run', 0)
+    if type(run) not in (float, int) or not 0 <= run <= 1:
+        raise ValueError
+    clean['run'] = run
     if type(state['car']) is not int or not 0 <= state['car'] <= 80:
         raise ValueError
     for key, pattern in dict(scene=r'street|garage|cab|(?:shop|loop|metro)[0-7](?:/[1-3])?',

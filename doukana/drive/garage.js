@@ -11,6 +11,7 @@
   if(car>=garageCount())throw Error('この端末で該当車種を選べるようにしてから読み込んでください。');
   const clean=defaults(car);
   for(const id of customization){
+   if(!(id in design)&&(id in upgrades||id in stockParts||['finalDrive','lsd','steerRate','canards','roofScoop'].includes(id)))continue;
    const input=$(id),value=design[id];
    if(typeof value!=='string'||value.length>32||/[\x00-\x1f]/.test(value)||
       (input.type==='color'&&!/^#[0-9a-f]{6}$/i.test(value))||
@@ -29,7 +30,7 @@
   designs[i]=next;
   if(cache[i]){g.deleteBuffer(cache[i].buf);cache[i]=null}
   if(streetModels.has(i)){g.deleteBuffer(streetModels.get(i).buf);streetModels.delete(i)}
-  choose(i);syncSettings();selectParts(0);render();
+  choose(i);setStudio(true);render();
   say(saved?'読み込みました。閉じると車を確認できます。':'読み込みましたが、端末には保存できませんでした。')
  }
  function render(){

@@ -139,7 +139,7 @@ const cityGuide=(()=>{
  function mini(X,Z){
   routeLine(map,X,Z,true);
   map.save();map.font='bold 11px '+cityFont;map.lineWidth=3;map.strokeStyle='#102537';map.fillStyle='#f2ffdb';
-  for(const [i,p] of places.slice(0,3).entries()){
+  for(const [i,p] of places.filter(p=>['灯波アーケード','凪の丘住宅街','灯波大橋'].includes(p.name)).entries()){
    const u=X(p.x),v=Z(p.z)+(i===2?20:-14);
    if(u<0||u>200||v<6||v>198)continue;
    map.textAlign='center';
@@ -252,5 +252,5 @@ const cityGuide=(()=>{
   const {w,h,k}=projection;
   destination(hit?.p||{x:cx+(u-w/2)/k,z:cz-(v-h/2)/k,name:'ピン'})
  };
- return {open,update,mini,harbor}
+ return {open,update,mini,harbor,destination}
 })();

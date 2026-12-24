@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>HILSOFT</title>
     <meta name="description" content="HIL SOFTの誇る、遊び心と最新技術が融合したけんきゅうしつ。">
     
@@ -128,6 +128,7 @@
         }
         #player[open] { display: flex; flex-direction: column; }
         #player iframe { width: 100%; flex: 1; min-height: 0; border: 0; }
+        #player .toolbar[hidden] { display: none; }
         #player .toolbar {
             display: flex; justify-content: space-between;
             padding: env(safe-area-inset-top) 12px 0;
@@ -280,7 +281,7 @@
                         <p>51台から愛車を選び、海辺の街を自由にドライブ。<br>
                         矢印キー・WASDで運転、Spaceでドリフト、Pで一時停止。<br>
                         スマホは横向きで、画面のボタンを使って運転できます。</p>
-                        <button class="play-btn" data-game="doukana/sIOkAzE%20city.html?v=20261221i">全画面で遊ぶ</button>
+                        <button class="play-btn" data-game="doukana/sIOkAzE%20city.html?v=20261224touch1">全画面で遊ぶ</button>
                     </article>
                     <article class="cabinet-card">
                         <h2>ソラノハ　風渡りの大地</h2>
@@ -315,16 +316,19 @@
             <button id="leave">← 作品一覧に戻る</button>
             <button id="expand">全画面にする</button>
         </div>
-        <iframe title="sIOkAzE city"></iframe>
+        <iframe allowfullscreen title="sIOkAzE city"></iframe>
     </dialog>
     <script>
         const player = document.querySelector('#player');
         const frame = player.querySelector('iframe');
         const expand = document.querySelector('#expand');
+        const toolbar = player.querySelector('.toolbar');
+        let gameExpand;
 
         // Fullscreen the page so the modal stays available after Escape.
         function updateFullscreen() {
             expand.hidden = !document.fullscreenEnabled || !!document.fullscreenElement;
+            if (gameExpand) gameExpand.hidden = expand.hidden;
             if (player.open) frame.contentWindow?.focus();
         }
         function fullscreen() {
@@ -355,12 +359,26 @@
             };
         }
         frame.onload = () => {
-            if (player.open) frame.contentWindow?.focus();
+            if (!player.open) return;
+            const game = frame.contentDocument;
+            const exits = game?.querySelectorAll('[data-exit-player]');
+            if (exits?.length) {
+                for (const button of exits) {
+                    button.hidden = false;
+                    button.onclick = () => player.close();
+                }
+                gameExpand = game.getElementById('expandPlayer');
+                if (gameExpand) gameExpand.onclick = fullscreen;
+                toolbar.hidden = true;
+            }
+            updateFullscreen();
         };
         document.querySelector('#leave').onclick = () => player.close();
         player.oncancel = event => event.preventDefault();
         player.onclose = () => {
             document.body.classList.remove('playing');
+            gameExpand = null;
+            toolbar.hidden = false;
             frame.removeAttribute('src');
             if (document.fullscreenElement) document.exitFullscreen();
         };
