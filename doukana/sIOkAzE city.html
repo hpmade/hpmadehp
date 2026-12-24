@@ -355,6 +355,51 @@ body.touch #pause{z-index:6}
  body.touch #pedals button{height:clamp(58px,21dvh,90px)}
  body.touch #pedals [data-k=ArrowUp]{height:clamp(66px,24dvh,102px)}
 }
+
+#chatOpen,#replies{display:none}
+body.touch nav button,body.touch #atlas button,body.touch #lobby button{min-height:44px;min-width:44px}
+body.touch nav button{padding:6px 9px;font-size:13px}
+body.touch #chatOpen{display:block;background:#164963;position:relative}
+#chatOpen.unread:after{content:"";position:absolute;right:-3px;top:-3px;border:2px solid #102437;background:#ffcf58;width:10px;height:10px;border-radius:50%}
+body.touch button:active{filter:brightness(1.35);box-shadow:inset 0 0 0 2px #acffe8}
+body.touch #atlas{width:min(100vw - 2 * var(--edge),940px);height:min(850px,100dvh - var(--roof) - var(--base));padding:7px;border-radius:16px}
+body.touch #atlas button{font-size:14px;padding:6px 10px}
+body.touch #atlas #zoomKeys button{font-size:24px;background:#071e30eb}
+body.touch #placeList{max-height:102px;overscroll-behavior:contain}
+body.touch #placeList button{flex:auto;background:#15364c}
+body.touch #pinName{font-size:13px;line-height:1.4}
+body.touch .atlasBar{gap:4px}
+@media(max-width:360px){body.touch .atlasBar strong{display:none}body.touch #centerMap{margin-right:auto}}
+@media(orientation:landscape) and (max-height:600px){
+ body.touch #atlas section{grid-template-columns:minmax(0,1fr) min(28vw,210px);grid-template-rows:auto minmax(0,1fr) auto}
+ body.touch #placeList{grid-area:1/2/4/3;max-height:none;display:grid;grid-template-columns:1fr;align-content:start}
+ body.touch #placeList button{white-space:normal;text-align:left;overflow-wrap:anywhere}
+ body.touch #mapWindow span{left:6px;right:auto}
+ body.touch #chatFeed{display:none}
+}
+body.touch #lobby{padding:12px;max-height:calc(var(--viewH,100dvh) - 16px);top:var(--viewTop,0px);bottom:auto;margin:8px auto;overscroll-behavior:contain}
+body.touch #lobby *{touch-action:pan-y}
+body.touch #lobby input{font-size:16px;touch-action:auto}
+body.touch #lobby.chatOnly{display:flex;flex-direction:column;height:min(440px,var(--viewH,100dvh) - 16px);overflow:hidden;padding:8px}
+body.touch #lobby.chatOnly:not([open]){display:none}
+#lobby.chatOnly :is(p,#leaveRoom){display:none}
+#lobby.chatOnly h2{font-size:17px;line-height:44px;padding-left:8px}
+#lobby.chatOnly #closeLobby{position:absolute;right:8px;top:8px}
+body.touch #chatForm:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;min-height:0}
+.chatOnly #chatForm{flex:1;grid-template-rows:minmax(0,1fr) auto auto}
+body.touch #chatLog{grid-column:1/-1;line-height:1.7;font-size:15px;overscroll-behavior:contain}
+.chatOnly #chatLog{max-height:none;padding:5px 8px;background:#091d2c;border-radius:10px}
+body.touch #lobby #replies{display:flex;grid-column:1/-1;gap:6px;overflow-x:auto;touch-action:pan-x}
+body.touch #lobby #replies button{white-space:nowrap;padding:6px 12px;touch-action:pan-x;color:#aaffea}
+body.touch #lobby #chatText{margin:0;min-width:0}
+body.touch #lobby #chatForm>button{background:#80ffdf;color:#092538}
+body.touch #lobby.compact #replies{display:none}
+#quickMap{display:none}
+body.touch #pad:not(.mt) #aux #quickMap{display:block;flex:1.7;background:#0b4859;color:#aaffed;border-radius:14px;height:46px;min-width:54px;font-size:14px}
+body.touch #pad[data-kind=walk] #aux #quickMap{max-width:90px}
+body.touch #pad #aux button{font-size:14px}
+body.touch #pad #pedals button{font-weight:800}
+@media(max-width:480px){body.touch nav button{font-size:12px;padding:5px}body.touch #directions{top:calc(var(--roof) + 152px)}}
 </style>
 <body class="choosing opening">
 <button id="exitCity" data-exit-player hidden>← 作品一覧</button>
@@ -370,7 +415,7 @@ body.touch #pause{z-index:6}
 <dialog id="tickets"><h2 id="ticketName"></h2><small>路線を選び、乗車券を受け取ってください</small><div id="routes"></div><button id="collect" hidden>乗車券を受け取る</button><button id="cancelTicket">取消</button></dialog>
 <canvas tabindex="-1" id="scene"></canvas><canvas id="rainLayer" hidden aria-hidden="true"></canvas>
 <div id="cityStrip" hidden><span id="cityMoney"></span><span id="cityWeather"></span><div id="cityNote"></div></div><div id="dash"><div id="rim"></div></div><div id="departures" hidden></div><aside id="goal"></aside>
-<nav><button id="networkButton">鉄道路線図</button><button id="action">降車 X</button><button id="exitStation" hidden>地上へ</button><button id="railStyle" hidden>編成設定</button><button id="camera">視点 C</button><button id="toolsOpen">▣ スマホ</button></nav>
+<nav><button id="networkButton">鉄道路線図</button><button id="action">降車 X</button><button id="exitStation" hidden>地上へ</button><button id="railStyle" hidden>編成設定</button><button id="camera">視点 C</button><button id="chatOpen">チャット</button><button id="toolsOpen">▣ スマホ</button></nav>
 <dialog id="toolsMenu" aria-label="スマホ"><header>潮風市 <span>SHIOKAZE</span></header><div><button id="mapApp">マップ</button><button id="travel">移動</button><button id="workApp">仕事</button><button id="homeApp">自宅</button><button id="weatherApp">天気</button><button id="change">車種</button><button id="sound">音 OFF</button><button id="mode">変速：AT</button><button id="night" aria-pressed="false" title="昼夜を切り替える（L）">夜にする L</button><button id="quality">高画質</button><button id="reset">復帰</button><button id="stop">一時停止</button><button id="guide">交通案内</button><button id="raceButton">レース</button><button id="party">オンライン</button><button id="deviceSwitch"></button><button id="expandPlayer" hidden>全画面にする</button><button data-exit-player hidden>作品一覧に戻る</button><button id="toolsClose">閉じる</button></div></dialog>
 <div id="directions" hidden></div>
 <dialog id="atlas" aria-label="潮風マップ">
@@ -387,7 +432,7 @@ body.touch #pause{z-index:6}
 <div id="pad">
 <button id="stick" aria-label="ジョイスティック"><span></span></button>
 <div id="footControls">
-<div id="aux"><button data-step="-1">−</button><button data-step="1">＋</button><button data-k="Space">ドリフト</button></div>
+<div id="aux"><button id="quickMap">マップ</button><button data-step="-1">−</button><button data-step="1">＋</button><button data-k="Space">ドリフト</button></div>
 <div id="pedals"><button data-k="KeyR">クラッチ</button><button data-k="ArrowDown">ブレーキ<small>後退</small></button><button data-k="ArrowUp">アクセル</button></div>
 </div>
 <div id="master" role="slider" aria-label="マスコン" aria-valuemin="-4" aria-valuemax="3" aria-orientation="vertical">
@@ -442,7 +487,7 @@ body.touch #pause{z-index:6}
 <button id="lanJoin" hidden type="submit">部屋を作る・参加する</button>
 <small id="privacy">接続には外部サービスの PeerJS を使用します。参加者同士にIPアドレスが伝わる場合があります。信頼できる友達と専用の合言葉を使ってください。</small>
 </form>
-<p id="invite"></p><p id="members"></p><form id="chatForm" hidden><div id="chatLog" role="log"></div><input id="chatText" maxlength="90" placeholder="部屋にメッセージを送る" required><button>送信</button></form>
+<p id="invite"></p><p id="members"></p><form id="chatForm" hidden><div id="chatLog" role="log"></div><div id="replies"><button type="button">了解！</button><button type="button">今行くよ</button><button type="button">待って！</button><button type="button">どこにいる？</button><button type="button">ありがとう</button></div><input enterkeyhint="send" id="chatText" maxlength="90" placeholder="部屋にメッセージを送る" required><button>送信</button></form>
 <button id="leaveRoom" hidden>退出する</button><button id="closeLobby">閉じる</button>
 </dialog>
 <dialog id="vault" aria-labelledby="vaultTitle">
@@ -3130,7 +3175,7 @@ window.visualViewport?.addEventListener('resize',checkPadLayout);
 for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,releaseButton,true);
 window.addEventListener('pointermove',moveControl,true);
 function padControl(el){
- return el?.closest?.('#pad button,#master,#nitro')
+ return el?.closest?.('#pad button:not(#quickMap),#master,#nitro')
 }
 document.addEventListener('pointerdown',e=>{
  checkPadLayout();
@@ -3486,7 +3531,7 @@ function tick(dt){
 let overview=false;
 $('map').width=$('map').height=800;map.scale(4,4);
 $('map').title='マップを開いて目的地を設定';
-$('map').onclick=()=>{
+$('quickMap').onclick=$('map').onclick=()=>{
  cityGuide.open()
 };
 function hud(){
@@ -7404,24 +7449,48 @@ const cityGuide=(()=>{
  }
  $('mapApp').onclick=open;
  $('atlasClose').onclick=()=>panel.close();
- panel.onclose=()=>{clearInputs();canvas.focus()};
+ panel.onclose=()=>{fingers.clear();drag=null;clearInputs();canvas.focus()};
  $('erasePin').onclick=()=>destination(null);
  $('centerMap').onclick=()=>{cx=position().x;cz=position().z;span=360;paint()};
  $('fitMap').onclick=()=>{cx=200;cz=0;span=3900;paint()};
  function zoom(f){span=clamp(span*f,100,4500);paint()}
  $('zoomIn').onclick=()=>zoom(.62);$('zoomOut').onclick=()=>zoom(1.6);
  sheet.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?1.25:.8)};
- sheet.onpointerdown=e=>{if(e.isPrimary){sheet.setPointerCapture(e.pointerId);drag={u:e.clientX,v:e.clientY,cx,cz}}};
+ const fingers=new Map();
+ function gesture(){
+  const [a,b]=fingers.values();
+  if(!a)return null;
+  if(!b)return {...a,cx,cz};
+  return {u:(a.u+b.u)/2,v:(a.v+b.v)/2,d:Math.max(1,hypot(a.u-b.u,a.v-b.v)),cx,cz,span,k:projection.k,moved:true}
+ }
+ sheet.onpointerdown=e=>{
+  if(e.button!==0||fingers.size>=2)return;
+  sheet.setPointerCapture(e.pointerId);
+  fingers.set(e.pointerId,{u:e.clientX,v:e.clientY});
+  drag=gesture()
+ };
  sheet.onpointermove=e=>{
-  if(!drag||!e.isPrimary)return;
-  const dx=e.clientX-drag.u,dy=e.clientY-drag.v;
-  if(hypot(dx,dy)>5)drag.moved=true;
+  if(!fingers.has(e.pointerId))return;
+  fingers.set(e.pointerId,{u:e.clientX,v:e.clientY});
+  const now=gesture(),dx=now.u-drag.u,dy=now.v-drag.v;
+  if(now.d){
+   const rect=sheet.getBoundingClientRect();
+   const x=drag.u-rect.left-rect.width/2,y=drag.v-rect.top-rect.height/2;
+   span=clamp(drag.span*drag.d/now.d,100,4500);
+   const k=drag.k*drag.span/span;
+   cx=drag.cx+x/drag.k-(x+dx)/k;
+   cz=drag.cz-y/drag.k+(y+dy)/k;
+   paint();return
+  }
+  if(hypot(dx,dy)>(e.pointerType==='touch'?9:5))drag.moved=true;
   if(drag.moved){cx=drag.cx-dx/projection.k;cz=drag.cz+dy/projection.k;paint()}
  };
- sheet.onpointercancel=()=>drag=null;
- sheet.onpointerup=e=>{
-  if(!drag||!e.isPrimary)return;
-  const moved=drag.moved;drag=null;if(moved)return;
+ sheet.onlostpointercapture=sheet.onpointercancel=sheet.onpointerup=e=>{
+  if(!fingers.delete(e.pointerId))return;
+  const moved=drag.moved;
+  drag=gesture();
+  if(drag)drag.moved=true;
+  if(moved||e.type!=='pointerup')return;
   const rect=sheet.getBoundingClientRect(),u=e.clientX-rect.left,v=e.clientY-rect.top;
   const hit=labels.find(b=>u>=b.left&&u<=b.left+b.width&&v>=b.top&&v<=b.top+18);
   const {w,h,k}=projection;
@@ -7587,6 +7656,10 @@ const party=(()=>{
  }
  function updateUI(){
   const active=!!session;
+  if(!connected){
+   setChatMode(false);
+   $('chatOpen').classList.remove('unread')
+  }
   $('chatForm').hidden=!connected;form.hidden=active;$('leaveRoom').hidden=!active;
   button.textContent=!active?'オンライン':connected?'●  '+(1+peers.size)+' / 8 人':'接続中…';
   button.classList.toggle('live',connected);
@@ -7755,8 +7828,27 @@ const party=(()=>{
   }finally{clearTimeout(timeout)}
   if(session===s)s.timer=setTimeout(()=>poll(s),s.fail?1800:Math.max(10,(garage||paused?500:85)-(performance.now()-start)))
  }
- button.onclick=()=>{
-  clearInputs();panel.showModal();
+ function setChatMode(chat){
+  panel.classList.toggle('chatOnly',chat);
+  $('partyTitle').textContent=chat?'ルームチャット':'友達と遊ぶ';
+  $('closeLobby').autofocus=chat
+ }
+ function sizeLobby(){
+  if(!panel.open)return;
+  const view=window.visualViewport;
+  panel.style.setProperty('--viewH',(view?.height??innerHeight)+'px');
+  panel.style.setProperty('--viewTop',(view?.offsetTop??0)+'px');
+  panel.classList.toggle('compact',(view?.height??innerHeight)<245)
+ }
+ window.visualViewport?.addEventListener('resize',sizeLobby);
+ window.visualViewport?.addEventListener('scroll',sizeLobby);
+ $('chatOpen').onclick=()=>openLobby(connected);
+ button.onclick=()=>openLobby(false);
+ function openLobby(chat){
+  setChatMode(chat);
+  $('chatOpen').classList.remove('unread');
+  clearInputs();panel.showModal();sizeLobby();
+  $('chatLog').scrollTop=$('chatLog').scrollHeight;
   if(!session)status.textContent=lan?'同じ合言葉の部屋がなければ、新しく作ります。':'主催者が部屋を作り、友達が同じ合言葉で参加します。最大8人です。';
  };
  panel.addEventListener('keydown',e=>e.stopPropagation());
@@ -7830,19 +7922,36 @@ const party=(()=>{
   if(seenChat.has(item.id))return;
   seenChat.add(item.id);
   if(seenChat.size>512)seenChat.delete(seenChat.values().next().value);
+  if(!panel.open)$('chatOpen').classList.add('unread');
   history.push(name+'　'+item.text);
   if(history.length>50)history.shift();
-  const log=$('chatLog');log.textContent=history.join('\n');log.scrollTop=log.scrollHeight;
+  const log=$('chatLog'),follow=log.scrollHeight-log.scrollTop-log.clientHeight<32;
+  log.textContent=history.join('\n');
+  if(follow)log.scrollTop=log.scrollHeight;
   $('chatFeed').textContent=history.slice(-3).join('\n');
   clearTimeout(feedTimer);feedTimer=setTimeout(()=>$('chatFeed').textContent='',8000)
  }
- $('chatForm').onsubmit=e=>{
-  e.preventDefault();
-  const input=$('chatText'),text=input.value.trim().slice(0,90);
-  if(!connected||!text||e.isComposing)return;
+ function sendChat(text){
+  if(!connected||!text)return false;
   const item={id:session.key.slice(0,12)+'-'+(++sequence),text};
   outbox.push(item);if(outbox.length>4)outbox.shift();
-  receive(session.name,item);input.value='';input.focus()
+  receive(session.name,item);
+  $('chatLog').scrollTop=$('chatLog').scrollHeight;
+  return true
+ }
+ $('replies').onclick=e=>{
+  const reply=e.target.closest('button');
+  if(reply)sendChat(reply.textContent)
+ };
+ const input=$('chatText');
+ let composing=false;
+ input.oncompositionstart=()=>composing=true;
+ input.oncompositionend=()=>composing=false;
+ $('chatForm').onsubmit=e=>{
+  e.preventDefault();
+  if(!composing&&sendChat(input.value.trim().slice(0,90))){
+   input.value='';input.focus()
+  }
  };
  addEventListener('keydown',e=>{
   if(!blockGameKeys(e)&&e.code==='KeyT'&&!guidePanel.open&&connected&&!panel.open&&!$('racePanel').open&&!$('tickets').open&&!e.metaKey&&!e.ctrlKey){

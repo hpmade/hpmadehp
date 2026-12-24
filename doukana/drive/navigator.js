@@ -229,24 +229,48 @@ const cityGuide=(()=>{
  }
  $('mapApp').onclick=open;
  $('atlasClose').onclick=()=>panel.close();
- panel.onclose=()=>{clearInputs();canvas.focus()};
+ panel.onclose=()=>{fingers.clear();drag=null;clearInputs();canvas.focus()};
  $('erasePin').onclick=()=>destination(null);
  $('centerMap').onclick=()=>{cx=position().x;cz=position().z;span=360;paint()};
  $('fitMap').onclick=()=>{cx=200;cz=0;span=3900;paint()};
  function zoom(f){span=clamp(span*f,100,4500);paint()}
  $('zoomIn').onclick=()=>zoom(.62);$('zoomOut').onclick=()=>zoom(1.6);
  sheet.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?1.25:.8)};
- sheet.onpointerdown=e=>{if(e.isPrimary){sheet.setPointerCapture(e.pointerId);drag={u:e.clientX,v:e.clientY,cx,cz}}};
+ const fingers=new Map();
+ function gesture(){
+  const [a,b]=fingers.values();
+  if(!a)return null;
+  if(!b)return {...a,cx,cz};
+  return {u:(a.u+b.u)/2,v:(a.v+b.v)/2,d:Math.max(1,hypot(a.u-b.u,a.v-b.v)),cx,cz,span,k:projection.k,moved:true}
+ }
+ sheet.onpointerdown=e=>{
+  if(e.button!==0||fingers.size>=2)return;
+  sheet.setPointerCapture(e.pointerId);
+  fingers.set(e.pointerId,{u:e.clientX,v:e.clientY});
+  drag=gesture()
+ };
  sheet.onpointermove=e=>{
-  if(!drag||!e.isPrimary)return;
-  const dx=e.clientX-drag.u,dy=e.clientY-drag.v;
-  if(hypot(dx,dy)>5)drag.moved=true;
+  if(!fingers.has(e.pointerId))return;
+  fingers.set(e.pointerId,{u:e.clientX,v:e.clientY});
+  const now=gesture(),dx=now.u-drag.u,dy=now.v-drag.v;
+  if(now.d){
+   const rect=sheet.getBoundingClientRect();
+   const x=drag.u-rect.left-rect.width/2,y=drag.v-rect.top-rect.height/2;
+   span=clamp(drag.span*drag.d/now.d,100,4500);
+   const k=drag.k*drag.span/span;
+   cx=drag.cx+x/drag.k-(x+dx)/k;
+   cz=drag.cz-y/drag.k+(y+dy)/k;
+   paint();return
+  }
+  if(hypot(dx,dy)>(e.pointerType==='touch'?9:5))drag.moved=true;
   if(drag.moved){cx=drag.cx-dx/projection.k;cz=drag.cz+dy/projection.k;paint()}
  };
- sheet.onpointercancel=()=>drag=null;
- sheet.onpointerup=e=>{
-  if(!drag||!e.isPrimary)return;
-  const moved=drag.moved;drag=null;if(moved)return;
+ sheet.onlostpointercapture=sheet.onpointercancel=sheet.onpointerup=e=>{
+  if(!fingers.delete(e.pointerId))return;
+  const moved=drag.moved;
+  drag=gesture();
+  if(drag)drag.moved=true;
+  if(moved||e.type!=='pointerup')return;
   const rect=sheet.getBoundingClientRect(),u=e.clientX-rect.left,v=e.clientY-rect.top;
   const hit=labels.find(b=>u>=b.left&&u<=b.left+b.width&&v>=b.top&&v<=b.top+18);
   const {w,h,k}=projection;

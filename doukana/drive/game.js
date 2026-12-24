@@ -2465,7 +2465,7 @@ window.visualViewport?.addEventListener('resize',checkPadLayout);
 for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,releaseButton,true);
 window.addEventListener('pointermove',moveControl,true);
 function padControl(el){
- return el?.closest?.('#pad button,#master,#nitro')
+ return el?.closest?.('#pad button:not(#quickMap),#master,#nitro')
 }
 document.addEventListener('pointerdown',e=>{
  checkPadLayout();
@@ -2821,7 +2821,7 @@ function tick(dt){
 let overview=false;
 $('map').width=$('map').height=800;map.scale(4,4);
 $('map').title='マップを開いて目的地を設定';
-$('map').onclick=()=>{
+$('quickMap').onclick=$('map').onclick=()=>{
  cityGuide.open()
 };
 function hud(){

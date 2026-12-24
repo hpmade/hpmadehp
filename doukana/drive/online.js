@@ -14,6 +14,10 @@ const party=(()=>{
  }
  function updateUI(){
   const active=!!session;
+  if(!connected){
+   setChatMode(false);
+   $('chatOpen').classList.remove('unread')
+  }
   $('chatForm').hidden=!connected;form.hidden=active;$('leaveRoom').hidden=!active;
   button.textContent=!active?'オンライン':connected?'●  '+(1+peers.size)+' / 8 人':'接続中…';
   button.classList.toggle('live',connected);
@@ -182,8 +186,27 @@ const party=(()=>{
   }finally{clearTimeout(timeout)}
   if(session===s)s.timer=setTimeout(()=>poll(s),s.fail?1800:Math.max(10,(garage||paused?500:85)-(performance.now()-start)))
  }
- button.onclick=()=>{
-  clearInputs();panel.showModal();
+ function setChatMode(chat){
+  panel.classList.toggle('chatOnly',chat);
+  $('partyTitle').textContent=chat?'ルームチャット':'友達と遊ぶ';
+  $('closeLobby').autofocus=chat
+ }
+ function sizeLobby(){
+  if(!panel.open)return;
+  const view=window.visualViewport;
+  panel.style.setProperty('--viewH',(view?.height??innerHeight)+'px');
+  panel.style.setProperty('--viewTop',(view?.offsetTop??0)+'px');
+  panel.classList.toggle('compact',(view?.height??innerHeight)<245)
+ }
+ window.visualViewport?.addEventListener('resize',sizeLobby);
+ window.visualViewport?.addEventListener('scroll',sizeLobby);
+ $('chatOpen').onclick=()=>openLobby(connected);
+ button.onclick=()=>openLobby(false);
+ function openLobby(chat){
+  setChatMode(chat);
+  $('chatOpen').classList.remove('unread');
+  clearInputs();panel.showModal();sizeLobby();
+  $('chatLog').scrollTop=$('chatLog').scrollHeight;
   if(!session)status.textContent=lan?'同じ合言葉の部屋がなければ、新しく作ります。':'主催者が部屋を作り、友達が同じ合言葉で参加します。最大8人です。';
  };
  panel.addEventListener('keydown',e=>e.stopPropagation());
@@ -257,19 +280,36 @@ const party=(()=>{
   if(seenChat.has(item.id))return;
   seenChat.add(item.id);
   if(seenChat.size>512)seenChat.delete(seenChat.values().next().value);
+  if(!panel.open)$('chatOpen').classList.add('unread');
   history.push(name+'　'+item.text);
   if(history.length>50)history.shift();
-  const log=$('chatLog');log.textContent=history.join('\n');log.scrollTop=log.scrollHeight;
+  const log=$('chatLog'),follow=log.scrollHeight-log.scrollTop-log.clientHeight<32;
+  log.textContent=history.join('\n');
+  if(follow)log.scrollTop=log.scrollHeight;
   $('chatFeed').textContent=history.slice(-3).join('\n');
   clearTimeout(feedTimer);feedTimer=setTimeout(()=>$('chatFeed').textContent='',8000)
  }
- $('chatForm').onsubmit=e=>{
-  e.preventDefault();
-  const input=$('chatText'),text=input.value.trim().slice(0,90);
-  if(!connected||!text||e.isComposing)return;
+ function sendChat(text){
+  if(!connected||!text)return false;
   const item={id:session.key.slice(0,12)+'-'+(++sequence),text};
   outbox.push(item);if(outbox.length>4)outbox.shift();
-  receive(session.name,item);input.value='';input.focus()
+  receive(session.name,item);
+  $('chatLog').scrollTop=$('chatLog').scrollHeight;
+  return true
+ }
+ $('replies').onclick=e=>{
+  const reply=e.target.closest('button');
+  if(reply)sendChat(reply.textContent)
+ };
+ const input=$('chatText');
+ let composing=false;
+ input.oncompositionstart=()=>composing=true;
+ input.oncompositionend=()=>composing=false;
+ $('chatForm').onsubmit=e=>{
+  e.preventDefault();
+  if(!composing&&sendChat(input.value.trim().slice(0,90))){
+   input.value='';input.focus()
+  }
  };
  addEventListener('keydown',e=>{
   if(!blockGameKeys(e)&&e.code==='KeyT'&&!guidePanel.open&&connected&&!panel.open&&!$('racePanel').open&&!$('tickets').open&&!e.metaKey&&!e.ctrlKey){
