@@ -394,12 +394,12 @@ body.touch #lobby #replies button{white-space:nowrap;padding:6px 12px;touch-acti
 body.touch #lobby #chatText{margin:0;min-width:0}
 body.touch #lobby #chatForm>button{background:#80ffdf;color:#092538}
 body.touch #lobby.compact #replies{display:none}
-#quickMap{display:none}
-body.touch #pad:not(.mt) #aux #quickMap{display:block;flex:1.7;background:#0b4859;color:#aaffed;border-radius:14px;height:46px;min-width:54px;font-size:14px}
-body.touch #pad[data-kind=walk] #aux #quickMap{max-width:90px}
 body.touch #pad #aux button{font-size:14px}
 body.touch #pad #pedals button{font-weight:800}
 @media(max-width:480px){body.touch nav button{font-size:12px;padding:5px}body.touch #directions{top:calc(var(--roof) + 152px)}}
+body.touch #pad button,body.touch #nitro,body.touch #master{opacity:.61}
+body.touch #pad #stick{opacity:.46}
+body.touch #pad button.held,body.touch #pad #stick.held,body.touch #master.held,body.touch #nitro.held{opacity:.79}
 </style>
 <body class="choosing opening">
 <button id="exitCity" data-exit-player hidden>← 作品一覧</button>
@@ -432,7 +432,7 @@ body.touch #pad #pedals button{font-weight:800}
 <div id="pad">
 <button id="stick" aria-label="ジョイスティック"><span></span></button>
 <div id="footControls">
-<div id="aux"><button id="quickMap">マップ</button><button data-step="-1">−</button><button data-step="1">＋</button><button data-k="Space">ドリフト</button></div>
+<div id="aux"><button data-step="-1">−</button><button data-step="1">＋</button><button data-k="Space">ドリフト</button></div>
 <div id="pedals"><button data-k="KeyR">クラッチ</button><button data-k="ArrowDown">ブレーキ<small>後退</small></button><button data-k="ArrowUp">アクセル</button></div>
 </div>
 <div id="master" role="slider" aria-label="マスコン" aria-valuemin="-4" aria-valuemax="3" aria-orientation="vertical">
@@ -905,7 +905,11 @@ shader(g.FRAGMENT_SHADER,`precision mediump float; varying lowp vec3 col; varyin
   float star=fract(sin(dot(id,vec3(1.71,4.19,7.13)))*87.23);
   sky+=vec3(.72,.83,1.)*step(.935,star)*smoothstep(.045,.2,height)*(1.-smoothstep(.025,.18,length(fract(cell)-.5)));
  }
- float veil=texture2D(grainTex,heading*.85+vec2(tide*.001,.1)).r;
+ vec2 cloudUV=heading*(.34/(height+.13))+vec2(tide*.001,.1);
+ float veil=texture2D(grainTex,cloudUV).g;
+ float cover=smoothstep(.51,.79,veil)*smoothstep(.01,.19,height);
+ vec3 litCloud=mix(vec3(1.,.985,.95),vec3(.68,.74,.81),smoothstep(.62,1.,veil));
+ sky=mix(sky,mix(litCloud,vec3(.115,.15,.23),nightLevel),cover*.84);
  vec3 cloud=mix(vec3(.61,.67,.72),vec3(.105,.14,.22),nightLevel)*(.82+.24*veil-.21*height);
  return mix(sky,cloud,conditions.x*.92);
  }
@@ -1007,7 +1011,7 @@ shader(g.FRAGMENT_SHADER,`precision mediump float; varying lowp vec3 col; varyin
    base*=.78+.22*smoothstep(0.,19.,facadeHeight);
    base*=.88+.12*smoothstep(.0,.09,pane.y);
  }
- }else if(st.x< -1.5){base*=texture2D(shadeTex,world*(1.5/2048.)+.5).rgb; if(st.x< -2.5)base*=texture2D(grainTex,world*.19).rgb*1.25;}
+ }else if(st.x< -1.5){base*=texture2D(shadeTex,world*(1.5/2048.)+.5).rgb; if(st.x< -2.5)base*=texture2D(grainTex,world*.19).rrr*1.25;}
  if(nightLevel>0.){
   vec3 shade=vec3(.245,.315,.49);
   if(st.x<0.){
@@ -1213,6 +1217,17 @@ texture(1,256,(q,n)=>{
  const im=q.createImageData(n,n);
  for(let i=0;i<im.data.length;i+=4){
  const k=150+rand()*104;im.data.set([k,k,k,255],i)
+ }
+ // Tileable cloud density in green. Preserve the original asphalt noise in red.
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  let density=.5;
+  for(let cells=4;cells<=128;cells*=2){
+   const u=x*cells/n,v=y*cells/n,a=Math.floor(u),b=Math.floor(v);
+   const smooth=t=>t*t*(3-2*t),fx=smooth(u-a),fy=smooth(v-b);
+   const sample=(i,j)=>im.data[4*((j%cells)*n+i%cells)]-202;
+   density+=((1-fy)*((1-fx)*sample(a,b)+fx*sample(a+1,b))+fy*((1-fx)*sample(a,b+1)+fx*sample(a+1,b+1)))*.008*(4/cells)**.6
+  }
+  im.data[4*(y*n+x)+1]=255*density
  }
  q.putImageData(im,0,0)
 });
@@ -3101,7 +3116,7 @@ onkeydown=e=>{
  e.preventDefault();if(!e.repeat)controls(e.code)
 };
 onkeyup=e=>keys[e.code]=false;
-const heldButtons=new Map(),stick=$('stick'),master=$('master'),pad=$('pad');
+const padTouches=new Map(),heldButtons=new Map(),stick=$('stick'),master=$('master'),pad=$('pad');
 let stickX=0,stickY=0,notch=0;
 function centerStick(){
  stickX=stickY=0;stick.firstElementChild.style.transform=''
@@ -3120,7 +3135,7 @@ function clearInputs(){
  dragging=false;
  keys={};
  for(const button of heldButtons.values())button.classList.remove('held');
- heldButtons.clear();centerStick();setNotch(0)
+ padTouches.clear();heldButtons.clear();centerStick();setNotch(0)
 }
 function syncPad(){
  const kind=mobility==='train'?(cabRun&&!cabRun.manual?'auto':'train'):mobility==='car'?'car':'walk';
@@ -3147,7 +3162,7 @@ function moveControl(e){
 function releaseButton(e){
  const b=heldButtons.get(e.pointerId);
  if(!b)return;
- heldButtons.delete(e.pointerId);
+ padTouches.delete(e.pointerId);heldButtons.delete(e.pointerId);
  if([...heldButtons.values()].includes(b))return;
  b.classList.remove('held');
  if(b===stick)centerStick();
@@ -3173,12 +3188,40 @@ function checkPadLayout(){
 window.addEventListener('resize',checkPadLayout);
 window.visualViewport?.addEventListener('resize',checkPadLayout);
 for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,releaseButton,true);
-window.addEventListener('pointermove',moveControl,true);
+window.addEventListener('pointermove',e=>{
+ if(e.buttons===0)releaseButton(e);else moveControl(e)
+},true);
+// Touch identifiers and pointer IDs are separate namespaces. Pair them at
+// contact, then use the live touch list if a pointer termination is missed.
+function reconcileTouches(e){
+ if(!padTouches.size)return;
+ const live=new Set(Array.from(e.touches,t=>t.identifier));
+ if(e.type==='touchstart'){
+  for(const t of e.changedTouches){
+   for(const finger of padTouches.values()){
+    if(finger.id==null&&abs(finger.x-t.clientX)<1&&abs(finger.y-t.clientY)<1){
+     finger.id=t.identifier;break
+    }
+   }
+  }
+ }
+ for(const [pointerId,finger] of padTouches){
+  if(!live.size||(finger.id!=null&&!live.has(finger.id)))
+   releaseButton({pointerId,type:e.type==='touchend'?'pointerup':'pointercancel'})
+ }
+}
+for(const type of ['touchstart','touchmove','touchend','touchcancel'])
+ window.addEventListener(type,reconcileTouches,{capture:true,passive:true});
+window.addEventListener('blur',clearInputs);
 function padControl(el){
- return el?.closest?.('#pad button:not(#quickMap),#master,#nitro')
+ return el?.closest?.('#pad button,#master,#nitro')
 }
 document.addEventListener('pointerdown',e=>{
  checkPadLayout();
+ if(e.pointerType==='touch'&&e.isPrimary){
+  for(const pointerId of padTouches.keys())releaseButton({pointerId,type:'pointercancel'})
+ }
+ releaseButton(e);
  if(paused||garage||railCrash||e.button!==0)return;
  const target=padControl(e.target);
  // Mobile browsers can snap a touch near an edge to a neighbouring button.
@@ -3186,13 +3229,14 @@ document.addEventListener('pointerdown',e=>{
  const b=e.pointerType==='touch'&&document.body.classList.contains('touch')
   ?padControl(document.elementFromPoint(e.clientX,e.clientY)):target;
  if(!b&&!target)return;
- if(heldButtons.has(e.pointerId))releaseButton(e);
+
  e.preventDefault();
  if(b!==target)e.stopPropagation();
  if(!b)return;
  if(b.dataset.step){shift(clamp(gear+Number(b.dataset.step),-1,6));return}
  if((b===stick||b===master)&&[...heldButtons.values()].includes(b))return;
  try{b.setPointerCapture(e.pointerId)}catch{}
+ if(e.pointerType==='touch')padTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});
  heldButtons.set(e.pointerId,b);
  b.classList.add('held');
  if(b===stick||b===master)moveControl(e);
@@ -3531,7 +3575,7 @@ function tick(dt){
 let overview=false;
 $('map').width=$('map').height=800;map.scale(4,4);
 $('map').title='マップを開いて目的地を設定';
-$('quickMap').onclick=$('map').onclick=()=>{
+$('map').onclick=()=>{
  cityGuide.open()
 };
 function hud(){

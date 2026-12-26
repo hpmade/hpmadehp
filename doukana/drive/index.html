@@ -394,12 +394,12 @@ body.touch #lobby #replies button{white-space:nowrap;padding:6px 12px;touch-acti
 body.touch #lobby #chatText{margin:0;min-width:0}
 body.touch #lobby #chatForm>button{background:#80ffdf;color:#092538}
 body.touch #lobby.compact #replies{display:none}
-#quickMap{display:none}
-body.touch #pad:not(.mt) #aux #quickMap{display:block;flex:1.7;background:#0b4859;color:#aaffed;border-radius:14px;height:46px;min-width:54px;font-size:14px}
-body.touch #pad[data-kind=walk] #aux #quickMap{max-width:90px}
 body.touch #pad #aux button{font-size:14px}
 body.touch #pad #pedals button{font-weight:800}
 @media(max-width:480px){body.touch nav button{font-size:12px;padding:5px}body.touch #directions{top:calc(var(--roof) + 152px)}}
+body.touch #pad button,body.touch #nitro,body.touch #master{opacity:.61}
+body.touch #pad #stick{opacity:.46}
+body.touch #pad button.held,body.touch #pad #stick.held,body.touch #master.held,body.touch #nitro.held{opacity:.79}
 </style>
 <body class="choosing opening">
 <button id="exitCity" data-exit-player hidden>← 作品一覧</button>
@@ -432,7 +432,7 @@ body.touch #pad #pedals button{font-weight:800}
 <div id="pad">
 <button id="stick" aria-label="ジョイスティック"><span></span></button>
 <div id="footControls">
-<div id="aux"><button id="quickMap">マップ</button><button data-step="-1">−</button><button data-step="1">＋</button><button data-k="Space">ドリフト</button></div>
+<div id="aux"><button data-step="-1">−</button><button data-step="1">＋</button><button data-k="Space">ドリフト</button></div>
 <div id="pedals"><button data-k="KeyR">クラッチ</button><button data-k="ArrowDown">ブレーキ<small>後退</small></button><button data-k="ArrowUp">アクセル</button></div>
 </div>
 <div id="master" role="slider" aria-label="マスコン" aria-valuemin="-4" aria-valuemax="3" aria-orientation="vertical">
@@ -509,4 +509,4 @@ body.touch #pad #pedals button{font-weight:800}
 <p id="vaultStatus" role="status"></p>
 </dialog>
 <div id="loading" style="position:absolute;inset:0;display:grid;place-items:center;background:#122335;color:#8ae5d9;letter-spacing:2px">街を準備中…</div>
-<script src="civilian.js?v=20261224walk"></script><script src="models.js?v=20261222f"></script><script src="gt.js?v=20261222f"></script><script src="signs.js?v=20261224city"></script><script src="game.js?v=20261225touch"></script><script src="people.js?v=20261224walk"></script><script src="metro.js?v=20261224city"></script><script src="island.js?v=20261224walk"></script><script src="interiors.js?v=20261224city"></script><script src="railhall.js?v=20261222f"></script><script src="transit.js?v=20261223race"></script><script src="harbor.js?v=20261224walk"></script><script src="life.js?v=20261224city"></script><script src="navigator.js?v=20261225touch"></script><script src="garage.js?v=20261224city"></script><script src="peer.min.js?v=20261222f"></script><script src="online.js?v=20261225touch"></script></body></html>
+<script src="civilian.js?v=20261224walk"></script><script src="models.js?v=20261222f"></script><script src="gt.js?v=20261222f"></script><script src="signs.js?v=20261224city"></script><script src="game.js?v=20261226pad"></script><script src="people.js?v=20261224walk"></script><script src="metro.js?v=20261224city"></script><script src="island.js?v=20261224walk"></script><script src="interiors.js?v=20261224city"></script><script src="railhall.js?v=20261222f"></script><script src="transit.js?v=20261223race"></script><script src="harbor.js?v=20261224walk"></script><script src="life.js?v=20261224city"></script><script src="navigator.js?v=20261225touch"></script><script src="garage.js?v=20261224city"></script><script src="peer.min.js?v=20261222f"></script><script src="online.js?v=20261225touch"></script></body></html>
